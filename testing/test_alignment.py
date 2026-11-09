@@ -176,8 +176,10 @@ class TestInference:
 
     def test_ladder_fit_needs_no_target_site_count(self, quickstart,
                                                    quickstart_fasta):
-        """The monomorphic columns are the calibration, so the fit equals that
-        of the polymorphic sites with the alignment length as the target."""
+        """The monomorphic columns are the calibration, so the likelihood
+        equals that of the polymorphic sites with the alignment length as the
+        target, and the two fits agree to the optimiser's precision, which
+        varies across platforms."""
         ts = quickstart[0]
         kwargs = dict(ingroup_samples=INGROUP, outgroup_samples=OUTGROUP,
                       progress=False, n_starts=2)
@@ -188,8 +190,11 @@ class TestInference:
             n_target_sites=int(ts.sequence_length), **kwargs)
         sites.fit()
         assert aligned.params_mle.keys() == sites.params_mle.keys()
+        x = np.array(list(aligned.params_mle.values()))
+        np.testing.assert_allclose(aligned._neg_log_likelihood(x),
+                                   sites._neg_log_likelihood(x), rtol=1e-10)
         np.testing.assert_allclose(list(aligned.params_mle.values()),
-                                   list(sites.params_mle.values()), rtol=1e-6)
+                                   list(sites.params_mle.values()), rtol=1e-3)
 
     def test_local_tree_windows_count_polymorphic_sites_only(
             self, quickstart_fasta):

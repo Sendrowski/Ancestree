@@ -13,6 +13,7 @@ because numpy allocates outside the Python allocator and ``tracemalloc`` would
 not see the arrays that matter.
 """
 import multiprocessing as mp
+import sys
 
 import numpy as np
 import pytest
@@ -130,6 +131,7 @@ def test_block_size_is_capped_by_the_window_count():
     assert _window_block(10, 8, 20, 190) == 10
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="resource is Unix-only")
 def test_peak_memory_stays_within_budget():
     """A gross ceiling on the peak memory of a realistic run.
 

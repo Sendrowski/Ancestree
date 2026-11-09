@@ -7,13 +7,17 @@ roughly doubles. Each case runs on simulated inputs of length ``L`` and
 below an absolute budget of about twice the peak measured when it was written.
 """
 import multiprocessing as mp
+import sys
 
 import numpy as np
 import pytest
 
 from testing._helpers import peak_rss_mb
 
-pytestmark = pytest.mark.slow
+pytestmark = [
+    pytest.mark.slow,
+    pytest.mark.skipif(sys.platform == "win32", reason="resource is Unix-only")
+]
 
 #: Haploid samples simulated, the last two the outgroups.
 N_SAMPLES = 10
