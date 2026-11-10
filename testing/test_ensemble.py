@@ -459,50 +459,6 @@ class TestEnsembleKernelInvariants:
 
         np.testing.assert_array_equal(draw(0)[:, :, flank:], draw(flank))
 
-    def test_equal_exposure_weights_give_the_plain_linkage(self):
-        from ancestree._ensemble import upgma_batch
-
-        rng = np.random.default_rng(12)
-        for n in (5, 8, 12):
-            condensed = (rng.random(n * (n - 1) // 2) + 0.1)[None, :]
-            plain = np.empty((1, n - 1, 4))
-            weighted = np.empty((1, n - 1, 4))
-            upgma_batch(condensed.copy(), n, plain, np.empty((0, condensed.size)))
-            upgma_batch(condensed.copy(), n, weighted, np.full((1, condensed.size), 0.37))
-            np.testing.assert_allclose(weighted, plain, rtol=1e-12)
-
-    def test_a_haplotype_without_exposure_leaves_the_others_tree_unchanged(self):
-        """The called haplotypes merge at the heights they merge at without it.
-
-        With the plain average, the random distances of a haplotype uncalled
-        over a window entered every cluster mean it took part in, so it moved
-        the haplotypes that do have data. With every deeper outgroup uncalled
-        over a stretch, a rare ingroup allele then received tens of percent of
-        ancestral probability against a simulated rate below one in a thousand.
-        """
-        from itertools import combinations
-
-        from ancestree._ensemble import _WEIGHT_FLOOR, upgma_batch
-
-        rng = np.random.default_rng(13)
-        n = 9
-        pairs = list(combinations(range(n), 2))
-        condensed = rng.random(len(pairs)) + 0.1
-        blind = np.array([n - 1 in pair for pair in pairs])
-        weights = np.where(blind, _WEIGHT_FLOOR, 1.0)[None, :]
-        # A draw that would make it the first merge under the plain average.
-        condensed[np.flatnonzero(blind)[0]] = 1e-3
-        full = np.empty((1, n - 1, 4))
-        upgma_batch(condensed[None, :].copy(), n, full, weights)
-        called = np.empty((1, n - 2, 4))
-        upgma_batch(condensed[None, ~blind].copy(), n - 1, called,
-                    np.empty((0, int((~blind).sum()))))
-        heights = np.sort(full[0, :, 2])
-        for h in called[0, :, 2]:
-            assert np.isclose(heights, h, rtol=1e-6).any(), (
-                f"merge height {h} of the called haplotypes is absent from "
-                f"the tree that includes the uncalled one: {heights}")
-
     def test_the_numba_upgma_matches_scipy(self):
         from scipy.cluster.hierarchy import linkage
 
@@ -512,8 +468,7 @@ class TestEnsembleKernelInvariants:
         for n in (5, 8, 12):
             condensed = rng.random(n * (n - 1) // 2) + 0.1
             out = np.empty((1, n - 1, 4), dtype=np.float64)
-            upgma_batch(condensed[None, :].copy(), n, out,
-                        np.empty((0, condensed.size)))
+            upgma_batch(condensed[None, :].copy(), n, out)
             want = linkage(condensed.copy(), method="average")
             # The whole linkage, not only column 2: two different topologies
             # can merge at the same multiset of heights, so sorted heights
@@ -532,10 +487,10 @@ class TestEnsembleKernelInvariants:
 #: Ensemble posteriors at the first four sites, ``n_ensemble=8``,
 #: ``ensemble_seed=0``, from the fixture built by :func:`_sites`.
 _GOLDEN_ENSEMBLE = {
-    405: (0.0007949133570215475, 6.500656505587795e-08, 0.9992049566298483, 6.500656505587825e-08),
-    1061: (6.500656505587803e-08, 0.000794913357021547, 6.500656505587803e-08, 0.9992049566298483),
-    1976: (0.00020899622076831729, 3.65112164413238e-08, 0.9997909307567988, 3.6511216441323936e-08),
-    1984: (0.7259035934036617, 4.539414120477576e-05, 4.539414120477582e-05, 0.27400561831392883),
+    405: (0.33047074395914394, 3.086559301857723e-05, 0.6694675248548189, 3.086559301857723e-05),
+    1061: (3.086559301857723e-05, 0.33047074395914394, 3.086559301857723e-05, 0.6694675248548189),
+    1976: (0.0002141477871288497, 3.749070719611197e-08, 0.9997857772314569, 3.749070719611197e-08),
+    1984: (0.7348594908357216, 4.3888888068050715e-05, 4.3888888068050715e-05, 0.2650527313881423),
 }
 
 
@@ -596,10 +551,10 @@ def _posteriors(sites, model):
 #: Pins the per-block called-fraction exposure in the ensemble's
 #: own forward pass.
 _GOLDEN_MISSING = {
-    36: (0.22912776144348942, 0.770213451405363, 0.0003293935755738048, 0.000329393575573805),
-    40: (0.9997629672865109, 7.901090449630808e-05, 7.901090449630811e-05, 7.901090449630808e-05),
-    47: (0.9375079063059587, 0.062345779327787794, 7.31571831267501e-05, 7.315718312675016e-05),
-    109: (0.7616336848447488, 0.23746941696168444, 0.00044844909678344857, 0.00044844909678344857),
+    36: (0.06919564625692064, 0.9306815333573958, 6.141019284177084e-05, 6.141019284177088e-05),
+    40: (0.9999049342559932, 3.168858133557084e-05, 3.168858133557084e-05, 3.168858133557084e-05),
+    47: (0.8956774176764224, 0.1042798771568836, 2.1352583346968978e-05, 2.1352583346968978e-05),
+    109: (0.927693531076084, 0.07212091396800752, 9.277747795420301e-05, 9.277747795420307e-05),
 }
 
 
@@ -619,6 +574,38 @@ def test_the_ensemble_honours_the_per_block_exposure():
         np.testing.assert_allclose(
             post[pos], want, rtol=1e-9, atol=1e-12,
             err_msg=f"ensemble posterior moved at position {pos}")
+
+
+def test_a_panel_with_uncalled_genotypes_clusters_by_plain_average_linkage():
+    """Each window's tree is scipy's average linkage of its mean pairwise
+    TMRCAs, on a panel where pairs are called over unequal fractions.
+
+    Weighting a pair's time by its called fraction moves the merge heights
+    and clades away from this linkage.
+    """
+    from scipy.cluster.hierarchy import linkage
+
+    builder = LocalTreeBuilder(
+        _sites_with_missing(missing_fraction=0.35), mu=2.5e-8, rec_rate=1e-8,
+        sample_names=SAMPLES, sequence_length=SEQUENCE_LENGTH,
+        bake_genotypes=False)
+    ts = builder.to_tree_sequence()
+    geometry = builder.geometry
+    t_block = builder.block_tmrcas
+    lo, hi = (b[geometry.tree_windows] for b in geometry.window_blocks)
+    assert builder.prepared_hmm[2].called is not None
+    for (left, right), b0, b1 in zip(geometry.tree_intervals, lo, hi):
+        z = linkage(t_block[:, b0:b1].mean(axis=1), method="average")
+        tree = ts.at(0.5 * (left + right))
+        heights = sorted(tree.time(u) for u in tree.nodes()
+                         if not tree.is_sample(u))
+        np.testing.assert_allclose(heights, z[:, 2], rtol=1e-9)
+        members = [frozenset([i]) for i in range(N_HAP)]
+        for a, b, _h, _s in z:
+            members.append(members[int(a)] | members[int(b)])
+        assert set(members[N_HAP:]) == {
+            frozenset(tree.samples(u)) for u in tree.nodes()
+            if not tree.is_sample(u)}
 
 
 def test_halving_the_exposure_doubles_the_inferred_tmrca():
@@ -671,13 +658,11 @@ class TestSegmentEnsemble:
         assert len(set(named.tolist())) == 3 and named.tolist() != [0, 1, 2]
 
     def test_a_pair_below_the_grid_floor_draws_inside_the_lowest_bin(self):
-        """The within-bin draw of a pair with ``t_bar`` below the grid floor
-        follows the floored prior the chain was built on.
+        """A pair whose prior sits in the lowest bin draws inside that bin.
 
-        A haplotype duplicated in the panel has ``t_bar = 0`` with its copy.
-        The chain prior floors that at the lowest edge, but the draw used the
-        raw mean, an ``Exp`` of mean zero, and so put every lowest-bin draw
-        exactly on the lowest edge.
+        A haplotype duplicated in the panel has no differences with its copy,
+        so its prior and its sampled bins concentrate in the lowest bin. The
+        within-bin draw put every such time exactly on the lowest edge.
         """
         sites, names, L = _sites()
         sites = [Site(chrom=s.chrom, pos=s.pos, alleles=s.alleles,
@@ -691,15 +676,11 @@ class TestSegmentEnsemble:
             (0, len(names) - 1))
         draws = np.concatenate([c[:, :, pair].copy() for c in ens.draw_chunks(
             64, member_chunk=16, seed=1)])
-        lo, hi = ens.edge_lo[0], ens.edge_hi[0]
+        lo, hi = ens.edges[0], ens.edges[1]
         bin0 = draws[draws < hi]
         assert bin0.size > draws.size // 2
         assert np.all(bin0 > lo), "lowest-bin draws sit on the lowest edge"
-        # A window mean below hi is a run of lowest-bin draws, each from
-        # Exp(mean lo) truncated to [lo, hi), of mean 2 lo - w / expm1(w / lo)
-        # with w = hi - lo.
-        w = hi - lo
-        assert bin0.mean() > 0.9 * (2 * lo - w / np.expm1(w / lo))
+        assert np.unique(bin0).size > bin0.size // 2
 
     def test_a_named_ingroup_marks_only_those_haplotypes(self):
         builder, names = self._builder()

@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
+    import msprime
     import tskit
 
 from ancestree import DEFAULT_MU, DEFAULT_REC_RATE, STATES
@@ -41,7 +42,7 @@ from ancestree._geometry import (
     _ACCESS_FRAC_FLOOR, _EMIT_SCALE_FLOOR, BuildGeometry, ContigGeometry,
     Segmentation, _check_on_axis, _filled, _parse_bp,
 )
-from ancestree._smc_kernel import pair_posterior_mean_tmrcas
+from ancestree._smc_kernel import npmle_priors, pair_posterior_mean_tmrcas
 from ancestree._upgma import build_windowed_tree_sequence
 from ancestree.focal import FocalNode
 from ancestree.inference import ARGBasedInference, Inference, _Tally
@@ -57,6 +58,29 @@ from ancestree._repr import ReprMixin
 #: Deepest time grid the sampled-path storage can address. Bin indices are
 #: ``int8`` (see ``SegmentEnsemble``).
 MAX_TIME_BINS: int = int(np.iinfo(np.int8).max)
+
+#: Default bandwidth of the EMS smoothing of the per-pair prior, the standard
+#: deviation of its Gaussian kernel in log time, in units of the median log
+#: spacing of neighbouring bins.
+DEFAULT_PRIOR_BANDWIDTH: float = 0.1
+
+#: Fewest called blocks from which a pair's prior is estimated. A pair called
+#: over fewer keeps the exponential prior of its mean coalescence time.
+_MIN_PRIOR_BLOCKS: int = 50
+
+#: Step in natural-log exposure on which block exposures are binned for the
+#: prior's EM. The exposures of one bin differ by at most this in log.
+_EXPOSURE_STEP: float = 0.01
+
+#: Iteration cap and convergence tolerance (largest change of a bin mass) of
+#: the prior's EM.
+_PRIOR_MAX_ITER: int = 500
+_PRIOR_TOL: float = 1e-7
+
+#: Most distinct rates :class:`SaturationCurve` evaluates. More are binned
+#: into this many classes of equal width in log rate, each at the
+#: base-pair-weighted mean rate of its sites.
+_MAX_SATURATION_RATES: int = 8192
 
 
 @dataclass(frozen=True)
@@ -78,14 +102,13 @@ class HmmInputs:
     edges: np.ndarray
     #: ``(T,)`` representative time of each bin in generations.
     t_rep: np.ndarray
-    #: ``(T,)`` Poisson mean ``2·μ·t_i·B`` of a full block per bin.
+    #: ``(T,)`` Poisson mean ``2·μ·t_i·B·S(t_i)`` of a full block per bin, for
+    #: the :class:`SaturationCurve` ``S``.
     lam: np.ndarray
     #: ``(T,)`` ``log(lam)``.
     log_lam: np.ndarray
     #: ``(T,)`` probability of no recombination over one nominal block per bin.
     r: np.ndarray
-    #: ``(P,)`` per-pair prior mean TMRCA in generations.
-    t_bar: np.ndarray
     #: ``(P, T)`` per-pair coalescent prior over the bins.
     prior: np.ndarray
     #: ``(K - 1,)`` genetic distance of each inter-block step in nominal-block
@@ -95,6 +118,94 @@ class HmmInputs:
     block_mask: "np.ndarray | None"
     #: ``(K,)`` Poisson exposure scale of each block, or ``None`` for all ones.
     emit_scale: "np.ndarray | None"
+
+
+class SaturationCurve:
+    """Expected pairwise differences per site over their linear limit, the
+    multiple-hit factor of the pairwise HMM's emission.
+
+    A haplotype pair coalescing :math:`t` generations ago differs at a site
+    of per-generation substitution rate :math:`r` with probability
+
+    .. math::
+
+        p(r, t) = 1 - \\sum_i \\pi_i \\big[e^{2 r t Q}\\big]_{ii}
+                = -\\sum_k a_k \\operatorname{expm1}(2 r t \\lambda_k),
+
+    where :math:`Q` is the model's rate matrix, normalised to one expected
+    substitution per unit time, :math:`\\pi_i` its stationary frequency of
+    state :math:`i`, :math:`\\lambda_k` its eigenvalues and
+    :math:`a_k = \\sum_i \\pi_i U_{ik}^2` for the orthonormal eigenvectors
+    :math:`U` of the symmetric :math:`\\Pi^{1/2} Q \\Pi^{-1/2}`,
+    :math:`\\Pi = \\mathrm{diag}(\\pi)`. Over sites whose rates take the
+    values :math:`r_j` on :math:`w_j` base pairs,
+
+    .. math::
+
+        S(t) = \\frac{\\sum_j w_j\\, p(r_j, t)}{\\sum_j w_j\\, 2 r_j t},
+
+    which multiplies the linear Poisson mean :math:`2 \\mu t B` of
+    :class:`PairwiseCoalescentHMM`, :math:`\\mu` the reference per-site
+    per-generation rate and :math:`B` the block width in bp. :math:`S`
+    decreases from
+    :math:`S(0) = 1`. A site of rate zero adds to neither sum, and
+    :math:`S \\equiv 1` when every rate is zero. More than
+    :data:`_MAX_SATURATION_RATES` distinct rates are binned in log rate.
+
+    :param model: Reversible substitution model.
+    :param rate: Per-site per-generation rate, a float for one rate
+        everywhere or an :class:`msprime.RateMap` defined over its whole
+        span.
+    :param pi: Base composition the model is evaluated at, or ``None`` for
+        the model's default.
+    """
+
+    def __init__(self, model: SubstitutionModel, rate: "float | msprime.RateMap",
+                 *, pi: "np.ndarray | None" = None) -> None:
+        if isinstance(rate, (int, float)):
+            rates, weights = np.array([float(rate)]), np.ones(1)
+        else:
+            rates, inverse = np.unique(np.asarray(rate.rate, np.float64),
+                                       return_inverse=True)
+            weights = np.bincount(inverse, weights=np.diff(rate.position))
+        keep = (rates > 0) & (weights > 0)
+        rates, weights = rates[keep], weights[keep]
+        if rates.size > _MAX_SATURATION_RATES:
+            log_rate = np.log(rates)
+            span = log_rate[-1] - log_rate[0]
+            b = np.minimum(((log_rate - log_rate[0]) / span
+                            * _MAX_SATURATION_RATES).astype(np.int64),
+                           _MAX_SATURATION_RATES - 1)
+            mass = np.bincount(b, weights=weights)
+            used = mass > 0
+            rates = np.bincount(b, weights=weights * rates)[used] / mass[used]
+            weights = mass[used]
+        #: Positive rates :math:`r_j`, one per distinct rate or rate class.
+        self.rates = rates
+        #: Their base-pair weights :math:`w_j`.
+        self.weights = weights
+        root = np.sqrt(model.stationary(pi=pi))
+        sym = model.Q(pi=pi) * root[:, None] / root[None, :]
+        eigenvalues, u = np.linalg.eigh(0.5 * (sym + sym.T))
+        # The largest eigenvalue is the zero of Q's rows summing to zero.
+        eigenvalues[-1] = 0.0
+        #: Eigenvalues :math:`\\lambda_k` of :math:`Q`, ascending.
+        self.eigenvalues = eigenvalues
+        #: Their weights :math:`a_k`.
+        self.amplitudes = root ** 2 @ u ** 2
+
+    def __call__(self, t: np.ndarray) -> np.ndarray:
+        """:math:`S(t)` at times ``t`` in generations.
+
+        :param t: Non-negative times.
+        :return: :math:`S` at each time, ``1`` where the denominator is zero.
+        """
+        t = np.asarray(t, dtype=np.float64)
+        den = 2.0 * t * (self.weights @ self.rates)
+        num = np.array([-self.weights @ (np.expm1(np.multiply.outer(
+            2.0 * x * self.rates, self.eigenvalues)) @ self.amplitudes)
+            for x in t.ravel()]).reshape(t.shape)
+        return np.where(den > 0, num / np.where(den > 0, den, 1.0), 1.0)
 
 
 class PairwiseCoalescentHMM(ReprMixin):
@@ -108,18 +219,21 @@ class PairwiseCoalescentHMM(ReprMixin):
 
     .. math::
 
-        d \\sim \\mathrm{Poisson}(2 \\mu t B),
+        d \\sim \\mathrm{Poisson}(2 \\mu t B\\, S(t)),
 
     and between consecutive blocks the time resets to the prior with
     probability :math:`1 - e^{-2 \\rho t B}`. Here :math:`d` is the number
     of differences in the block, :math:`\\mu` the per-site per-generation
     mutation rate ``mu``, :math:`\\rho` the per-site per-generation
-    recombination rate ``rec_rate`` and :math:`B` the block width
-    ``block_size`` in bp.
+    recombination rate ``rec_rate``, :math:`B` the block width
+    ``block_size`` in bp and :math:`S(t) \\le 1` the
+    :class:`~ancestree.local_tree_inference.SaturationCurve` ``saturation``,
+    which counts multiple hits at the same site.
 
     The time grid is calibrated from the per-block difference counts, its top
-    bin reaching the deepest observed divergence. The prior is per pair, an
-    exponential with mean equal to the pair's genome-average TMRCA.
+    bin reaching the deepest observed divergence. The prior is per pair, a
+    smoothed nonparametric maximum-likelihood estimate of the pair's marginal
+    coalescence-time distribution over the bins (see :meth:`_npmle_prior`).
 
     :param n_haplotypes: Number of panel haplotypes.
     :param mu: Per-site per-generation mutation rate.
@@ -129,9 +243,18 @@ class PairwiseCoalescentHMM(ReprMixin):
     :param time_grid: Explicit bin edges in generations, ascending and strictly
         positive, replacing the data-calibrated grid and overriding
         ``n_time_bins``. At most ``MAX_TIME_BINS + 1`` edges may be given.
+    :param prior_bandwidth: Bandwidth of the smoothing of the per-pair prior,
+        the standard deviation of its Gaussian kernel in log time, in units of
+        the median log spacing of neighbouring time bins (see
+        :meth:`PairwiseCoalescentHMM._npmle_prior`). Larger values give a
+        wider prior.
+    :param saturation: The multiple-hit factor :math:`S(t)` of the emission.
+        ``None`` (default) is :class:`~ancestree.models.JC69` at the rate
+        ``mu`` everywhere.
     :raises ValueError: If fewer than two haplotypes are given, if ``mu`` is
-        not a positive finite rate, or if ``n_time_bins`` is outside
-        ``[1, MAX_TIME_BINS]``.
+        not a positive finite rate, if ``n_time_bins`` is outside
+        ``[1, MAX_TIME_BINS]``, or if ``prior_bandwidth`` is not positive and
+        finite.
     """
 
     @staticmethod
@@ -180,6 +303,8 @@ class PairwiseCoalescentHMM(ReprMixin):
         block_size: int = 2000,
         n_time_bins: int = 32,
         time_grid: "np.ndarray | None" = None,
+        prior_bandwidth: float = DEFAULT_PRIOR_BANDWIDTH,
+        saturation: "SaturationCurve | None" = None,
     ) -> None:
         if n_haplotypes < 2:
             raise ValueError(f"need >= 2 haplotypes, got {n_haplotypes}")
@@ -193,6 +318,50 @@ class PairwiseCoalescentHMM(ReprMixin):
         self.block_size = int(block_size)
         self.time_grid, self.n_time_bins = (
             PairwiseCoalescentHMM._resolve_time_grid(time_grid, n_time_bins))
+        self.prior_bandwidth = PairwiseCoalescentHMM._check_bandwidth(prior_bandwidth)
+        self.saturation = (saturation if saturation is not None
+                           else SaturationCurve(JC69(), self.mu))
+
+    @staticmethod
+    def _check_bandwidth(prior_bandwidth):
+        """Validate the prior's smoothing bandwidth.
+
+        :param prior_bandwidth: Bandwidth in units of the bin log spacing.
+        :return: The bandwidth as a float.
+        :raises ValueError: If it is not positive and finite.
+        """
+        h = float(prior_bandwidth)
+        if not (np.isfinite(h) and h > 0):
+            raise ValueError(f"prior_bandwidth must be positive and finite, got {prior_bandwidth}")
+        return h
+
+    @staticmethod
+    def _calibration_columns(n_blocks, emit_scale, block_mask):
+        """The blocks the calibration reads and their emission scale.
+
+        :param n_blocks: Total number of blocks.
+        :param emit_scale: ``(n_blocks,)`` emission scale, or ``None``.
+        :param block_mask: Callable blocks, or ``None`` for all.
+        :return: ``(cols, es)``, the block indices and the emission scale
+            with the uninformative entries set to ``1`` (``None`` when
+            ``emit_scale`` is).
+        """
+        if emit_scale is None:
+            es = None
+            informative = np.ones(n_blocks, dtype=bool)
+        else:
+            es = np.asarray(emit_scale, dtype=np.float64)
+            # A block at the emission-scale floor carries no information
+            # about coalescent time and is excluded from the calibration.
+            informative = es > _EMIT_SCALE_FLOOR
+            es = np.where(informative, es, 1.0)
+        grid_cols = informative
+        if block_mask is not None:
+            grid_cols = grid_cols & block_mask
+        if not grid_cols.any():
+            grid_cols = informative if informative.any() \
+                else np.ones(n_blocks, dtype=bool)
+        return np.flatnonzero(grid_cols), es
 
     def _calibrate(self, counts, *, emit_scale=None, block_mask=None,
                   called=None, block_sites=None):
@@ -214,22 +383,7 @@ class PairwiseCoalescentHMM(ReprMixin):
         """
         from ancestree._ensemble import row_chunks
         n_pairs, n_blocks = counts.shape
-        if emit_scale is None:
-            es = None
-            informative = np.ones(n_blocks, dtype=bool)
-        else:
-            es = np.asarray(emit_scale, dtype=np.float64)
-            # A block at the emission-scale floor carries no information
-            # about coalescent time and is excluded from the calibration.
-            informative = es > _EMIT_SCALE_FLOOR
-            es = np.where(informative, es, 1.0)
-        grid_cols = informative
-        if block_mask is not None:
-            grid_cols = grid_cols & block_mask
-        if not grid_cols.any():
-            grid_cols = informative if informative.any() \
-                else np.ones(n_blocks, dtype=bool)
-        cols = np.flatnonzero(grid_cols)
+        cols, es = self._calibration_columns(n_blocks, emit_scale, block_mask)
 
         # Effective counts over the grid columns, built a chunk of pairs at a
         # time. The prior mean is the pair's differences over its exposure,
@@ -258,7 +412,7 @@ class PairwiseCoalescentHMM(ReprMixin):
         t_bar = np.where(n_seen > 0, own, np.nan) / per_block_rate
 
         edges, t_rep = self._calibrate_time_grid(eff, overwrite_input=True)
-        lam = 2.0 * self.mu * self.block_size * t_rep
+        lam = 2.0 * self.mu * self.block_size * t_rep * self.saturation(t_rep)
         log_lam = np.log(np.clip(lam, 1e-300, None))
         r = np.exp(-2.0 * self.rec_rate * self.block_size * t_rep)
         # A pair never called alongside itself has no estimate of its own, and
@@ -274,6 +428,125 @@ class PairwiseCoalescentHMM(ReprMixin):
                 "so they carry the panel's median coalescence time rather "
                 "than one of their own.", int(blind.sum()))
         return edges, t_rep, lam, log_lam, r, t_bar
+
+    def _exposure_histograms(self, counts, *, emit_scale=None, block_mask=None,
+                             called=None, block_sites=None):
+        """Per pair, the blocks it is called in, counted by distinct difference
+        count and binned exposure.
+
+        A block's exposure is its called fraction times its emission scale,
+        binned to the nearest multiple of :data:`_EXPOSURE_STEP` in natural
+        log, and a cell carries the mean exposure of its blocks. The blocks
+        are those :meth:`_calibrate` reads.
+
+        :param counts: ``(n_pairs, n_blocks)`` pairwise difference counts.
+        :param emit_scale: ``(n_blocks,)`` emission scale, or ``None``.
+        :param block_mask: Callable blocks, or ``None`` for all.
+        :param called: ``(n_pairs, n_blocks)`` called sites, or ``None``.
+        :param block_sites: ``(n_blocks,)`` site count of each block.
+        :return: ``(cell_count, cell_exposure, cell_weight, offsets)``, the
+            cells of pair ``p`` at ``offsets[p]:offsets[p + 1]``.
+        """
+        from ancestree._ensemble import row_chunks
+        n_pairs, n_blocks = counts.shape
+        cols, es = self._calibration_columns(n_blocks, emit_scale, block_mask)
+        log_es = np.zeros(cols.size) if es is None else np.log(es[cols])
+        q_lo = int(np.floor((np.log(_ACCESS_FRAC_FLOOR) + log_es.min())
+                            / _EXPOSURE_STEP)) - 1
+        n_q = int(np.ceil(log_es.max() / _EXPOSURE_STEP)) - q_lo + 2
+        cells_c, cells_x, cells_w = [], [], []
+        sizes = np.zeros(n_pairs, dtype=np.int64)
+        for a, b in row_chunks(n_pairs, cols.size):
+            c = counts[a:b, cols].astype(np.int64)
+            x = np.broadcast_to(np.exp(log_es), c.shape)
+            seen = np.ones(c.shape, dtype=bool)
+            if called is not None:
+                cf = called[a:b, cols] / block_sites[cols]
+                seen = cf > _ACCESS_FRAC_FLOOR
+                x = x * cf
+            q = np.rint(np.log(np.where(seen, x, 1.0)) / _EXPOSURE_STEP)
+            key = c * n_q + (q.astype(np.int64) - q_lo)
+            for i in range(b - a):
+                k, xi = key[i][seen[i]], x[i][seen[i]]
+                w = np.bincount(k)
+                nz = np.flatnonzero(w)
+                cells_c.append(nz // n_q)
+                # A cell's exposure is the mean of its blocks' exposures.
+                cells_x.append(np.bincount(k, weights=xi)[nz] / w[nz])
+                cells_w.append(w[nz])
+                sizes[a + i] = nz.size
+        offsets = np.zeros(n_pairs + 1, dtype=np.int64)
+        offsets[1:] = np.cumsum(sizes)
+        cat = (lambda v, t: np.concatenate(v).astype(t) if v
+               else np.empty(0, t))
+        return (cat(cells_c, np.int64), cat(cells_x, np.float64),
+                cat(cells_w, np.float64), offsets)
+
+    def _npmle_prior(self, histograms, t_rep, lam, log_lam, prior0):
+        """Per-pair prior over the bins, the smoothed nonparametric
+        maximum-likelihood estimate of the pair's marginal coalescence time.
+
+        Blocks are treated as independent draws from the marginal, so the
+        bin masses :math:`\\pi_j` maximise a Poisson mixture likelihood over
+        the pair's called blocks. Grouping the blocks into cells :math:`h` of
+        :math:`w_h` blocks sharing a difference count :math:`c_h` and an
+        exposure :math:`x_h` (called fraction times emission scale), one EMS
+        iteration (Silverman, Jones, Wilson and Nychka 1990, J. R. Stat. Soc.
+        B 52:271-324) is an EM update followed by a smoothing,
+
+        .. math::
+
+            \\pi'_j = \\frac{1}{W} \\sum_h w_h \\frac{\\pi_j f_{hj}}{\\sum_i
+                \\pi_i f_{hi}}, \\qquad
+            \\pi_j \\leftarrow \\sum_i S_{ji} \\pi'_i.
+
+        Here :math:`f_{hj} \\propto e^{-x_h \\lambda_j} \\lambda_j^{c_h}` is the
+        HMM's own Poisson emission with :math:`\\lambda_j = 2 \\mu B t_j`
+        times the multiple-hit factor ``saturation`` at :math:`t_j`,
+        :math:`\\mu` the per-site per-generation mutation rate, :math:`B` the
+        block width in bp and :math:`t_j` bin :math:`j`'s representative time
+        in generations, :math:`W = \\sum_h w_h`, and :math:`\\pi^0` the
+        bin masses of the exponential of the pair's mean coalescence time
+        :math:`\\bar t` (:meth:`_coalescent_prior`), the starting point.
+        :math:`S_{ji} \\propto \\exp(-(\\ln t_j - \\ln t_i)^2 / 2 \\sigma^2)`,
+        normalised over :math:`j`, spreads each bin's mass over its
+        neighbours, with bandwidth :math:`\\sigma` the median log spacing of
+        neighbouring :math:`t_j` times ``prior_bandwidth``. The iteration
+        stops when no mass moves by more than :data:`_PRIOR_TOL`, or after
+        :data:`_PRIOR_MAX_ITER`. A pair called
+        over fewer than :data:`_MIN_PRIOR_BLOCKS` blocks keeps :math:`\\pi^0`,
+        and a pair never called keeps :math:`\\pi^0` at the panel's median
+        :math:`\\bar t`.
+
+        :param histograms: The cells of :meth:`_exposure_histograms`.
+        :param t_rep: ``(T,)`` bin representative times in generations.
+        :param lam: ``(T,)`` full-block Poisson mean per bin.
+        :param log_lam: ``(T,)`` ``log(lam)``.
+        :param prior0: ``(P, T)`` exponential bin masses :math:`\\pi^0`.
+        :return: ``(P, T)`` prior bin masses.
+        """
+        cell_c, cell_x, cell_w, offsets = histograms
+        out = np.empty_like(prior0)
+        npmle_priors(cell_c, cell_x, cell_w, offsets, lam, log_lam,
+                     np.ascontiguousarray(prior0),
+                     self._smoothing(t_rep, self.prior_bandwidth),
+                     _MIN_PRIOR_BLOCKS, _PRIOR_MAX_ITER, _PRIOR_TOL, out)
+        return out
+
+    @staticmethod
+    def _smoothing(t_rep, bandwidth):
+        """The EMS smoothing matrix :math:`S` of :meth:`_npmle_prior`.
+
+        :param t_rep: ``(T,)`` bin representative times in generations.
+        :param bandwidth: Kernel standard deviation in units of the median
+            log spacing of neighbouring ``t_rep``.
+        :return: ``(T, T)`` matrix, each column summing to one.
+        """
+        log_t = np.log(t_rep)
+        h = bandwidth * (float(np.median(np.diff(log_t)))
+                              if log_t.size > 1 else 1.0)
+        smooth = np.exp(-0.5 * ((log_t[:, None] - log_t[None, :]) / h) ** 2)
+        return smooth / smooth.sum(axis=0, keepdims=True)
 
     def _calibrate_time_grid(
         self, counts: np.ndarray, overwrite_input: bool = False,
@@ -429,13 +702,14 @@ class PairwiseCoalescentHMM(ReprMixin):
         dtype = np.int16 if busiest <= np.iinfo(np.int16).max else np.int32
         counts, called, block_sites = self._pair_block_counts(
             genotypes, block_of_site, n_blocks, dtype=dtype)
-        edges, t_rep, lam, log_lam, r, t_bar = self._calibrate(
-            counts, emit_scale=emit_scale, block_mask=block_mask,
-            called=called, block_sites=block_sites)
-        prior = np.stack([self._coalescent_prior(edges, t) for t in t_bar])
+        kw = dict(emit_scale=emit_scale, block_mask=block_mask,
+                  called=called, block_sites=block_sites)
+        edges, t_rep, lam, log_lam, r, t_bar = self._calibrate(counts, **kw)
+        prior0 = np.stack([self._coalescent_prior(edges, t) for t in t_bar])
+        prior = self._npmle_prior(self._exposure_histograms(counts, **kw),
+                                  t_rep, lam, log_lam, prior0)
         return HmmInputs(counts, called, block_sites, edges, t_rep, lam,
-                         log_lam, r, t_bar, prior, step, block_mask,
-                         emit_scale)
+                         log_lam, r, prior, step, block_mask, emit_scale)
 
     @staticmethod
     def _posterior_means(inputs: HmmInputs) -> np.ndarray:
@@ -605,6 +879,11 @@ class LocalTreeBuilder(ReprMixin):
     :param time_grid: Explicit bin edges in generations, ascending and strictly
         positive, replacing the data-calibrated grid and overriding
         ``n_time_bins``. At most ``MAX_TIME_BINS + 1`` edges may be given.
+    :param prior_bandwidth: Bandwidth of the smoothing of the per-pair prior,
+        the standard deviation of its Gaussian kernel in log time, in units of
+        the median log spacing of neighbouring time bins (see
+        :meth:`PairwiseCoalescentHMM._npmle_prior`). Larger values give a
+        wider prior.
     :param bake_genotypes: When ``True`` (default), the observed genotypes
         are written into the tree sequence as sites (minimal
         :meth:`tskit.Tree.map_mutations` placement per site), making the ``.trees`` file
@@ -634,6 +913,12 @@ class LocalTreeBuilder(ReprMixin):
         at most 16 rate classes per segment (per tree for the plug-in). Both
         take ``mu`` over an interval the map leaves undefined (NaN) and past
         its end. Defaults to ``None`` (a uniform rate).
+    :param model: Substitution model the HMM emission counts multiple hits
+        under (see :class:`~ancestree.local_tree_inference.SaturationCurve`),
+        at the rates of ``mutation_map``. Defaults to
+        :class:`~ancestree.models.JC69`.
+    :param pi: Base composition ``model`` is evaluated at, or ``None`` for
+        the model's default.
     :param validate_coverage: When ``True`` (default), raise if any declared
         sample is observed at zero sites, the signature of a ``sample_names`` /
         :attr:`Site.tip_alleles <ancestree.sites.Site.tip_alleles>` key
@@ -676,6 +961,7 @@ class LocalTreeBuilder(ReprMixin):
         block_size: "int | str | None" = None,
         n_time_bins: int = 32,
         time_grid: "np.ndarray | None" = None,
+        prior_bandwidth: float = DEFAULT_PRIOR_BANDWIDTH,
         bake_genotypes: bool = True,
         recombination_map=None,
         accessibility: "Sequence[tuple[float, float]] | None" = None,
@@ -683,6 +969,8 @@ class LocalTreeBuilder(ReprMixin):
         validate_coverage: bool = True,
         geometry: "BuildGeometry | None" = None,
         position_base: int = 0,
+        model: "SubstitutionModel | None" = None,
+        pi: "np.ndarray | None" = None,
     ) -> None:
         if rec_rate <= 0:
             raise ValueError(f"rec_rate must be positive, got {rec_rate}")
@@ -729,7 +1017,10 @@ class LocalTreeBuilder(ReprMixin):
         self._hmm = PairwiseCoalescentHMM(
             len(self.sample_names), mu=mu, rec_rate=rec_rate,
             block_size=geometry.block, n_time_bins=n_time_bins,
-            time_grid=time_grid)
+            time_grid=time_grid, prior_bandwidth=prior_bandwidth,
+            saturation=SaturationCurve(
+                model if model is not None else JC69(),
+                geometry.kernel_mu(self.mu), pi=pi))
         self.bake_genotypes = bool(bake_genotypes)
         self._validate_coverage = bool(validate_coverage)
         self._ts = None
@@ -831,14 +1122,13 @@ class LocalTreeBuilder(ReprMixin):
         intervals = geometry.tree_intervals
         lo, hi = (b[trees] for b in geometry.window_blocks)
         # Exact UPGMA over the full pairwise-TMRCA matrix (combinations order).
-        from ancestree._ensemble import upgma_batch, window_exposure
+        from ancestree._ensemble import upgma_batch
         n = len(self.sample_names)
         condensed = np.empty((len(lo), n * (n - 1) // 2), dtype=np.float64)
         for w, (b0, b1) in enumerate(zip(lo, hi)):
             np.mean(pair_block_t[:, b0:b1], axis=1, out=condensed[w])
         linkages = np.empty((len(condensed), n - 1, 4))
-        upgma_batch(condensed, n, linkages, window_exposure(
-            inputs.called, inputs.block_sites, lo, hi))
+        upgma_batch(condensed, n, linkages)
         topo = build_windowed_tree_sequence(
             n, self.axis_length, intervals, linkages,
             sample_names=self.sample_names)
@@ -961,7 +1251,9 @@ class LocalTreeInference(Inference):
         contig. See :class:`~ancestree.local_tree_inference.LocalTreeBuilder`),
         one record per position. A VCF/VCZ path's haplotype
         panel is read from the file, so ``sample_names`` may be omitted.
-    :param model: Substitution model for the kernel. Defaults to
+    :param model: Substitution model for the kernel and for the multiple-hit
+        factor of the pairwise HMM's emission (see
+        :class:`~ancestree.local_tree_inference.SaturationCurve`). Defaults to
         :class:`~ancestree.models.JC69`.
     :param mu: Per-site per-generation rate (also the branch
         :attr:`Tree.time_scale <ancestree.trees.Tree.time_scale>`, since
@@ -986,10 +1278,11 @@ class LocalTreeInference(Inference):
         applied to unphased heterozygotes, so a run is reproducible.
     :param sequence_length: Region length ``L`` in bp, which the local-tree
         windows tile as ``[0, L)``, or a ``{contig: L}`` mapping giving each
-        contig its own. For 1-based input (VCF / VCZ) the axis is
+        contig its own. For 1-based input (VCF, VCZ, FASTA) the axis is
         ``[0, L + 1)``, so a site at ``POS == L`` lies on it. A single length
         applies to every contig. Defaults to a tree-sequence source's own
-        length, or to the contig lengths of a VCF header or VCZ store. A
+        length, or to the contig lengths of a VCF header, VCZ store or FASTA
+        alignment. A
         contig with no length ends at its last site. Under ``chunk_size`` the
         length is what lays one window grid over a contig and not one per
         segment.
@@ -1002,6 +1295,11 @@ class LocalTreeInference(Inference):
     :param time_grid: Explicit bin edges in generations, ascending and strictly
         positive, replacing the data-calibrated grid and overriding
         ``n_time_bins``. At most ``MAX_TIME_BINS + 1`` edges may be given.
+    :param prior_bandwidth: Bandwidth of the smoothing of the per-pair prior,
+        the standard deviation of its Gaussian kernel in log time, in units of
+        the median log spacing of neighbouring time bins (see
+        :meth:`PairwiseCoalescentHMM._npmle_prior`). Larger values give a
+        wider prior.
     :param prior: Optional root :class:`~ancestree.priors.StationaryPrior`;
         ``None`` (default) applies the π of ``base_composition``, uniform
         when none is supplied.
@@ -1075,7 +1373,7 @@ class LocalTreeInference(Inference):
         source's own.
     :raises ValueError: If ``member_chunk``, ``n_ensemble`` or ``n_workers`` is
         below 1, if ``n_time_bins`` is outside ``[1, MAX_TIME_BINS]``, if
-        ``sample_names`` is needed and absent, if a named sample is absent
+        ``prior_bandwidth`` is not positive and finite, if ``sample_names`` is needed and absent, if a named sample is absent
         from the panel or named in both lists, if ``sample_names`` names a
         sample that ``outgroup_samples`` drops or that no site's
         ``tip_alleles`` holds, if every ingroup sample is uncalled at
@@ -1153,6 +1451,7 @@ class LocalTreeInference(Inference):
         block_size: "int | str | None" = None,
         n_time_bins: int = 32,
         time_grid: "np.ndarray | None" = None,
+        prior_bandwidth: float = DEFAULT_PRIOR_BANDWIDTH,
         prior: "StationaryPrior | None" = None,
         base_composition: BaseComposition | None = None,
         progress: bool = True,
@@ -1288,6 +1587,7 @@ class LocalTreeInference(Inference):
         self.block_size = block_size
         self.time_grid, self.n_time_bins = (
             PairwiseCoalescentHMM._resolve_time_grid(time_grid, n_time_bins))
+        self.prior_bandwidth = PairwiseCoalescentHMM._check_bandwidth(prior_bandwidth)
         # Every width is parsed before the source is touched, so a malformed
         # spec is reported without a streaming pre-pass. A "<N>snp" spec
         # resolves against the real density later.
@@ -1482,8 +1782,9 @@ class LocalTreeInference(Inference):
             sites.shifted(-origin) if origin else sites,
             mu=self.mu, rec_rate=self.rec_rate,
             sample_names=self.sample_names, n_time_bins=self.n_time_bins,
-            time_grid=self.time_grid, validate_coverage=False,
-            geometry=geometry)
+            time_grid=self.time_grid, prior_bandwidth=self.prior_bandwidth,
+            validate_coverage=False,
+            geometry=geometry, model=self.model, pi=self._pi())
         builder._quiet = True  # per-segment: parent logs the segmented build
         return builder
 
@@ -1696,6 +1997,7 @@ class LocalTreeInference(Inference):
             **self._model_provenance(),
             "window": self.window,
             "n_time_bins": int(self.n_time_bins),
+            "prior_bandwidth": self.prior_bandwidth,
             **self.focal.provenance(),
         }
         segmentation = self.segmentation
@@ -1802,7 +2104,7 @@ class LocalTreeInference(Inference):
         so members at the same index in two groups are independent samples.
         :meth:`point_tree_sequence` gives a single genome-wide plug-in tree.
 
-        For 1-based input (VCF / VCZ) a core reaching the contig's end ends
+        For 1-based input (VCF, VCZ, FASTA) a core reaching the contig's end ends
         at ``sequence_length + 1``.
 
         :return: Iterator of ``(interval, iterator of tskit.TreeSequence)``.
@@ -1847,7 +2149,7 @@ class LocalTreeInference(Inference):
         (and does not cache) the kernel pass in :meth:`infer`.
 
         :return: The local-tree sequence (a pseudo-ARG, see :meth:`to_arg`),
-            of length ``sequence_length + 1`` for 1-based input (VCF / VCZ).
+            of length ``sequence_length + 1`` for 1-based input (VCF, VCZ, FASTA).
         :raises NotImplementedError: With a multi-contig source (no single
             coordinate axis to represent it on).
         """

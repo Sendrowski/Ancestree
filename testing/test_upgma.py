@@ -31,7 +31,7 @@ def _clades(z, n):
 
 
 class TestUpgmaBatchMatchesScipy:
-    """The unweighted :func:`~ancestree._ensemble.upgma_batch` is scipy's
+    """:func:`~ancestree._ensemble.upgma_batch` is scipy's
     average linkage: the same merge heights, to rounding, and the same
     clades, ties included."""
 
@@ -49,7 +49,7 @@ class TestUpgmaBatchMatchesScipy:
              else rng.exponential(1.0, n_pairs))
         expected = linkage(d, method="average")
         z = np.empty((1, n - 1, 4))
-        upgma_batch(d[None, :].copy(), n, z, np.empty((0, n_pairs)))
+        upgma_batch(d[None, :].copy(), n, z)
         np.testing.assert_allclose(z[0, :, 2], expected[:, 2], rtol=1e-12,
                                    atol=0)
         np.testing.assert_array_equal(z[0, :, 3], expected[:, 3])

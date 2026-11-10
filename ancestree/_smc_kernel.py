@@ -3,9 +3,11 @@
 
 The hidden state is one of ``T`` discretized coalescent-time bins. Block ``k``
 emits its count ``c`` of pairwise differences as ``Poisson(s_k · λ_i)``, with
-``λ_i = 2·μ·t_i·block`` the expected differences over a fully exposed block of
-``block`` base pairs at bin time ``t_i`` (generations), ``μ`` the reference
-mutation rate per base pair and generation, and ``s_k`` the block's exposure
+``λ_i = 2·μ·t_i·block·S(t_i)`` the expected differences over a fully exposed
+block of ``block`` base pairs at bin time ``t_i`` (generations), ``μ`` the
+reference mutation rate per base pair and generation, ``S`` the multiple-hit
+factor of :class:`~ancestree.local_tree_inference.SaturationCurve`, and
+``s_k`` the block's exposure
 scale (observable base-pair fraction times local mutation rate over the
 reference). The transition is
 
@@ -22,7 +24,7 @@ from __future__ import annotations
 import numpy as np
 
 
-from numba import njit  # noqa: F401
+from numba import njit, prange  # noqa: F401
 
 # The helpers are inlined so the kernel holds the only compiled copy of them,
 # and a cached and a freshly compiled run execute the same reductions.
@@ -94,7 +96,7 @@ def _pair_posterior_mean_impl(counts, t_rep, lam, log_lam, r, pi, step, mask,
 
     :param counts: ``(n_blocks,)`` int, pairwise differences per block.
     :param t_rep: ``(T,)`` float64, representative time of each bin.
-    :param lam: ``(T,)`` float64, Poisson mean ``2·μ·t_i·block`` per bin.
+    :param lam: ``(T,)`` float64, Poisson mean ``2·μ·t_i·block·S(t_i)`` per bin.
     :param log_lam: ``(T,)`` float64, ``log(lam)``, precomputed.
     :param r: ``(T,)`` float64, P(no recombination over one nominal
         block | bin). Raised to ``step[k]`` per transition.
@@ -235,7 +237,7 @@ def pair_posterior_mean_tmrcas(
 
     :param counts: ``(P, n_blocks)`` pairwise differences per pair and block.
     :param t_rep: ``(T,)`` representative bin times (generations).
-    :param lam: ``(T,)`` Poisson mean ``2·μ·t_i·block`` per bin.
+    :param lam: ``(T,)`` Poisson mean ``2·μ·t_i·block·S(t_i)`` per bin.
     :param log_lam: ``(T,)`` ``log(lam)``.
     :param r: ``(T,)`` P(no recombination over one nominal block | bin).
     :param pi: ``(P, T)`` prior over bins of each pair.
@@ -282,3 +284,72 @@ def pair_posterior_mean_tmrcas(
     with ThreadPoolExecutor(max(1, numba.get_num_threads())) as pool:
         list(pool.map(one, range(out.shape[0])))
     return out
+
+
+@njit(cache=True, parallel=True)
+def npmle_priors(cell_c, cell_x, cell_w, offsets, lam, log_lam, prior0,
+                 smooth, min_blocks, max_iter, tol, out):
+    """Smoothed EM (EMS) estimate of each pair's prior over the bins, as set
+    out in :meth:`PairwiseCoalescentHMM._npmle_prior`.
+
+    :param cell_c: Difference count of each cell.
+    :param cell_x: Exposure of each cell.
+    :param cell_w: Number of blocks in each cell.
+    :param offsets: ``(P + 1,)`` cells of pair ``p`` at
+        ``offsets[p]:offsets[p + 1]``.
+    :param lam: ``(T,)`` full-block Poisson mean per bin.
+    :param log_lam: ``(T,)`` ``log(lam)``.
+    :param prior0: ``(P, T)`` starting masses, kept by a pair with fewer than
+        ``min_blocks`` blocks.
+    :param smooth: ``(T, T)`` smoothing matrix, columns summing to one.
+    :param min_blocks: Fewest blocks a pair's estimate is made from.
+    :param max_iter: Iteration cap.
+    :param tol: Largest change of a bin mass at convergence.
+    :param out: ``(P, T)`` float64 out.
+    """
+    P, T = prior0.shape
+    for p in prange(P):
+        lo, hi = offsets[p], offsets[p + 1]
+        n = hi - lo
+        W = 0.0
+        for h in range(lo, hi):
+            W += cell_w[h]
+        if W < min_blocks:
+            for j in range(T):
+                out[p, j] = prior0[p, j]
+            continue
+        L = np.empty((n, T), np.float64)
+        e = np.empty(T, np.float64)
+        for h in range(n):
+            _emission(cell_c[lo + h], lam, log_lam, cell_x[lo + h], e)
+            for j in range(T):
+                L[h, j] = e[j]
+        pi = prior0[p].copy()
+        acc = np.empty(T, np.float64)
+        em = np.empty(T, np.float64)
+        for _ in range(max_iter):
+            for j in range(T):
+                acc[j] = 0.0
+            for h in range(n):
+                den = 0.0
+                for j in range(T):
+                    den += pi[j] * L[h, j]
+                if den > 0.0:
+                    g = cell_w[lo + h] / den
+                    for j in range(T):
+                        acc[j] += g * L[h, j]
+            for j in range(T):
+                em[j] = pi[j] * acc[j] / W
+            diff = 0.0
+            for j in range(T):
+                v = 0.0
+                for i in range(T):
+                    v += smooth[j, i] * em[i]
+                d = abs(v - pi[j])
+                if d > diff:
+                    diff = d
+                pi[j] = v
+            if diff < tol:
+                break
+        for j in range(T):
+            out[p, j] = pi[j]

@@ -27,9 +27,6 @@ from ancestree._jit_kernel import postorder_core, postorder_internal_core
 from ancestree._maps import RateClasses, site_rates
 
 S_STATES = 4
-#: Linkage weight of a pair with no exposure in a window: small enough that any
-#: called pair outweighs it, positive so uncalled pairs average among themselves.
-_WEIGHT_FLOOR = 1e-9
 #: Float64 bytes a pair-by-block reduction holds per chunk of rows, which
 #: bounds its scratch to a fraction of the ``(P, K)`` count array.
 ROW_CHUNK_BYTES = 32 * 2**20
@@ -60,12 +57,8 @@ def _condensed_index(n, i, j):
 
 
 @njit(cache=True)
-def _nn_chain(D, Wt, n, Z):
-    """Nearest-neighbour chain for average linkage, with pair distances
-    weighted by exposure ``Wt``, or plain when ``Wt`` is empty. ``D`` and
-    ``Wt`` are scratch.
-    """
-    weighted = Wt.size > 0
+def _nn_chain(D, n, Z):
+    """Nearest-neighbour chain for average linkage. ``D`` is scratch."""
     size = np.ones(n, np.float64)
     chain = np.empty(n, np.int64)
     chain_len = 0
@@ -111,12 +104,7 @@ def _nn_chain(D, Wt, n, Z):
                 continue
             ix = _condensed_index(n, min(i, x), max(i, x))
             iy = _condensed_index(n, min(i, y), max(i, y))
-            if weighted:
-                wx, wy = Wt[ix], Wt[iy]
-                D[iy] = (wx * D[ix] + wy * D[iy]) / (wx + wy)
-                Wt[iy] = wx + wy
-            else:
-                D[iy] = _fma(nx, D[ix], ny * D[iy]) / (nx + ny)
+            D[iy] = _fma(nx, D[ix], ny * D[iy]) / (nx + ny)
 
 
 @njit(cache=True)
@@ -179,28 +167,21 @@ def _sort_and_label(Z, n, order, uf_parent, uf_size):
 
 
 @njit(cache=True, parallel=True)
-def upgma_batch(condensed, n, Zout, weights):
+def upgma_batch(condensed, n, Zout):
     """Average-linkage UPGMA over a stack of condensed distance matrices.
 
     :param condensed: ``(R, n(n-1)/2)`` float64 pairwise TMRCAs.
     :param n: Number of taxa.
     :param Zout: ``(R, n-1, 4)`` float64, filled with scipy-format linkages.
-    :param weights: ``(n_w, n(n-1)/2)`` float64 exposure of each pair in each
-        window, row ``r`` of ``condensed`` taking window ``r % n_w``. Zero
-        rows (``n_w = 0``) is the unweighted linkage.
     """
     R = condensed.shape[0]
     npair = condensed.shape[1]
-    n_w = weights.shape[0]
     for w in prange(R):
         D = np.empty(npair, np.float64)
         for i in range(npair):
             D[i] = condensed[w, i]
         Z = np.empty((n - 1, 4), np.float64)
-        Wt = np.empty(npair if n_w else 0, np.float64)
-        for i in range(Wt.size):
-            Wt[i] = weights[w % n_w, i]
-        _nn_chain(D, Wt, n, Z)
+        _nn_chain(D, n, Z)
         order = np.empty(n - 1, np.int64)
         ufp = np.empty(2 * n - 1, np.int64)
         ufs = np.empty(2 * n - 1, np.int64)
@@ -219,31 +200,6 @@ def row_chunks(n_rows, n_cols):
     """
     step = max(1, ROW_CHUNK_BYTES // (8 * max(n_cols, 1)))
     return [(a, min(a + step, n_rows)) for a in range(0, n_rows, step)]
-
-
-def window_exposure(called, block_sites, blk_lo, blk_hi):
-    """Linkage weight of each pair in each window.
-
-    :param called: ``(P, K)`` number of each block's sites at which the pair is
-        called, or ``None`` for fully called.
-    :param block_sites: ``(K,)`` site count each ``called`` entry is out of.
-    :param blk_lo: ``(n_w,)`` first block of each window.
-    :param blk_hi: ``(n_w,)`` one past its last block.
-    :return: ``(n_w, P)`` mean called fraction over the window's blocks, plus
-        :data:`_WEIGHT_FLOOR`. Empty where every pair is fully called, which
-        :func:`upgma_batch` reads as the plain average.
-    """
-    if called is None or not (called < block_sites).any():
-        return np.empty((0, 0))
-    P, K = called.shape
-    out = np.empty((len(blk_lo), P))
-    for a, b in row_chunks(P, K + 1):
-        csum = np.concatenate(
-            [np.zeros((b - a, 1)), np.cumsum(called[a:b] / block_sites, axis=1)],
-            axis=1)
-        out[:, a:b] = ((csum[:, blk_hi] - csum[:, blk_lo])
-                       / (blk_hi - blk_lo)).T + _WEIGHT_FLOOR
-    return out
 
 
 # ------------------------------------------------------- dense tree packing
@@ -712,21 +668,73 @@ def _forward_step(counts_p, lam, log_lam, r, pi_p, esc, k, a_prev, a_cur,
 
 
 
+def within_bin_shape(prior, edges, t_rep):
+    """The within-bin density of each pair's prior, for
+    :func:`paths_to_condensed`.
+
+    The prior density at bin ``i``'s representative time ``t_i`` is its mass
+    over its width, ``g_i = pi_i / (b_i - a_i)`` for bin ``[a_i, b_i)``, and
+    ``log g`` is interpolated linearly in ``log t`` between neighbouring
+    representatives, extrapolated over the outer halves of the end bins. The
+    density is so continuous across bin edges, and a power law
+    ``g(t) = g_i (t / t_i)^beta`` on each half of a bin, ``beta`` the slope of
+    its segment. In the log distance ``s = |log(t / t_i)|`` into a half of log
+    width ``z``, the density is ``∝ exp(k s)``, and inverting its distribution
+    function at a uniform ``v`` gives ``t = F exp(c log1p(-v E))``.
+
+    :param prior: ``(P, T)`` prior bin masses.
+    :param edges: ``(T + 1,)`` bin edges in generations.
+    :param t_rep: ``(T,)`` bin representative times in generations, inside
+        their bins.
+    :return: ``(p_lo, piece)``: the ``(P, T)`` probability of each bin's lower
+        half, and the ``(P, T, 2, 4)`` constants ``(F, c, E, flip)`` of its
+        lower and upper half, ``flip = 1`` reading ``v`` as one minus the
+        uniform.
+    """
+    P, T = prior.shape
+    log_t = np.log(t_rep)
+    log_g = np.log(np.maximum(prior / np.diff(edges), 1e-300))
+    if T > 1:
+        beta = np.diff(log_g, axis=1) / np.diff(log_t)
+        b_lo = np.concatenate([beta[:, :1], beta], axis=1)
+        b_hi = np.concatenate([beta, beta[:, -1:]], axis=1)
+    else:
+        b_lo = b_hi = np.zeros((P, 1))
+    piece = np.empty((P, T, 2, 4))
+    log_mass = np.empty((2, P, T))
+    for side, (sign, k, z) in enumerate((
+            (-1.0, -(b_lo + 1.0), log_t - np.log(edges[:-1])),
+            (1.0, b_hi + 1.0, np.log(edges[1:]) - log_t))):
+        k = np.where(np.abs(k) < 1e-12, np.where(k < 0, -1e-12, 1e-12), k)
+        m = np.abs(k)
+        e = -np.expm1(-m * z)  # (0, 1), the mass of the half over 1/m
+        rising = k > 0
+        # log of the integral of exp(k s) over [0, z]
+        log_mass[side] = (np.log(np.maximum(e, 1e-300)) - np.log(m)
+                          + np.where(rising, k * z, 0.0))
+        piece[..., side, 0] = t_rep * np.where(rising, np.exp(sign * z), 1.0)
+        piece[..., side, 1] = np.where(rising, sign, -sign) / m
+        piece[..., side, 2] = e
+        piece[..., side, 3] = rising
+    p_lo = 1.0 / (1.0 + np.exp(np.clip(log_mass[1] - log_mass[0],
+                                       -700.0, 700.0)))
+    return p_lo, piece
+
+
 @njit(cache=True, parallel=True)
-def paths_to_condensed(path, edge_lo, edge_hi, t_bar, needed, blk_lo, blk_hi,
-                       w0, pair_key, key, member0, block0, out):
+def paths_to_condensed(path, p_lo, piece, needed, blk_lo, blk_hi, w0,
+                       pair_key, key, member0, block0, out):
     """Window-mean sampled TMRCAs for one block of windows, from the paths.
 
-    Each sampled bin ``[a, b)`` takes a time drawn from the pair's prior
-    ``Exp(1/t_bar)`` truncated to the bin. A run of blocks in one bin shares
-    one draw, keyed on the segment, member, pair and genome block, so the draws
-    do not depend on the chunking.
+    Each sampled bin takes a time drawn from the pair's prior density within
+    it, the log-linear interpolation of :func:`within_bin_shape`. A run of
+    blocks in one bin shares one draw, keyed on the segment, member, pair and
+    genome block, so the draws do not depend on the chunking.
 
     :param path: ``(M, P, K) int8`` sampled bin per member, pair and block.
-    :param edge_lo: ``(T,)`` lower edge of each bin, in generations.
-    :param edge_hi: ``(T,)`` upper edge of each bin, in generations.
-    :param t_bar: ``(P,)`` per-pair prior mean, the genome-average TMRCA
-        floored at ``edge_lo[0]``.
+    :param p_lo: ``(P, T)`` probability of each bin's lower half.
+    :param piece: ``(P, T, 2, 4)`` inversion constants of each half, from
+        :func:`within_bin_shape`.
     :param needed: Window indices to keep, over the whole segment.
     :param blk_lo: ``(n_windows,)`` first block of each window.
     :param blk_hi: ``(n_windows,)`` one past its last block.
@@ -756,10 +764,16 @@ def paths_to_condensed(path, edge_lo, edge_hi, t_bar, needed, blk_lo, blk_hi,
                     st = _mix64(mem ^ pair_key[pp] * _M1
                                 ^ np.uint64(block0 + j + 1) * _M2)
                     st, u = _split(st)
-                    a = edge_lo[i]
-                    tb = t_bar[pp]
-                    d = (edge_hi[i] - a) / tb
-                    acc += wt * (a - tb * np.log1p(-u * (-np.expm1(-d))))
+                    pl = p_lo[pp, i]
+                    if u < pl:
+                        side, v = 0, u / pl
+                    else:
+                        side, v = 1, (u - pl) / (1.0 - pl)
+                    if piece[pp, i, side, 3] != 0.0:
+                        v = 1.0 - v
+                    acc += wt * piece[pp, i, side, 0] * np.exp(
+                        piece[pp, i, side, 1]
+                        * np.log1p(-v * piece[pp, i, side, 2]))
                 out[b, wi, pp] = acc
 
 
@@ -1055,7 +1069,7 @@ class SegmentEnsemble:
                                        inputs.block_sites)
         step, block_mask, emit_scale = (inputs.step, inputs.block_mask,
                                         inputs.emit_scale)
-        edges, t_rep, t_bar = inputs.edges, inputs.t_rep, inputs.t_bar
+        edges, t_rep = inputs.edges, inputs.t_rep
         lam = np.repeat(inputs.lam[None, :], n_blocks, axis=0)
         if emit_scale is not None:
             lam *= emit_scale[:, None]
@@ -1083,12 +1097,9 @@ class SegmentEnsemble:
         self.hmm_counts, self.hmm_lam, self.hmm_log_lam = counts, lam, log_lam
         self.n_blocks = n_blocks
         self.hmm_r, self.hmm_pi, self.t_rep = r, prior, t_rep
-        # Linear edges and the per-pair coalescent mean, floored at the grid
-        # as in _coalescent_prior, so the within-bin draw follows the same
-        # Exp(1/t_bar) prior the chain was built on.
-        self.edge_lo = edges[:-1].copy()
-        self.edge_hi = edges[1:].copy()
-        self.t_bar = np.maximum(np.asarray(t_bar, np.float64), edges[0])
+        # The within-bin draw follows the prior the chain was built on.
+        self.edges = edges
+        self.bin_shape = within_bin_shape(prior, edges, t_rep)
 
         # Sites are assigned by the windows' own tiling.
         iv = geometry.windows
@@ -1096,9 +1107,6 @@ class SegmentEnsemble:
             np.searchsorted(np.append(iv[:, 0], iv[-1, 1]), self.positions,
                             side="right") - 1, 0, len(iv) - 1).astype(np.int64)
         self.needed = np.unique(win_of_site)
-        self.win_weight = window_exposure(
-            called, block_sites, self.blk_lo[self.needed],
-            self.blk_hi[self.needed])
         order = np.argsort(win_of_site, kind="stable")
         self.row_idx = order.astype(np.int64)
         per_win = np.bincount(
@@ -1145,7 +1153,7 @@ class SegmentEnsemble:
         for w0 in range(0, W_all, step):
             n_w = min(step, W_all - w0)
             blk = _leading(cond, n_w)
-            paths_to_condensed(path, self.edge_lo, self.edge_hi, self.t_bar,
+            paths_to_condensed(path, *self.bin_shape,
                                self.needed, self.blk_lo, self.blk_hi, w0,
                                self.pair_key, self._stream_key(seed), member0,
                                self.block0, blk)
@@ -1159,8 +1167,7 @@ class SegmentEnsemble:
         M, W = condensed.shape[0], condensed.shape[1]
         (Z, branch_t, parent0, sample_dense, fmrca, pidx, cofs, cflat, poi,
          root) = (_leading(a, W) for a in arrays)
-        upgma_batch(condensed.reshape(M * W, -1), n, Z.reshape(M * W, n - 1, 4),
-                    self.win_weight[w0:w0 + W])
+        upgma_batch(condensed.reshape(M * W, -1), n, Z.reshape(M * W, n - 1, 4))
         pack_base_all(Z.reshape(M * W, n - 1, 4), n, self.is_ingroup, self.mu,
                       branch_t.reshape(M * W, nslot),
                       parent0.reshape(M * W, n_all),
@@ -1219,7 +1226,7 @@ class SegmentEnsemble:
         draws = np.empty((chunk, len(windows), self.alpha_ck.shape[0]))
         for start in range(0, n_members, chunk):
             self._paths_into(path, chunk, start, seed)
-            paths_to_condensed(path, self.edge_lo, self.edge_hi, self.t_bar,
+            paths_to_condensed(path, *self.bin_shape,
                                windows, self.blk_lo, self.blk_hi, 0,
                                self.pair_key, self._stream_key(seed), start,
                                self.block0, draws)
@@ -1266,14 +1273,12 @@ class SegmentEnsemble:
         b = self.builder
         geometry = b.geometry
         windows = geometry.tree_windows
-        weight = window_exposure(self.hmm_called, self.hmm_block_sites,
-                                 self.blk_lo[windows], self.blk_hi[windows])
         n = self.n_hap
         Z = np.empty((len(windows), n - 1, 4))
         for draws in self.draw_chunks(n_members, member_chunk=member_chunk,
                                       seed=seed, windows=windows):
             for member in draws:
-                upgma_batch(member, n, Z, weight)
+                upgma_batch(member, n, Z)
                 yield build_windowed_tree_sequence(
                     n, b.axis_length, geometry.tree_intervals, Z,
                     sample_names=b.sample_names)

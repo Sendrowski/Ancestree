@@ -16,6 +16,7 @@ Inference
    MajorityOutgroupInference
    ~ancestree.local_tree_inference.PairwiseCoalescentHMM
    ~ancestree.local_tree_inference.PairwiseTmrcas
+   ~ancestree.local_tree_inference.SaturationCurve
    ~ancestree.local_tree_inference.LocalTreeBuilder
 
 .. autoclass:: ancestree.inference.Inference
@@ -35,5 +36,8 @@ Inference
 .. autoclass:: ancestree.local_tree_inference.PairwiseCoalescentHMM
 
 .. autoclass:: ancestree.local_tree_inference.PairwiseTmrcas
+
+.. autoclass:: ancestree.local_tree_inference.SaturationCurve
+   :special-members: __call__
 
 .. autoclass:: ancestree.local_tree_inference.LocalTreeBuilder

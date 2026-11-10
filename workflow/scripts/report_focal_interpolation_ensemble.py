@@ -284,9 +284,7 @@ class EnsembleFocalScan:
         # rather than reading a materialised (M, W, nslot, 4, 4) array.
         lam, V, Vinv = self.model.real_eig()
 
-        # The simulated panels carry no missing genotype: the plain average.
-        upgma_batch(condensed.reshape(M * W, -1), n, Z.reshape(M * W, n - 1, 4),
-                    np.empty((0, condensed.shape[2])))
+        upgma_batch(condensed.reshape(M * W, -1), n, Z.reshape(M * W, n - 1, 4))
         pack_base_all(Z.reshape(M * W, n - 1, 4), n, self.is_ingroup, self.mu,
                       branch_t.reshape(M * W, nslot),
                       parent0.reshape(M * W, n_all),
@@ -381,7 +379,7 @@ class EnsembleFocalScan:
         per_subset = self.n_members // self.n_subsets
         for start in range(0, self.n_members, M):
             ens._paths_into(path, M, start, self.seed)
-            paths_to_condensed(path, ens.edge_lo, ens.edge_hi, ens.t_bar,
+            paths_to_condensed(path, *ens.bin_shape,
                                ens.needed, ens.blk_lo, ens.blk_hi, 0,
                                ens.pair_key, ens._stream_key(self.seed), start,
                                ens.block0, draws)

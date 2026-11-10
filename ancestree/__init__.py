@@ -125,6 +125,7 @@ from ancestree.local_tree_inference import (
     LocalTreeInference,
     PairwiseCoalescentHMM,
     PairwiseTmrcas,
+    SaturationCurve,
 )
 from ancestree.plotting import FocalSweep, FocalTreePlot
 from ancestree.readers import Annotation, Annotations, Provenance, Reader
@@ -181,6 +182,7 @@ __all__ = [
     "LocalTreeInference",
     "PairwiseCoalescentHMM",
     "PairwiseTmrcas",
+    "SaturationCurve",
     "MajorityOutgroupInference",
     "Reader",
     "Provenance",

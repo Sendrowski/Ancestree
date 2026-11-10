@@ -903,6 +903,12 @@ def _add_local_tree_parser(
         default=_lib_default(LocalTreeInference, "n_time_bins"),
         help="Number of discretized coalescent-time bins. Default: %(default)s.",
     )
+    p.add_argument(
+        "--prior-bandwidth", type=float,
+        default=_lib_default(LocalTreeInference, "prior_bandwidth"),
+        help=("Smoothing bandwidth of the per-pair coalescence-time prior, in "
+              "units of the time grid's log spacing. Default: %(default)s."),
+    )
     _add_model_args(p, fit_flags=False)
     p.add_argument(
         "--chrom", default=None,
@@ -1252,6 +1258,7 @@ def _run_local_tree(args: argparse.Namespace) -> int:
         member_chunk=args.member_chunk,
         block_size=args.block_size,
         n_time_bins=args.n_time_bins,
+        prior_bandwidth=args.prior_bandwidth,
         prior=prior,
         n_workers=args.n_workers,
         chunk_size=args.chunk_size,
