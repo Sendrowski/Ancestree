@@ -244,6 +244,22 @@ class TestInference:
         np.testing.assert_allclose(list(counted.fit().values()),
                                    list(plain.fit().values()), rtol=1e-9)
 
+    def test_a_composition_keeps_its_base_frequencies(self, quickstart_fasta):
+        """Dropping a composition's counts on an all-sites source must keep
+        its base frequencies, which fell back to uniform and left the root
+        prior and the provenance blind to the composition."""
+        inference = anc.FixedTreeInference(
+            quickstart_fasta, anc.JC69(), ingroup_samples=INGROUP,
+            outgroup_samples=OUTGROUP, progress=False, fit_required=False,
+            base_composition=anc.BaseComposition.from_counts(
+                A=700, C=100, G=100, T=100))
+        assert inference.base_composition.n_total == 0
+        np.testing.assert_allclose(inference.base_composition.pi,
+                                   [0.7, 0.1, 0.1, 0.1])
+        np.testing.assert_allclose(
+            np.exp(inference.prior._log_prior_per_state), [0.7, 0.1, 0.1, 0.1])
+        assert inference._base_composition_kind() == "empirical"
+
     def test_target_site_count_overrides_a_composition(self, quickstart,
                                                        caplog):
         """A composition counting a larger region, such as a chromosome
@@ -348,6 +364,19 @@ class TestFastaWriter:
                              ("x", 2, "A", 1.0)])
         with pytest.raises(ValueError, match="interrupted"):
             anc.FastaWriter(tmp_path / "anc.fa").write(pairs)
+
+    def test_sites_sharing_a_position_agree_or_give_n(self, tmp_path, caplog):
+        """Split multiallelic records share a position, where the last one
+        overwrote the others without a warning."""
+        out = tmp_path / "anc.fa"
+        pairs = _posteriors([("x", 1, "A", 0.99), ("x", 1, "G", 0.99),
+                             ("x", 2, "C", 0.99), ("x", 2, "C", 0.6),
+                             ("x", 3, "T", 0.99), ("x", 3, "T", 0.99)])
+        with caplog.at_level(logging.WARNING, logger="ancestree"):
+            n = anc.FastaWriter(out, min_confidence=0.9).write(pairs)
+        assert n == 6
+        assert out.read_text() == ">x\nNcT\n"
+        assert "1 position(s) carry sites with different MAP alleles" in caplog.text
 
     def test_zero_based_sites_start_the_record(self, tmp_path):
         out = tmp_path / "anc.fa"

@@ -2643,8 +2643,10 @@ class FixedTreeInference(Inference):
             self._log.info(
                 "The source yields every site, so base_composition supplies "
                 "only its base frequencies.")
+            pi = actual_bc.pi
             actual_bc = dataclasses.replace(
                 actual_bc, counts=dict.fromkeys(STATES, 0))
+            object.__setattr__(actual_bc, "_pi_cache", pi)
         self.base_composition = actual_bc
         tree = self.tree
         self.bounds = bounds
@@ -3598,7 +3600,8 @@ class FixedTreeInference(Inference):
         import numpy as np
 
         bc = self.base_composition
-        if bc is None or (bc.n_total <= 0 and not bc._pi_is_ascertained):
+        if bc is None or (bc.n_total <= 0 and bc._pi_cache is None
+                          and not bc._pi_is_ascertained):
             return "none"
         pi = np.asarray(bc.pi, dtype=float)
         return "uniform" if np.allclose(pi, 1.0 / pi.size) else "empirical"

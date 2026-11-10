@@ -1925,6 +1925,9 @@ class FastaWriter(Writer):
     carries its MAP allele, in lower case where its probability falls below
     ``min_confidence``, the convention of the Ensembl ancestral-sequence
     files. ``N`` fills a position without a site and a site no tip informs.
+    Several sites at one position, such as split multiallelic records, keep
+    their allele where they agree, in lower case if any of them is below the
+    threshold, and give ``N`` where they disagree.
     Records follow the order of the contigs' first sites, then any contig
     holding none, and wrap at :attr:`LINE_WIDTH` characters. A ``.gz``
     extension writes gzip-compressed FASTA.
@@ -1986,8 +1989,10 @@ class FastaWriter(Writer):
         opener = gzip.open if self._output.lower().endswith(".gz") else open
         written: dict[str, None] = {}
         n_sites = 0
+        n_conflicts = 0
         chrom: "str | None" = None
         sequence = bytearray()
+        filled = bytearray()
         with self._staged(self._output) as staged, opener(staged, "wb") as out:
             def flush(contig: str, seq: "bytearray") -> None:
                 """Write one record and mark its contig done."""
@@ -2015,6 +2020,7 @@ class FastaWriter(Writer):
                     chrom = contig
                     sequence = bytearray(
                         b"N" * self._contig_lengths.get(contig, 0))
+                    filled = bytearray(len(sequence))
                 index = int(site.pos) - base
                 if index < 0:
                     raise ValueError(
@@ -2022,18 +2028,35 @@ class FastaWriter(Writer):
                         f"contig's first base, position {base}.")
                 if index >= len(sequence):
                     sequence.extend(b"N" * (index + 1 - len(sequence)))
+                    filled.extend(bytes(index + 1 - len(filled)))
                 n_sites += 1
                 if not self._informative(site):
                     continue
                 allele = str(posterior.map_allele)
                 if not self._confident(float(posterior.max_prob)):
                     allele = allele.lower()
+                if filled[index] == 2:
+                    continue
+                if filled[index]:
+                    previous = chr(sequence[index])
+                    if previous.upper() != allele.upper():
+                        sequence[index] = ord("N")
+                        filled[index] = 2
+                        n_conflicts += 1
+                        continue
+                    if previous.islower():
+                        allele = allele.lower()
                 sequence[index] = ord(allele)
+                filled[index] = 1
             if chrom is not None:
                 flush(chrom, sequence)
             for contig, length in self._contig_lengths.items():
                 if contig not in written:
                     flush(contig, bytearray(b"N" * length))
+        if n_conflicts:
+            self._log.warning(
+                "%s position(s) carry sites with different MAP alleles and "
+                "are written as N.", f"{n_conflicts:,}")
         self._log.info("Wrote the ancestral sequence of %s site(s) on %d "
                        "contig(s) to %s", f"{n_sites:,}", len(written),
                        self._output)
