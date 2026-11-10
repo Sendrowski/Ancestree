@@ -201,7 +201,7 @@ def local_tree_posteriors(sites: list[Site], names: list[str], ingroup: list[str
     inference = LocalTreeInference(
         sites, sample_names=names, ingroup_samples=ingroup,
         outgroup_samples=[n for n in names if n not in ingroup], progress=False,
-        **kwargs)
+        **{"chunk_size": "10mb", **kwargs})
     by_pos = {int(s.pos): p for s, p in inference.infer()}
     return [by_pos[int(s.pos)] for s in sites]
 

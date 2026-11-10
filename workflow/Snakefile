@@ -4849,3 +4849,9 @@ include: "rules/orientation_damage.smk"
 
 
 include: "rules/single_outgroup_depth_bench.smk"
+
+# Genome-wide ancestral alleles for the archived release.
+include: "rules/aa_release.smk"
+
+# Simulation of the release under the outgroups of either alignment.
+include: "rules/aa_simulation.smk"

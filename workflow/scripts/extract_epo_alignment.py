@@ -1,12 +1,13 @@
-"""Project one file of the Ensembl 10-primate EPO alignment onto human
-coordinates.
+"""Project one MAF file of a primate alignment onto human coordinates.
 
-Each alignment block that holds exactly one human sequence contributes, for
-every human position it covers, the aligned base of each requested species.
+Reads the Ensembl 10-primate EPO alignment or a Cactus alignment exported
+with the human genome as reference. Each block contributes, for every human
+position its human row covers, the aligned base of each requested species.
 A species absent from the block, present more than once in it (paralogues),
 or carrying a gap or ambiguity code at the column is recorded as missing.
-Blocks with several human sequences are skipped, and a human position covered
-by more than one block is dropped.
+The human row is the block's only row of the human chromosome (EPO, whose
+blocks with several are skipped) or its first one, the reference row of a
+Cactus export. A human position covered by more than one block is dropped.
 
 Output schema (``.npz``):
 
@@ -28,14 +29,17 @@ try:
     out_meta = snakemake.output.meta  # type: ignore[name-defined]
     species = list(snakemake.params.species)  # type: ignore[name-defined]
     chrom = str(snakemake.params.chrom)  # type: ignore[name-defined]
+    human_name = str(snakemake.params.get("human", f"homo_sapiens.{chrom}"))  # type: ignore[name-defined]
+    first_human_row = bool(snakemake.params.get("first_human_row", False))  # type: ignore[name-defined]
 except NameError:
     in_maf = "external/ensembl_epo/10_primates_chr1/10_primates.epo.1_5.maf.gz"
     out_npz = "results/data/epo_alignment_chr1_5.npz"
     out_meta = "results/data/epo_alignment_chr1_5_meta.json"
     species = ["pan_troglodytes", "gorilla_gorilla", "pongo_abelii", "macaca_mulatta"]
     chrom = "1"
+    human_name, first_human_row = f"homo_sapiens.{chrom}", False
 
-HUMAN = f"homo_sapiens.{chrom}"
+HUMAN = human_name
 
 # Byte to base index, upper and lower case alike. Everything else is missing.
 CODE = np.full(256, -1, dtype=np.int8)
@@ -57,6 +61,8 @@ def flush(block: list[list[str]]) -> None:
         return
     n_blocks += 1
     human_rows = [r for r in block if r[1] == HUMAN]
+    if first_human_row and human_rows:
+        human_rows = human_rows[:1] if block[0][1] == HUMAN else []
     if len(human_rows) != 1:
         if human_rows:
             n_multi_human += 1
@@ -73,7 +79,7 @@ def flush(block: list[list[str]]) -> None:
         pos = int(src_size) - int(start) - offset
     rows = np.full((len(column), len(species)), -1, dtype=np.int8)
     for j, name in enumerate(species):
-        found = [r for r in block if r[1].split(".", 1)[0] == name]
+        found = [r for r in block if r[1].startswith(f"{name}.")]
         if len(found) == 1:
             rows[:, j] = CODE[np.frombuffer(found[0][6].encode(), dtype=np.uint8)][column]
     human = h[column]
@@ -90,7 +96,7 @@ t0 = time.perf_counter()
 block: list[list[str]] = []
 with gzip.open(in_maf, "rt", encoding="utf-8") as f:
     for line in f:
-        if line.startswith("s "):
+        if line.startswith(("s ", "s\t")):
             block.append(line.split())
         elif line.startswith("a"):
             flush(block)
