@@ -401,6 +401,7 @@ rule build_aa_panel:
         mu = lambda w: _aa_mu(w.region),
         n_representatives = AA_N_REPRESENTATIVES,
         min_sample_bp = AA_MIN_SAMPLE_BP,
+        excluded = lambda w: AA_PARS if _aa_bounds(w.region)[0] == "chrY" else [],
     resources:
         runtime = 30,
         mem_mb = 16000,
@@ -536,6 +537,7 @@ rule validate_aa_release_chrom:
         release = lambda w: [f"{DATA}/aa_release_{w.aln}_{r}.npz" for r in aa_segments(w.chrom)],
         panel = lambda w: [f"{DATA}/aa_panel_{w.aln}_{r}.npz" for r in aa_segments(w.chrom)],
         meta = lambda w: [f"{DATA}/aa_panel_{w.aln}_{r}_meta.json" for r in aa_segments(w.chrom)],
+        haplotypes = lambda w: f"{DATA}/aa_1kg_haplotypes_{w.chrom}.npz",
         epo = lambda w: (f"{EPO_ROOT}/homo_sapiens_ancestor_GRCh38/"
                          f"homo_sapiens_ancestor_{w.chrom.removeprefix('chr')}.fa"),
     output:
@@ -603,11 +605,13 @@ rule aa_release_readme:
         validation = f"{REPORTS}/aa_validation_{{aln}}.json",
         check = f"{DATA}/aa_recipe_check_{{aln}}.json",
         recipe = AA_RECIPE,
+        simulation = f"{REPORTS}/aa_simulation.json",
     output:
         md = f"{AA_RELEASE_DIR}/{{aln}}/README.md",
     params:
         fields = dict(min_confidence=AA_FASTA_MIN_CONFIDENCE, min_sample_bp=AA_MIN_SAMPLE_BP,
-                      n_haplotypes=2 * len(AA_AUTOSOME_SAMPLES)),
+                      n_haplotypes=2 * len(AA_AUTOSOME_SAMPLES), cpg_rate_ratio=AA_CPG_RATE_RATIO,
+                      n_ensemble=AA_N_ENSEMBLE),
     localrule: True
     conda:
         "../envs/sfs.yml"

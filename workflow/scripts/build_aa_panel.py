@@ -6,7 +6,10 @@ is aligned where one alignment block covers it with a human base. Inside the
 mask the haplotypes are the ingroup (the sample run), outside it the reference
 sequence alone (the reference run). A segment with fewer than
 ``min_sample_bp`` aligned positions inside the mask takes the reference run
-throughout.
+throughout. Positions in the ``excluded`` intervals (the chrY PARs, which the
+chrX segments carry) are left unaligned. A position is in CpG context where
+the reference or an outgroup has a CpG there, read across the segment's
+edges.
 
 Rows are the aligned positions that vary within their run's tips: the
 haplotypes and outgroups inside the mask, the reference and outgroups outside
@@ -22,7 +25,7 @@ Output schema (``.npz``), index ``r`` holding position ``start + r``,
 - ``sample``     (N, n_hap) int8 — base per haplotype, −1 missing
 - ``reference``  (N,) int8 — GRCh38 base
 - ``species``    (N, n_out) int8 — base per outgroup, −1 unaligned
-- ``masked``     (N,) bool — inside the strict mask
+- ``masked``     (N,) bool — scored by the sample run
 - ``fast``       (N,) bool — CpG context
 - ``access_sample`` (M, 2) int64 — half-open runs of aligned in-mask positions
 - ``access_reference`` (M', 2) int64 — half-open runs of aligned positions
@@ -60,6 +63,7 @@ try:
     mu = float(snakemake.params.mu)  # type: ignore[name-defined]
     n_reps = int(snakemake.params.n_representatives)  # type: ignore[name-defined]
     min_sample_bp = int(snakemake.params.min_sample_bp)  # type: ignore[name-defined]
+    excluded = [tuple(iv) for iv in snakemake.params.excluded]  # type: ignore[name-defined]
 except NameError:
     chrom, start, end = "chr1", 143_750_000, 150_000_000
     in_haplotypes = f"results/data/aa_1kg_haplotypes_{chrom}.npz"
@@ -68,26 +72,41 @@ except NameError:
     out_npz = f"results/data/aa_panel_t2t_{chrom}_143750000_150M.npz"
     out_meta = f"results/data/aa_panel_t2t_{chrom}_143750000_150M_meta.json"
     mu, n_reps, min_sample_bp = 1.25e-8, 16, 5_000
+    excluded = []
 
 size = end - start + 1
+# Positions start and end + 1 flank the segment for the CpG context only.
+span = size + 1
 
 species_names = None
 species = reference = None
-n_blocks = np.zeros(size, np.int8)
+n_blocks = np.zeros(span, np.int8)
 for path in in_alignment:
     aln = np.load(path, allow_pickle=True)
     names = list(aln["species_names"].astype(str))
     if species_names is None:
         species_names = names
-        species = np.full((size, len(names)), -1, np.int8)
-        reference = np.full(size, -1, np.int8)
+        species = np.full((span, len(names)), -1, np.int8)
+        reference = np.full(span, -1, np.int8)
     assert names == species_names
-    inside = (aln["pos"] > start) & (aln["pos"] <= end)
+    inside = (aln["pos"] >= start) & (aln["pos"] <= end + 1)
     r = aln["pos"][inside] - start
     species[r] = aln["species"][inside]
     reference[r] = aln["human"][inside]
     n_blocks[r] += 1
 aligned = (reference >= 0) & (n_blocks == 1)
+reference = np.where(aligned, reference, -1)
+species[~aligned] = -1
+
+fast = np.zeros(span, bool)
+for seq in [reference] + [species[:, j] for j in range(species.shape[1])]:
+    fast[:-1] |= (seq[:-1] == 1) & (seq[1:] == 2)
+    fast[1:] |= (seq[1:] == 2) & (seq[:-1] == 1)
+
+fast, aligned, reference, species = fast[:size], aligned[:size], reference[:size], species[:size]
+aligned[0] = False
+for lo, hi in excluded:  # 1-based inclusive
+    aligned[max(lo - start, 0):max(min(hi - start + 1, size), 0)] = False
 reference = np.where(aligned, reference, -1)
 species[~aligned] = -1
 n_out_all = (species >= 0).sum(1).astype(np.int8)
@@ -114,11 +133,6 @@ sample[~aligned] = -1
 # A VCF reference base that disagrees with the alignment's leaves the position
 # out of the sample run.
 masked[r[ref_mismatch]] = False
-
-fast = np.zeros(size, bool)
-for seq in [reference] + [species[:, j] for j in range(species.shape[1])]:
-    fast[:-1] |= (seq[:-1] == 1) & (seq[1:] == 2)
-    fast[1:] |= (seq[1:] == 2) & (seq[:-1] == 1)
 
 if (aligned & masked).sum() < min_sample_bp:
     masked[:] = False
@@ -206,7 +220,7 @@ np.savez_compressed(
 meta = dict(
     chrom=chrom, start=start, end=end, sequence_length=size, n_haplotypes=n_hap,
     species=list(species_names), n_rows=int(len(rows)),
-    n_aligned=int(aligned.sum()), n_aligned_in_mask=n_sample,
+    n_aligned=int(aligned.sum()), n_sample=n_sample,
     n_eligible=n_sample, n_eligible_fast=int((in_sample & fast).sum()),
     n_reference_mismatch=int(ref_mismatch.sum()),
     n_polymorphic=int(polymorphic.sum()), n_patterns=int(len(keys)),
