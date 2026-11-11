@@ -35,6 +35,7 @@ try:
     in_panel = list(snakemake.input.panel)  # type: ignore[name-defined]
     in_meta = list(snakemake.input.meta)  # type: ignore[name-defined]
     in_epo = snakemake.input.epo  # type: ignore[name-defined]
+    in_haplotypes = snakemake.input.haplotypes  # type: ignore[name-defined]
     out_json = snakemake.output.json  # type: ignore[name-defined]
     chrom = snakemake.params.chrom  # type: ignore[name-defined]
 except NameError:
@@ -44,6 +45,7 @@ except NameError:
     in_panel = [f"results/data/aa_panel_t2t_{r}.npz" for r in regions]
     in_meta = [f"results/data/aa_panel_t2t_{r}_meta.json" for r in regions]
     in_epo = "external/ensembl_epo/homo_sapiens_ancestor_GRCh38/homo_sapiens_ancestor_21.fa"
+    in_haplotypes = f"results/data/aa_1kg_haplotypes_{chrom}.npz"
     out_json = "results/data/aa_validation_t2t_chr21.json"
 
 
@@ -65,6 +67,8 @@ epo_seq = read_fasta(in_epo)
 epo_base = CODE[epo_seq]
 epo_high = (epo_seq >= ord("A")) & (epo_seq <= ord("Z")) & (epo_base >= 0)
 n_epo_called = int((epo_base >= 0).sum())
+haps = np.load(in_haplotypes)
+missing_pos = haps["pos"][(haps["hap"] < 0).any(1)].astype(np.int64)
 
 n_hap = None
 spectra: dict[str, np.ndarray] = {}
@@ -102,7 +106,7 @@ for path_release, path_panel, path_meta in zip(in_release, in_panel, in_meta):
     r = pos - start
     counts = np.zeros((len(pos), 4), np.int64)
     counts[np.arange(len(pos)), ref] = n_hap
-    called = np.ones(len(pos), bool)
+    called = ~np.isin(pos, missing_pos)
     row_of = np.full(int(r.max()) + 1, -1, np.int64)
     in_range = panel["pos"] <= r.max()
     row_of[panel["pos"][in_range]] = np.flatnonzero(in_range)
