@@ -756,11 +756,14 @@ def paths_to_condensed(path, p_lo, piece, needed, blk_lo, blk_hi, w0,
             mem = _member_key(key, member0 + b)
             for pp in range(P):
                 acc = 0.0
-                for k in range(hi - 1, lo - 1, -1):
+                k = hi - 1
+                while k >= lo:
                     i = path[b, pp, k]
                     j = k
                     while j > lo and path[b, pp, j - 1] == i:
                         j -= 1
+                    run = k - j + 1
+                    k = j - 1
                     st = _mix64(mem ^ pair_key[pp] * _M1
                                 ^ np.uint64(block0 + j + 1) * _M2)
                     st, u = _split(st)
@@ -771,7 +774,7 @@ def paths_to_condensed(path, p_lo, piece, needed, blk_lo, blk_hi, w0,
                         side, v = 1, (u - pl) / (1.0 - pl)
                     if piece[pp, i, side, 3] != 0.0:
                         v = 1.0 - v
-                    acc += wt * piece[pp, i, side, 0] * np.exp(
+                    acc += wt * run * piece[pp, i, side, 0] * np.exp(
                         piece[pp, i, side, 1]
                         * np.log1p(-v * piece[pp, i, side, 2]))
                 out[b, wi, pp] = acc
