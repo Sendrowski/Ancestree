@@ -527,3 +527,39 @@ rule release_aa:
                ext=["tsv.gz", "tsv.gz.tbi", "fa.gz"]),
     output:
         touch(f"{AA_RELEASE_DIR}/{{aln}}/.complete"),
+
+
+rule validate_aa_release_chrom:
+    """One chromosome of the release against the Ensembl EPO ancestral
+    sequence: agreement and the unfolded spectra of the sampled haplotypes."""
+    input:
+        release = lambda w: [f"{DATA}/aa_release_{w.aln}_{r}.npz" for r in aa_segments(w.chrom)],
+        panel = lambda w: [f"{DATA}/aa_panel_{w.aln}_{r}.npz" for r in aa_segments(w.chrom)],
+        meta = lambda w: [f"{DATA}/aa_panel_{w.aln}_{r}_meta.json" for r in aa_segments(w.chrom)],
+        epo = lambda w: (f"{EPO_ROOT}/homo_sapiens_ancestor_GRCh38/"
+                         f"homo_sapiens_ancestor_{w.chrom.removeprefix('chr')}.fa"),
+    output:
+        json = f"{DATA}/aa_validation_{{aln}}_{{chrom}}.json",
+    params:
+        chrom = lambda w: w.chrom,
+    resources:
+        runtime = 60,
+        mem_mb = 24000,
+    conda:
+        "../envs/sfs.yml"
+    script:
+        "../scripts/validate_aa_release_chrom.py"
+
+
+rule report_aa_release_validation:
+    """The release of one alignment against EPO over every chromosome."""
+    input:
+        json = expand(f"{DATA}/aa_validation_{{{{aln}}}}_{{chrom}}.json", chrom=AA_CHROMS),
+    output:
+        json = f"{REPORTS}/aa_validation_{{aln}}.json",
+        md = f"{REPORTS}/aa_validation_{{aln}}.md",
+        pdf = f"{REPORTS}/aa_validation_{{aln}}_sfs.pdf",
+    conda:
+        "../envs/sfs.yml"
+    script:
+        "../scripts/report_aa_release_validation.py"

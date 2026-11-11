@@ -1,0 +1,11 @@
+# Release validation: spectra through sfsutils.
+name: ancestree-sfs
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy>=1.24
+  - matplotlib-base>=3.7
+  - pip
+  - pip:
+      - sfsutils-popgen>=1.1
