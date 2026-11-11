@@ -15,8 +15,8 @@ so the sample rows come from runs that list no pattern.
 Mutation rates follow the Roulette map rescaled to mean ``mu`` over the run's
 positions, or, where no map is given (chrX, chrY), two classes with the CpG
 context ``cpg_rate_ratio`` times faster and the same mean. Recombination
-follows the HapMap map over the constant ``rec_rate``, which alone applies
-where no map is given (chrY).
+follows the HapMap map, with the constant ``rec_rate`` where the map has no
+data or no map is given (chrY).
 
 Output schema (``.npz``): ``post`` (n_rows, 4) float32 over A/C/G/T, NaN at
 rows the run does not score, ``pattern_post`` (n_patterns, 4) float32, NaN at
@@ -133,6 +133,8 @@ if eligible.any() and sites:
         if rec.sequence_length < start + length:
             rec = msprime.RateMap.read_hapmap(in_rec_map, position_col=1, rate_col=2,
                                               sequence_length=start + length)
+        rec = msprime.RateMap(position=rec.position,
+                              rate=np.where(np.isnan(rec.rate), rec_rate, rec.rate))
         kwargs["recombination_map"] = rec.slice(left=start, right=start + length, trim=True)
     if in_roulette:
         rate = np.load(in_roulette)["rate"].astype(np.float64)

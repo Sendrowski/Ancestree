@@ -4,7 +4,9 @@ Combines the sampled 1000 Genomes haplotypes, the 1000 Genomes strict
 accessibility mask and one primate alignment projected onto GRCh38. A position
 is aligned where one alignment block covers it with a human base. Inside the
 mask the haplotypes are the ingroup (the sample run), outside it the reference
-sequence alone (the reference run).
+sequence alone (the reference run). A segment with fewer than
+``min_sample_bp`` aligned positions inside the mask takes the reference run
+throughout.
 
 Rows are the aligned positions that vary within their run's tips: the
 haplotypes and outgroups inside the mask, the reference and outgroups outside
@@ -57,6 +59,7 @@ try:
     start, end = int(snakemake.params.start), int(snakemake.params.end)  # type: ignore[name-defined]
     mu = float(snakemake.params.mu)  # type: ignore[name-defined]
     n_reps = int(snakemake.params.n_representatives)  # type: ignore[name-defined]
+    min_sample_bp = int(snakemake.params.min_sample_bp)  # type: ignore[name-defined]
 except NameError:
     chrom, start, end = "chr1", 143_750_000, 150_000_000
     in_haplotypes = f"results/data/aa_1kg_haplotypes_{chrom}.npz"
@@ -64,7 +67,7 @@ except NameError:
     in_alignment = [f"results/data/aa_t2t_alignment_{chrom}.npz"]
     out_npz = f"results/data/aa_panel_t2t_{chrom}_143750000_150M.npz"
     out_meta = f"results/data/aa_panel_t2t_{chrom}_143750000_150M_meta.json"
-    mu, n_reps = 1.25e-8, 16
+    mu, n_reps, min_sample_bp = 1.25e-8, 16, 5_000
 
 size = end - start + 1
 
@@ -117,6 +120,8 @@ for seq in [reference] + [species[:, j] for j in range(species.shape[1])]:
     fast[:-1] |= (seq[:-1] == 1) & (seq[1:] == 2)
     fast[1:] |= (seq[1:] == 2) & (seq[:-1] == 1)
 
+if (aligned & masked).sum() < min_sample_bp:
+    masked[:] = False
 in_sample = aligned & masked
 in_reference = aligned & ~masked
 

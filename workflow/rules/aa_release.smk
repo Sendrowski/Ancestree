@@ -224,6 +224,10 @@ AA_EPO_PARTS = dict(
 AA_N_ENSEMBLE = 64
 #: Invariant positions scored per pattern and segment.
 AA_N_REPRESENTATIVES = 16
+#: Fewest aligned strict-mask bp a segment needs for its sample run. Below it,
+#: as in centromeres and acrocentric short arms, the whole segment takes the
+#: reference run.
+AA_MIN_SAMPLE_BP = 5_000
 AA_RUNS = ["sample_mrca", "sample_pan", "sample_patterns", "reference_pan"]
 #: Each alignment's Pan species, whose common ancestor with the ingroup is the
 #: focal node of ingroup-fixed sites.
@@ -396,6 +400,7 @@ rule build_aa_panel:
         end = lambda w: _aa_bounds(w.region)[2],
         mu = lambda w: _aa_mu(w.region),
         n_representatives = AA_N_REPRESENTATIVES,
+        min_sample_bp = AA_MIN_SAMPLE_BP,
     resources:
         runtime = 30,
         mem_mb = 16000,
