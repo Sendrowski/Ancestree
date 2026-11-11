@@ -1,5 +1,5 @@
 """The release README: the template filled with the release's coverage and
-validation numbers, the annotation recipe and the commit the release was built
+validation numbers, the biases of the release-matched simulation, the annotation recipe and the commit the release was built
 from.
 
 Template fields are ``{name}`` placeholders, filled by ``str.format``; the
@@ -14,6 +14,7 @@ try:
     in_validation = snakemake.input.validation  # type: ignore[name-defined]
     in_check = snakemake.input.check  # type: ignore[name-defined]
     in_recipe = snakemake.input.recipe  # type: ignore[name-defined]
+    in_simulation = snakemake.input.simulation  # type: ignore[name-defined]
     out_md = snakemake.output.md  # type: ignore[name-defined]
     params = dict(snakemake.params.fields)  # type: ignore[name-defined]
 except NameError:
@@ -21,8 +22,10 @@ except NameError:
     in_validation = "results/reports/aa_validation_t2t.json"
     in_check = "results/data/aa_recipe_check_t2t.json"
     in_recipe = "workflow/scripts/aa_annotate_vcf.sh"
+    in_simulation = "results/reports/aa_simulation.json"
     out_md = "results/aa_release/t2t/README.md"
-    params = dict(min_confidence=0.9, min_sample_bp=5000, n_haplotypes=20)
+    params = dict(min_confidence=0.9, min_sample_bp=5000, n_haplotypes=20, cpg_rate_ratio=4.15,
+                  n_ensemble=64)
 
 val = json.load(open(in_validation, encoding="utf-8"))
 check = json.load(open(in_check, encoding="utf-8"))
@@ -60,8 +63,15 @@ spec = val["spectra"]["autosomes"]
 for context in ("noncpg", "cpg"):
     post = spec[f"posterior_epo_high_{context}"]
     epo = spec[f"epo_epo_high_{context}"]
-    fields[f"epo_highest_{context}"] = f"{100 * (epo[-2] / post[-2] - 1):+.1f}%"
-    fields[f"epo_div_{context}"] = f"{100 * (epo[-1] / post[-1] - 1):+.1f}%"
+    fields[f"epo_highest_{context}"] = f"{100 * (epo[-2] / post[-2] - 1):.1f}%"
+    fields[f"epo_div_{context}"] = f"{100 * (epo[-1] / post[-1] - 1):.1f}%"
+
+# The release-matched simulation under the T2T outgroups, all annotated positions.
+sim = json.load(open(in_simulation, encoding="utf-8"))["results"]
+for cls in ("normal", "hypermutable"):
+    r = sim[f"t2t|common|{cls}"]
+    fields[f"sim_div_{cls}"] = f"{r['divergence_weighted']['percent_deviation']:+.1f}%"
+    fields[f"sim_highest_{cls}"] = f"{r['highest_weighted']['percent_deviation']:+.1f}%"
 
 text = Path(in_template).read_text(encoding="utf-8").format(**fields)
 Path(out_md).write_text(text, encoding="utf-8")
