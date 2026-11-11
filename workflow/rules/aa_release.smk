@@ -563,3 +563,88 @@ rule report_aa_release_validation:
         "../envs/sfs.yml"
     script:
         "../scripts/report_aa_release_validation.py"
+
+
+#: The annotation recipe the README quotes and the bundle checks.
+AA_RECIPE = "workflow/scripts/aa_annotate_vcf.sh"
+#: Chromosome on which the bundle runs the recipe.
+AA_RECIPE_CHROM = "chr21"
+
+
+rule check_aa_release_recipe:
+    """The README's annotation recipe on one chromosome of the 1000 Genomes
+    VCF, read back through sfsutils."""
+    input:
+        tsv = f"{AA_RELEASE_DIR}/{{aln}}/{AA_RECIPE_CHROM}.aa.tsv.gz",
+        vcf = f"{AA_ROOT}/1kg_phased/{AA_RECIPE_CHROM}.vcf.gz",
+        tbi = f"{AA_ROOT}/1kg_phased/{AA_RECIPE_CHROM}.vcf.gz.tbi",
+        mask = rules.download_strict_mask.output.bed,
+        recipe = AA_RECIPE,
+        validation = f"{DATA}/aa_validation_{{aln}}_{AA_RECIPE_CHROM}.json",
+    output:
+        json = f"{DATA}/aa_recipe_check_{{aln}}.json",
+    params:
+        samples = AA_AUTOSOME_SAMPLES,
+        chrom = AA_RECIPE_CHROM,
+    resources:
+        runtime = 60,
+        mem_mb = 8000,
+    conda:
+        "../envs/aa_bundle.yml"
+    script:
+        "../scripts/check_aa_release_recipe.py"
+
+
+rule aa_release_readme:
+    """The release README, filled from the validation and the recipe check."""
+    input:
+        complete = f"{AA_RELEASE_DIR}/{{aln}}/.complete",
+        template = "workflow/templates/aa_release_README.md",
+        validation = f"{REPORTS}/aa_validation_{{aln}}.json",
+        check = f"{DATA}/aa_recipe_check_{{aln}}.json",
+        recipe = AA_RECIPE,
+    output:
+        md = f"{AA_RELEASE_DIR}/{{aln}}/README.md",
+    params:
+        fields = dict(min_confidence=AA_FASTA_MIN_CONFIDENCE, min_sample_bp=AA_MIN_SAMPLE_BP,
+                      n_haplotypes=2 * len(AA_AUTOSOME_SAMPLES)),
+    localrule: True
+    conda:
+        "../envs/sfs.yml"
+    script:
+        "../scripts/make_aa_release_readme.py"
+
+
+rule aa_release_provenance:
+    """The workflow, scripts and environment specifications the release was
+    built from, with the commit and any uncommitted changes."""
+    input:
+        complete = f"{AA_RELEASE_DIR}/{{aln}}/.complete",
+    output:
+        tarball = f"{AA_RELEASE_DIR}/{{aln}}/provenance.tar.gz",
+    localrule: True
+    shell:
+        r"""
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        git rev-parse HEAD > "$tmp/COMMIT"
+        git diff HEAD -- workflow ancestree > "$tmp/uncommitted.diff"
+        tar czf {output.tarball} --exclude=__pycache__ workflow pyproject.toml -C "$tmp" COMMIT uncommitted.diff
+        """
+
+
+rule aa_release_bundle:
+    """Checksums over every file of the release, the last step of the bundle."""
+    input:
+        complete = f"{AA_RELEASE_DIR}/{{aln}}/.complete",
+        readme = f"{AA_RELEASE_DIR}/{{aln}}/README.md",
+        provenance = f"{AA_RELEASE_DIR}/{{aln}}/provenance.tar.gz",
+    output:
+        md5 = f"{AA_RELEASE_DIR}/{{aln}}/MD5SUMS",
+    params:
+        root = lambda w: f"{AA_RELEASE_DIR}/{w.aln}",
+    resources:
+        runtime = 60,
+    shell:
+        "cd {params.root} && md5sum *.aa.tsv.gz *.aa.tsv.gz.tbi *.aa.fa.gz "
+        "README.md provenance.tar.gz > MD5SUMS"

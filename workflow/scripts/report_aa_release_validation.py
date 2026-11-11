@@ -61,6 +61,9 @@ strata = [("all positions", {}),
           ("EPO low confidence", dict(epo_high=False))]
 table = {g: {label: agreement(ds, **m) for label, m in strata} for g, ds in groups.items() if ds}
 totals = {g: dict(n_annotated=sum(d["n_annotated"] for d in ds),
+                  n_sample_run=sum(d["n_sample_run"] for d in ds),
+                  n_confident=sum(d["n_confident"] for d in ds),
+                  n_polymorphic=sum(d["n_polymorphic"] for d in ds),
                   n_epo_called=sum(d["n_epo_called"] for d in ds),
                   n_epo_only=sum(d["n_epo_only"] for d in ds)) for g, ds in groups.items() if ds}
 

@@ -20,7 +20,9 @@ EPO's base.
 
 Output: a JSON with ``chrom``, ``n_haplotypes``, ``spectra`` (name to list of
 ``n + 1`` counts), ``agreement`` (records with the strata, ``n``, ``agree``
-and ``mass``), ``n_annotated``, ``n_epo_called`` (positions EPO calls on the
+and ``mass``), ``n_annotated``, ``n_sample_run`` (annotated by the sample run),
+``n_confident`` (MAP posterior at least 0.9), ``n_polymorphic`` (sample-run
+positions at which the haplotypes carry two bases), ``n_epo_called`` (positions EPO calls on the
 chromosome) and ``n_epo_only`` (EPO calls the release leaves unannotated).
 """
 import json
@@ -68,6 +70,9 @@ n_hap = None
 spectra: dict[str, np.ndarray] = {}
 records: dict[tuple, list] = {}
 n_annotated = 0
+n_sample_run = 0
+n_confident = 0
+n_polymorphic = 0
 n_epo_both = 0
 
 for path_release, path_panel, path_meta in zip(in_release, in_panel, in_meta):
@@ -83,6 +88,8 @@ for path_release, path_panel, path_meta in zip(in_release, in_panel, in_meta):
     sample_run = rel["ingroup"] == 0
     cpg = rel["cpg"].astype(bool)
     n_annotated += len(pos)
+    n_sample_run += int(sample_run.sum())
+    n_confident += int((post.max(1) >= 0.9).sum())
     if n_hap is None:
         n_hap = int(panel["sample"].shape[1])
         for name in ("posterior_all", "map_all", "posterior_epo", "map_epo", "epo_epo",
@@ -105,6 +112,7 @@ for path_release, path_panel, path_meta in zip(in_release, in_panel, in_meta):
     counts[on_row] = np.stack([(hap == b).sum(1) for b in range(4)], axis=1)
     called[on_row] = (hap >= 0).all(1)
     polymorphic = (counts > 0).sum(1) >= 2
+    n_polymorphic += int((polymorphic & sample_run).sum())
 
     epo = epo_base[pos - 1]
     high = epo_high[pos - 1]
@@ -147,6 +155,7 @@ agreement = [dict(run="sample" if code >= 8 else "reference", cpg=bool(code & 4)
                   polymorphic=bool(code & 2), epo_high=bool(code & 1),
                   n=v[0], agree=v[1], mass=v[2]) for code, v in sorted(records.items())]
 out = dict(chrom=chrom, n_haplotypes=n_hap, n_annotated=n_annotated,
+           n_sample_run=n_sample_run, n_confident=n_confident, n_polymorphic=n_polymorphic,
            n_epo_called=n_epo_called, n_epo_only=n_epo_called - n_epo_both,
            agreement=agreement, spectra={k: v.tolist() for k, v in spectra.items()})
 Path(out_json).parent.mkdir(parents=True, exist_ok=True)
