@@ -1,11 +1,12 @@
 """Ancestral-allele estimates of every annotated position of one segment.
 
 A position is annotated where the alignment covers it in one block and at
-least one outgroup is aligned. Inside the strict mask the estimate is that of
-the sample run, at the MRCA of the sampled haplotypes where they carry two
-bases and at their common ancestor with the Pan species otherwise. Outside
-the mask it is that of the reference run at the common ancestor of the
-reference and the Pan species. Invariant positions take their pattern's
+least one outgroup is aligned. At the positions the panel assigns to the
+sample run (inside the strict mask, unless the segment holds too little of it)
+the estimate is that of the sample run, at the MRCA of the sampled haplotypes
+where they carry two bases and at their common ancestor with the Pan species
+otherwise. Elsewhere it is that of the reference run at the common ancestor of
+the reference and the Pan species. Invariant positions take their pattern's
 posterior, scored in a run of their own for the sample.
 
 Outputs a gzipped TSV chunk with the release columns (no header) and an
