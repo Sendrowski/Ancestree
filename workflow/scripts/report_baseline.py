@@ -14,7 +14,7 @@ Also stratifies by ingroup-SFS class, showing where outgroups help most (singlet
 more from outgroup likelihood).
 
 Writes a JSON dump plus a markdown summary. Both committed under
-``testing/benchmarks/reports/``.
+``tests/benchmarks/reports/``.
 """
 import json
 import math

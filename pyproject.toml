@@ -108,7 +108,7 @@ requires = ["poetry-core>=2.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
-testpaths = ["testing"]
+testpaths = ["tests"]
 markers = [
     "slow: marks tests as slow (deselected by default; run with -m slow)",
 ]

@@ -60,7 +60,7 @@ jobs:
         run: uv pip install --system -e ".[all]" --group dev
       - name: Run tests
         # Windows runs without -x so a run lists every platform-specific failure.
-        run: pytest --cov ancestree --cov-report=xml testing/ -m "not slow" ${{ runner.os != 'Windows' && '-x' || '' }}
+        run: pytest --cov ancestree --cov-report=xml tests/ -m "not slow" ${{ runner.os != 'Windows' && '-x' || '' }}
       - name: Upload coverage to Codecov
         if: runner.os == 'Linux' && matrix.python == '3.11'
         uses: codecov/codecov-action@v5

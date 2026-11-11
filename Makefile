@@ -90,7 +90,7 @@ manuscript-diff:
 # The baseline rules build their own envs from workflow/envs/polarbear.yml and
 # workflow/envs/fastdfe.yml under snakemake --use-conda.
 benchmark: figures
-	$(PYTEST) -m slow testing/test_benchmarks.py
+	$(PYTEST) -m slow tests/test_benchmarks.py
 
 test:
 	$(PYTEST)
@@ -100,7 +100,7 @@ typecheck:
 
 test-all:
 	$(PYTEST)
-	$(PYTEST) -m slow testing/test_benchmarks.py testing/test_memory_scaling.py
+	$(PYTEST) -m slow tests/test_benchmarks.py tests/test_memory_scaling.py
 
 # Whole suite with no dependency skips. The report-gated benchmark tests still
 # need `make benchmark` to have run first.

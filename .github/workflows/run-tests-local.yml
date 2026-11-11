@@ -27,4 +27,4 @@ jobs:
       - name: Install ancestree + test deps
         run: uv pip install --system -e ".[all]" --group dev
       - name: Run tests
-        run: pytest testing/ -n auto -m "slow or not slow"
+        run: pytest tests/ -n auto -m "slow or not slow"
