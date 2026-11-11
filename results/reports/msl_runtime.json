@@ -3,27 +3,27 @@
     {
       "method": "ancestree_fixed_tree",
       "sites": 1140085,
-      "seconds": 1011.8452994930267
+      "seconds": 349.54953096200006
     },
     {
       "method": "ancestree_arg",
       "sites": 1140085,
-      "seconds": 379.0129109869886
+      "seconds": 502.70020289404783
     },
     {
       "method": "ancestree_local_tree",
       "sites": 1140085,
-      "seconds": 7078.316199694877
+      "seconds": 9275.92262565298
     },
     {
       "method": "polarbear",
       "sites": 1140076,
-      "seconds": 688.6
+      "seconds": 1325.4535951510188
     },
     {
       "method": "estsfs",
       "sites": 985038,
-      "seconds": 2568.0
+      "seconds": 986.9885082349647
     }
   ]
 }

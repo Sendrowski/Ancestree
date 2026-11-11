@@ -61,280 +61,280 @@
       "cpg_hypermut": 30.454611649853177,
       "strong_ils": 40.687747555901296,
       "outgroup_clade": 51.69650028075557,
-      "slim": 295.45787613047287
+      "slim": 288.48190713941585
     },
     "anc_arg__n1": {
       "baseline": 31.628969910321757,
       "cpg_hypermut": 25.028112817904912,
       "strong_ils": 38.79025914997328,
       "outgroup_clade": 44.76032017241232,
-      "slim": 75.64560725959018
+      "slim": 115.51178824622184
     },
     "anc_arg__n3": {
       "baseline": 37.058409130899236,
       "cpg_hypermut": 21.454610254149884,
       "strong_ils": 53.72084080602508,
       "outgroup_clade": 47.609508976340294,
-      "slim": 273.8196791228838
+      "slim": 557.006554900785
     },
     "anc_arg__n10": {
       "baseline": 49.240133375977166,
       "cpg_hypermut": 35.93516316707246,
       "strong_ils": 54.08065907994751,
       "outgroup_clade": 60.34745555988047,
-      "slim": 299.8291888588574
+      "slim": 573.7944296643836
     },
     "parsimony_mu0__n0": {
       "baseline": 22.912480269907974,
       "cpg_hypermut": 19.156511815846898,
       "strong_ils": 30.113105630967766,
       "outgroup_clade": 37.87176016229205,
-      "slim": 242.30985455098562
+      "slim": 526.6473147679353
     },
     "parsimony_mu0__n1": {
       "baseline": 48.11112164519727,
       "cpg_hypermut": 22.638649481232278,
       "strong_ils": 50.92209058627486,
       "outgroup_clade": 47.659910322050564,
-      "slim": 81.97150506265461
+      "slim": 162.63622277241666
     },
     "parsimony_mu0__n3": {
       "baseline": 64.2125671961112,
       "cpg_hypermut": 53.00117550708819,
       "strong_ils": 79.75508638063911,
       "outgroup_clade": 43.522803724277765,
-      "slim": 251.09291425300762
+      "slim": 497.2556144889677
     },
     "parsimony_mu0__n10": {
       "baseline": 73.69396187982056,
       "cpg_hypermut": 37.68478547595441,
       "strong_ils": 101.76728697377257,
       "outgroup_clade": 58.21320217126049,
-      "slim": 271.72773127048276
+      "slim": 351.6452098687878
     },
     "local_tree_unphased__n0": {
-      "baseline": 82.9205819228664,
-      "cpg_hypermut": 59.880860758712515,
-      "strong_ils": 64.09991513611749,
-      "outgroup_clade": 69.16323310427833,
-      "slim": 472.94156996929087
+      "baseline": 86.91326552303508,
+      "cpg_hypermut": 61.10962017904967,
+      "strong_ils": 69.29137203801656,
+      "outgroup_clade": 74.52472388587194,
+      "slim": 601.3186853087986
     },
     "local_tree_unphased__n1": {
-      "baseline": 101.54913886310533,
-      "cpg_hypermut": 72.73995735088829,
-      "strong_ils": 72.82353020214941,
-      "outgroup_clade": 76.71685990900733,
-      "slim": 140.3743467159802
+      "baseline": 101.55252645094879,
+      "cpg_hypermut": 60.21290963406591,
+      "strong_ils": 111.84732111095218,
+      "outgroup_clade": 75.26653718092712,
+      "slim": 193.16397217509802
     },
     "local_tree_unphased__n3": {
-      "baseline": 105.37196215672884,
-      "cpg_hypermut": 66.89490058284719,
-      "strong_ils": 84.67012689716648,
-      "outgroup_clade": 90.40484973590355,
-      "slim": 528.4594264597399
+      "baseline": 101.23978443385568,
+      "cpg_hypermut": 67.8070879499428,
+      "strong_ils": 77.87648244781258,
+      "outgroup_clade": 93.97854171815561,
+      "slim": 680.5957312864793
     },
     "local_tree_unphased__n10": {
-      "baseline": 144.34977155097295,
-      "cpg_hypermut": 91.95410858502146,
-      "strong_ils": 104.0411288436735,
-      "outgroup_clade": 110.7317683105357,
-      "slim": 801.7747619024012
+      "baseline": 148.54097320209257,
+      "cpg_hypermut": 89.17762237595161,
+      "strong_ils": 140.36239841510542,
+      "outgroup_clade": 114.60504158417461,
+      "slim": 906.9849932257184
     },
     "singer_arg_panel__n0": {
       "baseline": 30262.2552954345,
       "cpg_hypermut": 12474.971491969598,
       "strong_ils": 81800.23898781692,
       "outgroup_clade": 69326.11478343271,
-      "slim": 36201.74364353935
+      "slim": 36514.44904428403
     },
     "singer_arg_panel__n1": {
       "baseline": 40365.665806205536,
       "cpg_hypermut": 15535.070283162218,
       "strong_ils": 92225.23258677397,
       "outgroup_clade": 106095.55530435205,
-      "slim": 14696.506107447975
+      "slim": 14709.073270447625
     },
     "singer_arg_panel__n3": {
       "baseline": 84203.58952443022,
       "cpg_hypermut": 28116.62836108124,
       "strong_ils": 147529.04232322887,
       "outgroup_clade": 161321.4550447137,
-      "slim": 114124.90561437672
+      "slim": 115238.75819834154
     },
     "singer_arg_panel__n10": {
       "baseline": 236927.5971793079,
       "cpg_hypermut": 55336.08443917762,
       "strong_ils": 305510.6369206547,
       "outgroup_clade": 299119.8260961437,
-      "slim": 490856.29761141667
+      "slim": 491224.2080112527
     },
     "singer_arg_panel_ft__n0": {
       "baseline": 29405.267888931674,
       "cpg_hypermut": 12830.130775648358,
       "strong_ils": 83577.58530401901,
       "outgroup_clade": 68797.77593886822,
-      "slim": 36562.946200087055
+      "slim": 37455.61744574303
     },
     "singer_arg_panel_ft__n1": {
       "baseline": 37955.221409194986,
       "cpg_hypermut": 14560.790661779029,
       "strong_ils": 108849.95324515793,
       "outgroup_clade": 95564.49650910406,
-      "slim": 12478.726618613815
+      "slim": 12297.999101854744
     },
     "singer_arg_panel_ft__n3": {
       "baseline": 92137.85120876378,
       "cpg_hypermut": 25117.206489660486,
       "strong_ils": 149023.1585308515,
       "outgroup_clade": 163115.7175538639,
-      "slim": 106876.10686343291
+      "slim": 107399.69914495642
     },
     "singer_arg_panel_ft__n10": {
       "baseline": 234721.09819184896,
       "cpg_hypermut": 55381.19410221369,
       "strong_ils": 320058.38757068815,
       "outgroup_clade": 306868.69119758066,
-      "slim": 482116.0047040471
+      "slim": 482628.60200121393
     },
     "tsinfer_arg__n0": {
       "baseline": 423.85248317208607,
       "cpg_hypermut": 436.617146986071,
       "strong_ils": 358.3673452723888,
       "outgroup_clade": 376.03140580572654,
-      "slim": 3301.894271602272
+      "slim": 4010.7168374022003
     },
     "tsinfer_arg__n1": {
       "baseline": 424.6208739015856,
       "cpg_hypermut": 441.3421971658245,
       "strong_ils": 373.8580448872526,
       "outgroup_clade": 374.5499202502542,
-      "slim": 1002.1992833006079
+      "slim": 1288.083814450656
     },
     "tsinfer_arg__n3": {
       "baseline": 452.4172839318053,
       "cpg_hypermut": 489.16772016196046,
       "strong_ils": 380.07270174415316,
       "outgroup_clade": 377.2361757840263,
-      "slim": 3724.1146458003204
+      "slim": 4290.211520182667
     },
     "tsinfer_arg__n10": {
       "baseline": 525.6848355232505,
       "cpg_hypermut": 552.836168933427,
       "strong_ils": 402.6752294629114,
       "outgroup_clade": 415.68009975308087,
-      "slim": 3755.8914431137964
+      "slim": 4258.828545587836
     },
     "relate_arg_panel_ft__n0": {
       "baseline": 103.36774184004025,
       "cpg_hypermut": 115.88745872779691,
       "strong_ils": 44.48820822186826,
       "outgroup_clade": 55.81389747704088,
-      "slim": 359.405523114925
+      "slim": 448.609996104351
     },
     "relate_arg_panel_ft__n1": {
       "baseline": 124.25995492592483,
       "cpg_hypermut": 123.98209250502987,
       "strong_ils": 54.77576843407587,
       "outgroup_clade": 51.77885996119585,
-      "slim": 95.6635169738438
+      "slim": 117.1097298185341
     },
     "relate_arg_panel_ft__n3": {
       "baseline": 127.35089600404172,
       "cpg_hypermut": 148.08052933597355,
       "strong_ils": 66.98602135688998,
       "outgroup_clade": 60.14314650284359,
-      "slim": 269.4900279598223
+      "slim": 443.5925994373538
     },
     "relate_arg_panel_ft__n10": {
       "baseline": 187.07539239222388,
       "cpg_hypermut": 225.48702819467871,
       "strong_ils": 99.4322165180638,
       "outgroup_clade": 94.44088396590087,
-      "slim": 447.56754905915295
+      "slim": 556.2670528683666
     },
     "anc_ft__n0": {
       "baseline": 4.586127394228242,
       "cpg_hypermut": 3.331972109968774,
       "strong_ils": 2.744758039829321,
       "outgroup_clade": 2.930002211709507,
-      "slim": 19.526725987205282
+      "slim": 19.885763653670438
     },
     "anc_ft__n1": {
       "baseline": 56.47068510425743,
       "cpg_hypermut": 46.286934427917004,
       "strong_ils": 37.34367970691528,
       "outgroup_clade": 111.13304838899057,
-      "slim": 196.02193594735581
+      "slim": 207.05221285461448
     },
     "anc_ft__n3": {
       "baseline": 55.249372104066424,
       "cpg_hypermut": 75.53284321713727,
       "strong_ils": 53.88641084486153,
       "outgroup_clade": 164.0716864897404,
-      "slim": 908.7426309939474
+      "slim": 965.766689389362
     },
     "anc_ft__n10": {
       "baseline": 615.0306613990106,
       "cpg_hypermut": 1712.8990560822422,
       "strong_ils": 1499.1658964490052,
       "outgroup_clade": 654.9524658079026,
-      "slim": 3299.626401337213
+      "slim": 3479.9662393698236
     },
     "anc_ft_adaptive__n0": {
       "baseline": 8.729850439820439,
       "cpg_hypermut": 6.394753597909585,
       "strong_ils": 9.061388206202537,
       "outgroup_clade": 8.29020520101767,
-      "slim": 33.65792498132214
+      "slim": 33.593704161583446
     },
     "anc_ft_adaptive__n1": {
       "baseline": 87.7237072159769,
       "cpg_hypermut": 58.04185412102379,
       "strong_ils": 57.947659822995774,
       "outgroup_clade": 77.9606518400833,
-      "slim": 177.53404802188743
+      "slim": 273.70479861518834
     },
     "anc_ft_adaptive__n3": {
       "baseline": 64.91649396496359,
       "cpg_hypermut": 93.3070132441353,
       "strong_ils": 72.86644226312637,
       "outgroup_clade": 62.001549385953695,
-      "slim": 789.6284757483518
+      "slim": 1033.1716141042998
     },
     "anc_ft_adaptive__n10": {
       "baseline": 612.859891417902,
       "cpg_hypermut": 1722.5986725756666,
       "strong_ils": 1376.986888209125,
       "outgroup_clade": 691.0061745650601,
-      "slim": 3124.5240009024274
+      "slim": 3708.6587190207792
     },
     "majority_outgroup__n0": {
       "baseline": 40.18952891312074,
       "cpg_hypermut": 55.38228859368246,
       "strong_ils": 2.6780048619257286,
       "outgroup_clade": 3.054489704896696,
-      "slim": 13.787797556840815
+      "slim": 14.791595781920478
     },
     "majority_outgroup__n1": {
       "baseline": 32.08586816105526,
       "cpg_hypermut": 42.28816247615032,
       "strong_ils": 2.0875039930688217,
       "outgroup_clade": 2.327017685980536,
-      "slim": 3.690204275189899
+      "slim": 3.943679468589835
     },
     "majority_outgroup__n3": {
       "baseline": 36.62480804999359,
       "cpg_hypermut": 48.99858548596967,
       "strong_ils": 2.3021536289015785,
       "outgroup_clade": 2.658542768098414,
-      "slim": 13.475809010793455
+      "slim": 14.15975666907616
     },
     "majority_outgroup__n10": {
       "baseline": 44.91624420811422,
       "cpg_hypermut": 62.59832747792825,
       "strong_ils": 2.6781753121176735,
       "outgroup_clade": 3.101233868394047,
-      "slim": 15.391817183233798
+      "slim": 16.09782366116997
     }
   }
 }

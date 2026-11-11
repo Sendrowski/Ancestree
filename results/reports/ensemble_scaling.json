@@ -7,9 +7,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 3.8814559929305688,
-    "peak_mib": 533.8828125,
-    "baseline_mib": 297.51171875
+    "wall_s": 16.192068898992147,
+    "peak_mib": 532.1640625,
+    "baseline_mib": 305.390625
   },
   {
     "n_ensemble": 8,
@@ -19,9 +19,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 6.9247249969048426,
-    "peak_mib": 538.05859375,
-    "baseline_mib": 265.5703125
+    "wall_s": 16.868854129000283,
+    "peak_mib": 552.9296875,
+    "baseline_mib": 302.12109375
   },
   {
     "n_ensemble": 32,
@@ -31,9 +31,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 19.019425670034252,
-    "peak_mib": 511.6796875,
-    "baseline_mib": 259.34765625
+    "wall_s": 37.00009420403512,
+    "peak_mib": 500.1171875,
+    "baseline_mib": 305.0703125
   },
   {
     "n_ensemble": 128,
@@ -43,9 +43,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 67.12106818391476,
-    "peak_mib": 527.53125,
-    "baseline_mib": 290.83984375
+    "wall_s": 81.45559946796857,
+    "peak_mib": 544.3671875,
+    "baseline_mib": 304.88671875
   },
   {
     "n_ensemble": 512,
@@ -55,9 +55,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 242.18287232494913,
-    "peak_mib": 537.140625,
-    "baseline_mib": 264.43359375
+    "wall_s": 311.1954490659991,
+    "peak_mib": 556.69140625,
+    "baseline_mib": 305.92578125
   },
   {
     "n_ensemble": 1,
@@ -67,9 +67,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 2.051787819014862,
-    "peak_mib": 604.66796875,
-    "baseline_mib": 240.7421875
+    "wall_s": 7.084974171011709,
+    "peak_mib": 665.59765625,
+    "baseline_mib": 288.625
   },
   {
     "n_ensemble": 8,
@@ -79,9 +79,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 3.6083474550396204,
-    "peak_mib": 696.53515625,
-    "baseline_mib": 292.578125
+    "wall_s": 8.8448065869743,
+    "peak_mib": 694.22265625,
+    "baseline_mib": 295.70703125
   },
   {
     "n_ensemble": 32,
@@ -91,9 +91,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 9.695678833988495,
-    "peak_mib": 701.66796875,
-    "baseline_mib": 294.84375
+    "wall_s": 17.60568262799643,
+    "peak_mib": 695.671875,
+    "baseline_mib": 293.40625
   },
   {
     "n_ensemble": 128,
@@ -103,9 +103,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 34.761852134019136,
-    "peak_mib": 702.140625,
-    "baseline_mib": 297.41015625
+    "wall_s": 46.12177701102337,
+    "peak_mib": 694.58203125,
+    "baseline_mib": 293.20703125
   },
   {
     "n_ensemble": 512,
@@ -115,9 +115,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 132.89300353592262,
-    "peak_mib": 722.984375,
-    "baseline_mib": 291.72265625
+    "wall_s": 156.0345915540238,
+    "peak_mib": 693.83203125,
+    "baseline_mib": 292.34375
   },
   {
     "n_ensemble": 1,
@@ -127,9 +127,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 1.165193558903411,
-    "peak_mib": 602.02734375,
-    "baseline_mib": 238.25390625
+    "wall_s": 4.883078885031864,
+    "peak_mib": 696.12109375,
+    "baseline_mib": 319.04296875
   },
   {
     "n_ensemble": 8,
@@ -139,9 +139,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 1.9003068910678849,
-    "peak_mib": 626.3203125,
-    "baseline_mib": 237.12109375
+    "wall_s": 6.386964715027716,
+    "peak_mib": 695.4921875,
+    "baseline_mib": 296.6015625
   },
   {
     "n_ensemble": 32,
@@ -151,9 +151,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 4.992865672917105,
-    "peak_mib": 624.8984375,
-    "baseline_mib": 238.8203125
+    "wall_s": 9.143247293017339,
+    "peak_mib": 715.4296875,
+    "baseline_mib": 317.23828125
   },
   {
     "n_ensemble": 128,
@@ -163,9 +163,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 17.486381253926083,
-    "peak_mib": 629.359375,
-    "baseline_mib": 243.5390625
+    "wall_s": 28.940451533009764,
+    "peak_mib": 698.16796875,
+    "baseline_mib": 305.796875
   },
   {
     "n_ensemble": 512,
@@ -175,9 +175,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 66.91476545494515,
-    "peak_mib": 634.40625,
-    "baseline_mib": 240.29296875
+    "wall_s": 101.97498275001999,
+    "peak_mib": 704.15625,
+    "baseline_mib": 311.04296875
   },
   {
     "n_ensemble": 1,
@@ -187,9 +187,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 0.5978854749118909,
-    "peak_mib": 660.796875,
-    "baseline_mib": 299.625
+    "wall_s": 2.0566161930328235,
+    "peak_mib": 684.45703125,
+    "baseline_mib": 307.5078125
   },
   {
     "n_ensemble": 8,
@@ -199,9 +199,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 1.7821261989884079,
-    "peak_mib": 770.484375,
-    "baseline_mib": 346.53125
+    "wall_s": 2.4709588729892857,
+    "peak_mib": 709.93359375,
+    "baseline_mib": 307.92578125
   },
   {
     "n_ensemble": 32,
@@ -211,9 +211,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 2.4327707939082757,
-    "peak_mib": 675.44921875,
-    "baseline_mib": 287.796875
+    "wall_s": 5.060156843974255,
+    "peak_mib": 707.6328125,
+    "baseline_mib": 308.99609375
   },
   {
     "n_ensemble": 128,
@@ -223,9 +223,9 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 8.365065680933185,
-    "peak_mib": 679.9140625,
-    "baseline_mib": 293.29296875
+    "wall_s": 11.349362953973468,
+    "peak_mib": 698.8984375,
+    "baseline_mib": 299.265625
   },
   {
     "n_ensemble": 512,
@@ -235,8 +235,8 @@
     "sequence_length": 2000000,
     "chunk_size": "250kb",
     "n_sites": 5076,
-    "wall_s": 34.74808110203594,
-    "peak_mib": 671.49609375,
-    "baseline_mib": 282.40234375
+    "wall_s": 43.26690143102314,
+    "peak_mib": 718.11328125,
+    "baseline_mib": 318.98828125
   }
 ]
