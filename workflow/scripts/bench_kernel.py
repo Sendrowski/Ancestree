@@ -1,8 +1,9 @@
-"""Kernel runtime + peak-memory benchmark on a simulated tree sequence.
+"""Kernel runtime + peak-memory benchmark of one mode on a simulated tree sequence.
 
-All three inference modes run on ONE shared dataset (17 ingroup + 3 outgroups
+Each inference mode runs on ONE shared dataset (17 ingroup + 3 outgroups
 via a nested-split demography, 100 Mb, JC69) and polarise the SAME site set,
-so wall-clock seconds and peak RSS compare directly:
+so wall-clock seconds and peak RSS compare directly across the per-mode
+reports that ``merge_kernel_bench.py`` joins:
 
 - **ARG mode** (:class:`~ancestree.inference.ARGBasedInference`): reads
   the genealogy directly (all samples as tips), over ``{1, 2, 4, 8}`` workers.
@@ -51,13 +52,13 @@ from ancestree.inference import ARGBasedInference
 
 # -------------------------------------------------------- input config
 try:
-    out_md = snakemake.output.md  # type: ignore[name-defined]
     out_json = snakemake.output.json  # type: ignore[name-defined]
+    bench_mode = str(snakemake.params.mode)  # type: ignore[name-defined]
     mu = float(snakemake.params.mu)  # type: ignore[name-defined]
     worker_grid = list(snakemake.params.worker_grid)  # type: ignore[name-defined]
 except NameError:
-    out_md = "results/reports/arg_kernel_bench.md"
-    out_json = "results/reports/arg_kernel_bench.json"
+    bench_mode = "local_tree"
+    out_json = f"results/reports/arg_kernel_bench_{bench_mode}.json"
     mu = 1.25e-8
     worker_grid = [1, 2, 4, 8]
 
@@ -415,11 +416,11 @@ LOCAL_TREE_CHUNK = "1mb"
 #: Numba thread counts for the local-tree thread scan.
 THREAD_GRID = (1, 2, 4, 8)
 
-config_grid = (
+config_grid = [c for c in (
     [("arg", True, nw, None, "max") for nw in worker_grid]
     + [("vcf", True, nw, None, "max") for nw in (1, 2)]
     + [("local_tree", True, 1, LOCAL_TREE_CHUNK, t) for t in THREAD_GRID]
-)
+) if c[0] == bench_mode]
 
 results: list[dict] = []
 for mode, use_numba, n_w, chunk, threads in config_grid:
@@ -449,61 +450,4 @@ Path(out_json).write_text(json.dumps({
     "subproc_timeout_s": SUBPROC_TIMEOUT,
     "configs": results,
 }, indent=2), encoding="utf-8")
-
-
-def _cell(mode: str, n_workers: int, use_numba: bool,
-          chunk=None, threads="max") -> dict | None:
-    for r in results:
-        if (r["mode"] == mode and r["n_workers"] == n_workers
-                and r["use_numba"] is use_numba
-                and r.get("chunk_size") == chunk
-                and str(r.get("n_threads", "max")) == str(threads)):
-            return r
-    return None
-
-
-def _row(mode: str, n_workers: int, chunk=None,
-         threads="max") -> tuple[str, str]:
-    """(wall seconds, peak mem GB) strings for one configuration."""
-    on = _cell(mode, n_workers, True, chunk, threads)
-
-    def _w(r):
-        if r is None:
-            return "—"
-        if r.get("skipped"):
-            return r["skipped"]
-        return f"{r['total_wall_seconds']:.1f}"
-    peaks = [r["peak_rss_mb"] for r in (on,)
-             if r is not None and "peak_rss_mb" in r]
-    mem = f"{max(peaks) / 1024:.1f}" if peaks else "—"
-    return _w(on), mem
-
-
-row_specs = (
-    [(f"ARG mode / {n_w}w", "arg", n_w, None, "max") for n_w in worker_grid]
-    + [("fixed-tree mode / 1w", "vcf", 1, None, "max"),
-       ("fixed-tree mode / 2w", "vcf", 2, None, "max")]
-    + [(f"local-tree mode / {t} thread" + ("s" if t != 1 else ""),
-        "local_tree", 1, LOCAL_TREE_CHUNK, t) for t in THREAD_GRID]
-)
-
-lines = [
-    "# Kernel benchmark — all three modes on one shared dataset",
-    "",
-    f"Simulation (msprime, seed={SIM_SEED}): {SIM_SAMPLES} ingroup + "
-    f"{len(OUT_SPLIT_TIMES)} outgroups (splits {OUT_SPLIT_TIMES} gens), "
-    f"length={SIM_LENGTH:,} bp, mu={SIM_MU:g}, Ne={SIM_POP_SIZE:,}, JC69 — "
-    f"{N_SITES:,} sites, {N_TREES:,} trees. Every config runs in its own "
-    f"subprocess (one config per process), so peak RSS is that config's "
-    f"alone; the parent sim wall is excluded.",
-    "",
-    "| configuration | runtime (s) | peak mem (GB) |",
-    "|---|---:|---:|",
-]
-for label, mode, n_w, chunk, threads in row_specs:
-    wall, mem = _row(mode, n_w, chunk, threads)
-    lines.append(f"| {label} | {wall} | {mem} |")
-lines.append("")
-Path(out_md).parent.mkdir(parents=True, exist_ok=True)
-Path(out_md).write_text("\n".join(lines), encoding="utf-8")
-print(f"\nwrote {out_md} + {out_json}", flush=True)
+print(f"\nwrote {out_json}", flush=True)

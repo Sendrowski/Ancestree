@@ -213,16 +213,26 @@ rule ingroup_size_figure:
         "../scripts/plot_benchmarks.py"
 
 
-rule bench_sample_scaling:
-    """Time the three modes over a ladder of ingroup sizes (Figure C16).
+#: Modes the sample-scaling figure times, as the ``{mode}_s`` row keys.
+SAMPLE_SCALING_MODES = ["arg", "fixed_tree", "local_tree"]
+
+
+rule bench_sample_scaling_mode:
+    """Time one mode over a ladder of ingroup sizes (Figure C16).
 
     Held apart from the figure: re-running this re-measures, and the timings
     are what the figure reports.
     """
     output:
-        json = f"{REPORTS}/sample_scaling.json",
+        json = f"{REPORTS}/sample_scaling_{{mode}}.json",
     params:
+        mode = lambda wc: wc.mode,
         sizes = [5, 10, 20, 40, 80],
+    wildcard_constraints:
+        mode = r"|".join(SAMPLE_SCALING_MODES),
+    # Every mode is timed on the same core count, the one the local-tree
+    # kernels are run with elsewhere.
+    threads: LOCAL_TREE_THREADS
     resources:
         mem_mb = 32000,
         runtime = 600,
@@ -230,6 +240,19 @@ rule bench_sample_scaling:
         "../envs/bench.yml"
     script:
         "../scripts/bench_sample_scaling.py"
+
+
+rule bench_sample_scaling:
+    """The per-mode timings joined into one row per ingroup size."""
+    input:
+        modes = expand(f"{REPORTS}/sample_scaling_{{mode}}.json",
+                       mode=SAMPLE_SCALING_MODES),
+    output:
+        json = f"{REPORTS}/sample_scaling.json",
+    conda:
+        "../envs/bench.yml"
+    script:
+        "../scripts/merge_sample_scaling.py"
 
 
 rule sample_scaling_figure:

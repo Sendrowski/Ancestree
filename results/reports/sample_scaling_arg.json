@@ -1,0 +1,32 @@
+[
+  {
+    "n_ingroup": 5,
+    "n_outgroup": 3,
+    "n_sites": 1009042,
+    "arg_s": 98.32657064596424
+  },
+  {
+    "n_ingroup": 10,
+    "n_outgroup": 3,
+    "n_sites": 1102229,
+    "arg_s": 113.7174660100136
+  },
+  {
+    "n_ingroup": 20,
+    "n_outgroup": 3,
+    "n_sites": 1195923,
+    "arg_s": 135.14025112404488
+  },
+  {
+    "n_ingroup": 40,
+    "n_outgroup": 3,
+    "n_sites": 1294448,
+    "arg_s": 161.06296708597802
+  },
+  {
+    "n_ingroup": 80,
+    "n_outgroup": 3,
+    "n_sites": 1398138,
+    "arg_s": 210.10172214900376
+  }
+]

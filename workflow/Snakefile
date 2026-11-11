@@ -2519,22 +2519,27 @@ rule report_msl_agreement_matrix:
 
 # ----------------------------- kernel benchmark (simulated data)
 
-rule bench_arg_kernel:
-    """Kernel runtime + peak-memory benchmark on a self-contained sim.
+#: Modes of the kernel benchmark, as the ``mode`` field of its configurations.
+KERNEL_BENCH_MODES = ["arg", "vcf", "local_tree"]
 
-    All three modes run on one shared dataset (17 ingroup + 3 outgroups,
-    100 Mb, JC69) and infer the same site set, reporting wall-clock seconds
-    and peak RSS per (mode, workers, threads) configuration. Each
-    configuration runs in its own subprocess, the script re-executing
-    itself."""
+
+rule bench_arg_kernel_mode:
+    """Kernel runtime + peak-memory benchmark of one mode on a self-contained sim.
+
+    Every mode runs on the same shared dataset (17 ingroup + 3 outgroups,
+    100 Mb, JC69) and infers the same site set, reporting wall-clock seconds
+    and peak RSS per (workers, threads) configuration. Each configuration runs
+    in its own subprocess, the script re-executing itself."""
     input:
         maker = "workflow/scripts/bench_kernel.py",
     output:
-        md = f"{REPORTS}/arg_kernel_bench.md",
-        json = f"{REPORTS}/arg_kernel_bench.json",
+        json = f"{REPORTS}/arg_kernel_bench_{{mode}}.json",
     params:
+        mode = lambda wc: wc.mode,
         mu = 1.25e-8,
         worker_grid = [1, 2, 4, 8],
+    wildcard_constraints:
+        mode = r"|".join(KERNEL_BENCH_MODES),
     # The grid runs up to 8 fork-pool workers and the kernels are numba prange
     # loops, so the worker-scaling rows need real cores to measure anything.
     threads: 16
@@ -2548,6 +2553,21 @@ rule bench_arg_kernel:
         "envs/bench.yml"
     script:
         "scripts/bench_kernel.py"
+
+
+rule bench_arg_kernel:
+    """The per-mode kernel benchmarks joined into one report, rows in
+    :data:`KERNEL_BENCH_MODES` order."""
+    input:
+        modes = expand(f"{REPORTS}/arg_kernel_bench_{{mode}}.json",
+                       mode=KERNEL_BENCH_MODES),
+    output:
+        md = f"{REPORTS}/arg_kernel_bench.md",
+        json = f"{REPORTS}/arg_kernel_bench.json",
+    conda:
+        "envs/bench.yml"
+    script:
+        "scripts/merge_kernel_bench.py"
 
 
 rule kernel_bench_table:

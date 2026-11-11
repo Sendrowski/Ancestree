@@ -1,0 +1,48 @@
+{
+  "simulation": {
+    "samples": 17,
+    "length": 100000000,
+    "rec_rate": 1e-08,
+    "pop_size": 10000,
+    "mu": 1.25e-08,
+    "seed": 42,
+    "outgroup_split_times": [
+      50000,
+      100000,
+      150000
+    ],
+    "n_sites": 778467,
+    "n_trees": 249591
+  },
+  "worker_grid": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "subproc_timeout_s": 600,
+  "configs": [
+    {
+      "mode": "vcf",
+      "label": "VCF numba=on  / 1w",
+      "use_numba": true,
+      "n_workers": 1,
+      "total_sites": 778467,
+      "total_wall_seconds": 21.814942692988552,
+      "sites_per_second": 35685.03529693909,
+      "n_threads": "max",
+      "peak_rss_mb": 616.234375
+    },
+    {
+      "mode": "vcf",
+      "label": "VCF numba=on  / 2w",
+      "use_numba": true,
+      "n_workers": 2,
+      "total_sites": 778467,
+      "total_wall_seconds": 24.190417414996773,
+      "sites_per_second": 32180.800630475762,
+      "n_threads": "max",
+      "peak_rss_mb": 625.140625
+    }
+  ]
+}
