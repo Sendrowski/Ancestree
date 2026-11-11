@@ -5,7 +5,9 @@ allele gives that haplotype's base. Split multiallelic records at one position
 combine, a haplotype carrying the alternative of two records there being
 missing. A sampled haplotype carrying a deletion is missing at the deleted
 positions, and every sampled haplotype is missing at a position with a
-failing SNP record or a missing genotype. With ``ploidy`` 1 (chrY) each
+failing SNP record or a missing genotype. At an indel or complex record each
+carrier is missing at the reference bases its own allele deletes or changes,
+so unsplit multiallelic records (chrY) are read allele by allele. With ``ploidy`` 1 (chrY) each
 sample is one haplotype, its first allele, and missing where a second called
 allele differs.
 
@@ -45,7 +47,7 @@ n_hap = ploidy * len(samples)
 
 #: position -> [ref, base per haplotype], -1 where missing.
 rows: dict[int, np.ndarray] = {}
-counts = dict(snp=0, snp_failed=0, deletion=0, other=0, conflicts=0)
+counts = dict(snp=0, snp_failed=0, indel=0, conflicts=0)
 
 
 def row(pos: int, ref: int) -> np.ndarray:
@@ -92,17 +94,17 @@ for rec in vcf:
                 counts["conflicts"] += 1
             else:
                 r[1 + h] = base
-    elif len(ref) > 1:
-        carriers = np.flatnonzero((gt != 0) & (gt != -1))
-        if carriers.size == 0:
-            continue
-        counts["deletion"] += 1
-        for offset in range(1, len(ref)):
-            pos = rec.POS + offset
-            r = row(pos, CODE.get(ref[offset], -1))
-            r[1 + carriers] = -1
     else:
-        counts["other"] += 1
+        # Indel or complex record: each carrier is missing at the reference
+        # bases its own allele deletes or changes.
+        counts["indel"] += 1
+        for h in np.flatnonzero(gt > 0):
+            alt = alts[int(gt[h]) - 1]
+            for offset in range(len(ref)):
+                if offset < len(alt) and alt[offset] == ref[offset]:
+                    continue
+                r = row(rec.POS + offset, CODE.get(ref[offset], -1))
+                r[1 + h] = -1
 
 pos = np.fromiter(sorted(rows), dtype=np.int32, count=len(rows))
 table = np.stack([rows[p] for p in pos]) if len(pos) else np.zeros((0, n_hap + 1), np.int8)
