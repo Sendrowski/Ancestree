@@ -287,10 +287,10 @@ def pair_posterior_mean_tmrcas(
 
 
 @njit(cache=True, parallel=True)
-def npmle_priors(cell_c, cell_x, cell_w, offsets, lam, log_lam, prior0,
-                 smooth, min_blocks, max_iter, tol, out):
-    """Smoothed EM (EMS) estimate of each pair's prior over the bins, as set
-    out in :meth:`PairwiseCoalescentHMM._npmle_prior`.
+def em_priors(cell_c, cell_x, cell_w, offsets, lam, log_lam, prior0,
+              min_blocks, n_steps, out):
+    """Each pair's prior over the bins after ``n_steps`` EM steps from
+    ``prior0``, as set out in :meth:`PairwiseCoalescentHMM._em_prior`.
 
     :param cell_c: Difference count of each cell.
     :param cell_x: Exposure of each cell.
@@ -301,10 +301,8 @@ def npmle_priors(cell_c, cell_x, cell_w, offsets, lam, log_lam, prior0,
     :param log_lam: ``(T,)`` ``log(lam)``.
     :param prior0: ``(P, T)`` starting masses, kept by a pair with fewer than
         ``min_blocks`` blocks.
-    :param smooth: ``(T, T)`` smoothing matrix, columns summing to one.
-    :param min_blocks: Fewest blocks a pair's estimate is made from.
-    :param max_iter: Iteration cap.
-    :param tol: Largest change of a bin mass at convergence.
+    :param min_blocks: Fewest blocks a pair's prior is refined from.
+    :param n_steps: Number of EM steps.
     :param out: ``(P, T)`` float64 out.
     """
     P, T = prior0.shape
@@ -326,8 +324,7 @@ def npmle_priors(cell_c, cell_x, cell_w, offsets, lam, log_lam, prior0,
                 L[h, j] = e[j]
         pi = prior0[p].copy()
         acc = np.empty(T, np.float64)
-        em = np.empty(T, np.float64)
-        for _ in range(max_iter):
+        for _ in range(n_steps):
             for j in range(T):
                 acc[j] = 0.0
             for h in range(n):
@@ -339,17 +336,6 @@ def npmle_priors(cell_c, cell_x, cell_w, offsets, lam, log_lam, prior0,
                     for j in range(T):
                         acc[j] += g * L[h, j]
             for j in range(T):
-                em[j] = pi[j] * acc[j] / W
-            diff = 0.0
-            for j in range(T):
-                v = 0.0
-                for i in range(T):
-                    v += smooth[j, i] * em[i]
-                d = abs(v - pi[j])
-                if d > diff:
-                    diff = d
-                pi[j] = v
-            if diff < tol:
-                break
+                pi[j] *= acc[j] / W
         for j in range(T):
             out[p, j] = pi[j]

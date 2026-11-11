@@ -1,8 +1,8 @@
 """The per-pair coalescent prior of the local-tree HMM.
 
-Each pair's prior over the time bins is the smoothed nonparametric
-maximum-likelihood estimate of its marginal coalescence time
-(``PairwiseCoalescentHMM._npmle_prior``), and the ensemble draws within a bin
+Each pair's prior over the time bins is the exponential of its mean
+coalescence time refined by a fixed number of EM steps on its blocks
+(``PairwiseCoalescentHMM._em_prior``), and the ensemble draws within a bin
 from its log-linearly interpolated density (``within_bin_shape``).
 """
 import itertools
@@ -14,24 +14,24 @@ from ancestree import JC69, LocalTreeBuilder, PairwiseCoalescentHMM
 from ancestree._ensemble import (SegmentEnsemble, paths_to_condensed,
                                  within_bin_shape)
 from ancestree._smc_kernel import pair_posterior_mean_tmrcas
-from ancestree.local_tree_inference import _MIN_PRIOR_BLOCKS
+from ancestree.local_tree_inference import _MIN_PRIOR_BLOCKS, _PRIOR_EM_STEPS
 from ancestree.sites import Site
 
 MU, BLOCK = 1.25e-8, 2000
 
 
-def _prior(counts, prior_bandwidth=0.1, **kw):
+def _prior(counts, **kw):
     """The grid, per-pair prior and mean of ``counts``, as ``_prepare`` builds
     them.
 
     :return: ``(edges, t_rep, prior, t_bar)``.
     """
     hmm = PairwiseCoalescentHMM(max(counts.shape[0], 2), mu=MU, rec_rate=1e-8,
-                                block_size=BLOCK, prior_bandwidth=prior_bandwidth)
+                                block_size=BLOCK)
     edges, t_rep, lam, log_lam, _r, t_bar = hmm._calibrate(counts, **kw)
     prior0 = np.stack([hmm._coalescent_prior(edges, t) for t in t_bar])
-    prior = hmm._npmle_prior(hmm._exposure_histograms(counts, **kw), t_rep,
-                             lam, log_lam, prior0)
+    prior = hmm._em_prior(hmm._exposure_histograms(counts, **kw), lam,
+                          log_lam, prior0)
     return edges, t_rep, prior, t_bar
 
 
@@ -50,22 +50,26 @@ def test_an_exponential_marginal_is_recovered():
         1 - np.exp(-0.5), abs=0.06)
 
 
-def test_a_wider_bandwidth_widens_the_prior():
-    """The prior's spread grows with ``prior_bandwidth`` at a fixed mean."""
-    rng = np.random.default_rng(3)
-    counts = _counts(rng, 4e5 + rng.exponential(4e4, 5_000))
-    sd = []
-    for h in (0.2, 1.0):
-        _, t_rep, prior, _ = _prior(counts, prior_bandwidth=h)
-        mean = prior[0] @ t_rep
-        sd.append(np.sqrt(prior[0] @ (t_rep - mean) ** 2))
-    assert sd[1] > 1.5 * sd[0]
-
-
-@pytest.mark.parametrize("h", [0.0, -1.0, float("nan"), float("inf")])
-def test_a_bandwidth_must_be_positive_and_finite(h):
-    with pytest.raises(ValueError, match="prior_bandwidth"):
-        PairwiseCoalescentHMM(2, mu=MU, rec_rate=1e-8, prior_bandwidth=h)
+def test_the_prior_is_a_fixed_number_of_em_steps_from_the_exponential():
+    """The prior equals ``_PRIOR_EM_STEPS`` plain EM steps on the Poisson
+    mixture over the pair's blocks, started from the exponential of its mean
+    time, with no stopping rule: one step fewer or more gives another prior.
+    """
+    rng = np.random.default_rng(6)
+    counts = _counts(rng, 4e5 + rng.exponential(4e4, 3_000))
+    hmm = PairwiseCoalescentHMM(2, mu=MU, rec_rate=1e-8, block_size=BLOCK)
+    edges, t_rep, lam, log_lam, _r, t_bar = hmm._calibrate(counts)
+    pi = hmm._coalescent_prior(edges, t_bar[0])
+    loglik = counts[0][:, None] * log_lam[None] - lam[None]
+    f = np.exp(loglik - loglik.max(axis=1, keepdims=True))
+    steps = []
+    for _ in range(_PRIOR_EM_STEPS + 1):
+        pi = pi * ((f / (f @ pi)[:, None]).mean(axis=0))
+        steps.append(pi)
+    _, _, prior, _ = _prior(counts)
+    np.testing.assert_allclose(prior[0], steps[-2], rtol=1e-9, atol=1e-14)
+    for other in (steps[-3], steps[-1]):
+        assert np.abs(prior[0] - other).max() > 1e-10
 
 
 def test_a_narrow_shifted_marginal_is_recovered():
