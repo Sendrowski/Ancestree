@@ -51,6 +51,7 @@ fields = dict(
     check_annotated=f"{check['n_annotated']:,}",
     check_records=f"{check['n_records']:,}",
     check_mismatch=check["n_aa_mismatch"],
+    check_ref_mismatch=check["n_ref_mismatch"],
     check_diff=f"{100 * check['max_relative_difference']:.2f}%",
     commit=commit + (" (with uncommitted changes)" if dirty else ""),
     recipe=Path(in_recipe).read_text(encoding="utf-8").rstrip(),

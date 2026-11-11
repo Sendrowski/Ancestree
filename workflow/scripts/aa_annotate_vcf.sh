@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Annotate a GRCh38 VCF with the ancestral alleles of one chromosome's release
 # table, as the INFO fields AA (MAP base), AA_prob (its posterior) and AA_post
-# (posterior over A,C,G,T). Records whose REF differs from the table's are left
-# unannotated. Needs bcftools, bgzip and tabix.
+# (posterior over A,C,G,T). SNV records are annotated by position, so the VCF
+# must be on GRCh38, whose base the table's REF column holds. Needs bcftools,
+# bgzip and tabix.
 #
 # usage: aa_annotate_vcf.sh <chrom>.aa.tsv.gz <in.vcf.gz> <out.vcf.gz>
 set -euo pipefail
@@ -24,5 +25,5 @@ cat > "$tmp/header.txt" <<'HEADER'
 HEADER
 
 bcftools annotate -a "$tmp/aa.tab.gz" -h "$tmp/header.txt" \
-    -c CHROM,POS,REF,INFO/AA,INFO/AA_prob,INFO/AA_post -Oz -o "$out" "$vcf"
+    -c CHROM,POS,-,INFO/AA,INFO/AA_prob,INFO/AA_post -i 'TYPE="snp"' -Oz -o "$out" "$vcf"
 bcftools index -t "$out"

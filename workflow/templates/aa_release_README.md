@@ -62,8 +62,8 @@ positions at which the sampled haplotypes carry two bases.
 
 The following script writes the INFO fields `AA` (MAP base), `AA_prob` (its
 posterior) and `AA_post` (posterior over A, C, G, T), which tools such as
-sfsutils and fastDFE read. Records whose REF differs from the table's are left
-unannotated.
+sfsutils and fastDFE read. SNV records are annotated by position, so the VCF
+must be on GRCh38.
 
 ```bash
 {recipe}
@@ -72,7 +72,7 @@ unannotated.
 The release workflow runs this script on the {check_chrom} 1000 Genomes VCF,
 restricted to the sampled individuals, biallelic SNVs and the strict mask: it
 annotates {check_annotated} of {check_records} records, with {check_mismatch}
-differing from the table. The spectrum sfsutils then computes differs by at
+differing from the table in `AA` and {check_ref_mismatch} in `REF`. The spectrum sfsutils then computes differs by at
 most {check_diff} per polymorphic bin from the release's own.
 
 ## Validation
