@@ -1867,18 +1867,32 @@ EPO_SPECIES = [
 
 
 rule download_epo_ancestor:
-    """The Ensembl ancestral FASTA of GRCh38 chromosome 1."""
+    """The Ensembl ancestral FASTAs of GRCh38 as published, one archive."""
     output:
-        fasta = f"{EPO_ROOT}/homo_sapiens_ancestor_GRCh38/homo_sapiens_ancestor_1.fa",
+        tarball = f"{EPO_ROOT}/homo_sapiens_ancestor_GRCh38.tar.gz",
     params:
         url = f"{EPO_URL}/fasta/ancestral_alleles/homo_sapiens_ancestor_GRCh38.tar.gz",
+    conda:
+        "envs/bench.yml"
+    shell:
+        "curl -sS --fail -L -o {output.tarball} {params.url}"
+
+
+rule extract_epo_ancestor:
+    """The Ensembl ancestral FASTA of one GRCh38 chromosome."""
+    input:
+        tarball = ancient(rules.download_epo_ancestor.output.tarball),
+    output:
+        fasta = f"{EPO_ROOT}/homo_sapiens_ancestor_GRCh38/homo_sapiens_ancestor_{{c}}.fa",
+    wildcard_constraints:
+        c = r"[0-9XY]+",
+    params:
         root = EPO_ROOT,
     conda:
         "envs/bench.yml"
     shell:
-        "mkdir -p {params.root} && "
-        "curl -sS --fail -L -o {params.root}/homo_sapiens_ancestor_GRCh38.tar.gz {params.url} && "
-        "tar xzf {params.root}/homo_sapiens_ancestor_GRCh38.tar.gz -C {params.root} && "
+        "tar xzf {input.tarball} -C {params.root} "
+        "homo_sapiens_ancestor_GRCh38/homo_sapiens_ancestor_{wildcards.c}.fa && "
         "touch {output.fasta}"
 
 
