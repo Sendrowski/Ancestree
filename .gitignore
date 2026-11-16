@@ -54,6 +54,11 @@ docs/_build/
 # Build artifacts: scratch dir (LaTeX intermediates live in the reports clone)
 out/
 
+# Session scratch and the ancestral-allele release bundle, which is
+# published on Zenodo.
+/scratch/
+/results/aa_release/
+
 # external/ holds vendored upstream baselines (est-sfs, PolarBEAR), fetched
 # separately and not tracked here. Anchored: an unanchored pattern would also
 # match a nested external/ at any depth.
