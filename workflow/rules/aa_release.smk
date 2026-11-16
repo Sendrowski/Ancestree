@@ -494,6 +494,29 @@ rule report_aa_pilot:
         "../scripts/report_aa_pilot.py"
 
 
+rule report_aa_chimp_alignment:
+    """The chimpanzee sequence of the EPO and T2T-apes alignments compared
+    along chr1."""
+    input:
+        epo = expand(f"{DATA}/epo_alignment_chr1_{{part}}.npz", part=EPO_CHR1_PARTS),
+        t2t = f"{DATA}/aa_t2t_alignment_chr1.npz",
+        mask = rules.download_strict_mask.output.bed,
+    output:
+        json = f"{REPORTS}/aa_chimp_alignment.json",
+        md = f"{REPORTS}/aa_chimp_alignment.md",
+    params:
+        window = 10_000,
+        min_called = 1_000,
+        threshold = 0.01,
+    resources:
+        runtime = 30,
+        mem_mb = 48000,
+    conda:
+        "../envs/bench.yml"
+    script:
+        "../scripts/report_aa_chimp_alignment.py"
+
+
 #: Posterior from which the FASTA writes a base in upper case.
 AA_FASTA_MIN_CONFIDENCE = 0.9
 AA_RELEASE_DIR = f"{RESULTS}/aa_release"
