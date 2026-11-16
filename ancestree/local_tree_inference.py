@@ -816,7 +816,7 @@ class LocalTreeBuilder(ReprMixin):
         ``block_size``, and its width is rounded up to a whole number of
         blocks, ``ceil(N_window / N_block)`` when both are ``"<N>snp"`` specs.
         A region of ``L`` bp is tiled by ``n = round(L / width)`` windows of
-        ``L / n`` bp, each averaging every block it overlaps.
+        that width, the last ending at ``L``, each averaging its blocks.
         :class:`~ancestree.local_tree_inference.LocalTreeInference` warns when a spec is floored this way.
     :param block_size: HMM emission block width, an int / bp string, or a
         ``"<N>snp"`` spec (N SNPs' worth of span at the data's mean density, the
@@ -1939,16 +1939,11 @@ class LocalTreeInference(Inference):
         segmentation = self.segmentation
         chunked = segmentation.chunk is not None
         contigs = segmentation.contigs
-        # The width of the windows tiling each contig, L / n.
-        widths = {c: float(segmentation.contig(c).length)
-                  / len(segmentation.contig(c).windows) for c in contigs}
         params.update({
             "block_size": int(segmentation.block),
             "halo": int(segmentation.halo) if chunked else None,
             "chunk_size": int(segmentation.chunk) if chunked else None,
-            "window_bp": (next(iter(widths.values()))
-                          if len(set(widths.values())) == 1
-                          else widths or None),
+            "window_bp": int(segmentation.window),
         })
         params["chrom"] = (self.chrom if self.chrom is not None
                            else contigs[0] if len(contigs) == 1

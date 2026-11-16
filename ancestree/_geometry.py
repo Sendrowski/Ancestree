@@ -2,10 +2,10 @@
 
 A contig of region length ``L`` bp whose first base sits at position ``b``
 (``1`` for VCF / VCF-Zarr, ``0`` otherwise) lies on the axis ``[0, L + b)``.
-Blocks of width ``B`` bp tile the axis from 0, and ``n = max(1, round(L / w))``
-windows of ``L / n`` bp tile it for a window width ``w`` bp, the last block and
-window ending at the axis end. Trees cover the data stretch, the whole windows
-from the one holding the first site to the one holding the last.
+Blocks of width ``B`` bp tile the axis from 0, as do ``n = max(1, round(L / w))``
+windows of width ``w`` bp, a whole number of blocks, the last block and window
+ending at the axis end. Trees cover the data stretch, the whole windows from
+the one holding the first site to the one holding the last.
 
 :class:`Segmentation` resolves a run's widths, chunk and halo and holds a
 :class:`ContigGeometry` per contig, which lays out its windows, cores and
@@ -178,17 +178,17 @@ def _check_on_axis(positions, axis: float) -> None:
 
 
 def _tile(lo: float, hi: float, width: int) -> np.ndarray:
-    """``[lo, hi)`` cut into the whole number of equal windows nearest to
-    ``hi - lo`` over ``width``, at least one.
+    """``[lo, hi)`` cut into windows of ``width`` bp from ``lo``, the whole
+    number nearest to ``hi - lo`` over ``width``, at least one.
 
     :param lo: Left end.
     :param hi: Right end.
-    :param width: Target window width in bp.
+    :param width: Window width in bp.
     :return: ``(n, 2)`` float64 ``(left, right)`` windows in order, the last
         ending at ``hi``.
     """
     n = max(1, int(round((hi - lo) / width)))
-    edges = lo + np.arange(n + 1) * ((hi - lo) / n)
+    edges = lo + np.arange(n + 1) * float(width)
     edges[-1] = hi
     return np.column_stack((edges[:-1], edges[1:]))
 
@@ -288,9 +288,8 @@ class BuildGeometry(ReprMixin):
         #: ``(n_windows, 2)`` float64 ``(left, right)`` windows in the frame,
         #: the last reaching the axis end.
         self.windows = iv = np.asarray(windows, dtype=np.float64).reshape(-1, 2)
-        lo = np.clip(np.floor_divide(iv[:, 0], bs).astype(np.int64), 0, n - 1)
-        hi = np.maximum(lo + 1, np.minimum(
-            np.ceil(iv[:, 1] / bs).astype(np.int64), n))
+        lo = np.floor_divide(iv[:, 0], bs).astype(np.int64)
+        hi = np.ceil(iv[:, 1] / bs).astype(np.int64)
         lo_, hi_ = (0.0, 0.0) if data is None else data
         if stretch is None and data is not None:
             held = (iv[:, 1] > lo_) & (iv[:, 0] <= hi_ - 1)
@@ -871,7 +870,8 @@ class Segmentation(ReprMixin):
         floor = max(block, int(np.ceil(max(
             (float(np.ptp(ContigGeometry(
                 end, position_base=self.position_base, block=block,
-                window=self.window).windows[-1])) for end in ends if end),
+                window=self.window).windows, axis=1).max())
+             for end in ends if end),
             default=0.0))))
         if not need_halo:
             self.halo = _parse_bp(halo, name="halo")

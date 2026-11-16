@@ -16,6 +16,7 @@ import numpy as np
 import pytest
 
 from ancestree import JC69, LocalTreeBuilder, LocalTreeInference
+from ancestree._geometry import BuildGeometry
 from ancestree.sites import Site
 from ancestree.trees import TskitLocalTree
 from tests._helpers import write_vcz
@@ -202,17 +203,15 @@ def _groups(inference):
 def _data_stretch(path, window_bp):
     """The windows from the first site's to the last site's, as one interval.
 
-    The grid tiles contig 1 with ``n = round(HEADER / w)`` windows of width
-    ``HEADER / n`` for a resolved window width ``w``, the last ending at the
-    axis end ``HEADER + 1``.
+    The grid tiles contig 1 with ``n = round(HEADER / w)`` windows of the
+    resolved width ``w``, the last ending at the axis end ``HEADER + 1``.
     """
     positions = _positions(path)
     n = max(1, int(round(HEADER / window_bp)))
-    step = HEADER / n
-    first = min(int(positions[0] // step), n - 1)
-    last = min(int(positions[-1] // step), n - 1)
-    right = HEADER + 1.0 if last == n - 1 else (last + 1) * step
-    return [(first * step, right)]
+    first = min(positions[0] // window_bp, n - 1)
+    last = min(positions[-1] // window_bp, n - 1)
+    right = HEADER + 1.0 if last == n - 1 else (last + 1) * window_bp
+    return [(first * window_bp, right)]
 
 
 def _assert_same_intervals(got, expected):
@@ -265,15 +264,15 @@ class TestResolvedWidths:
     EXPECTED = {
         "regional": {
             ("8snp", None): (1278, 2556, 5000),
-            ("30snp", None): (1198, 9584, 9525),
-            ("12snp", "3snp"): (958, 3832, 5000),
+            ("30snp", None): (1198, 9584, 9584),
+            ("12snp", "3snp"): (958, 3832, 5305),
             (5000, 1000): (1000, 5000, 5001),
             ("2500", "1kb"): (1000, 3000, 5000),
         },
         "gapped": {
             ("8snp", None): (2092, 4184, 5000),
-            ("30snp", None): (1962, 15696, 16001),
-            ("12snp", "3snp"): (1569, 6276, 6251),
+            ("30snp", None): (1962, 15696, 23297),
+            ("12snp", "3snp"): (1569, 6276, 6276),
             (5000, 1000): (1000, 5000, 5001),
             ("2500", "1kb"): (1000, 3000, 5000),
         },
@@ -321,24 +320,23 @@ class TestResolvedWidths:
     def test_widths_over_several_contigs(self, inputs, store):
         """The density sums the site extents of both contigs."""
         inference = _inference(inputs[store], chunk_size=CHUNK)
-        assert _resolved(inference) == (3690, 7380, 7409)
+        assert _resolved(inference) == (3690, 7380, 9601)
 
     def test_provenance_records_the_applied_widths(self, inputs):
         """The record holds the halo the run applied and the width of the
-        windows tiling each contig. It held the halo as passed, before the
-        floor raised it, and the nominal window, which no contig is tiled
-        at."""
+        windows tiling every contig. It held the halo as passed, before the
+        floor raised it."""
         inference = _inference(
             inputs["multi_vcf"], chunk_size=CHUNK, halo=100,
             sequence_length={"1": HEADER, "2": HEADER_2 + 3_000})
         params = inference._provenance_parameters()
         assert params["halo"] == _resolved(inference)[2] > 100
-        assert params["window_bp"] == {
-            c: inference.segmentation.contig(c).length
-            / len(inference.segmentation.contig(c).windows) for c in "12"}
-        assert params["window_bp"]["1"] != params["window_bp"]["2"]
+        assert params["window_bp"] == 7380
+        for c in "12":
+            widths = np.ptp(inference.segmentation.contig(c).windows, axis=1)
+            assert np.all(widths[:-1] == params["window_bp"])
         single = _inference(inputs["regional"])._provenance_parameters()
-        assert single["window_bp"] == HEADER / round(HEADER / 2556)
+        assert single["window_bp"] == 2556
 
 
     def test_a_contig_missing_from_the_header_sets_the_halo_floor(
@@ -359,8 +357,7 @@ class TestResolvedWidths:
                               [("1", HEADER), ("2", end_2)])
         kwargs = dict(chunk_size=CHUNK, window=5000, block_size=1000,
                       halo=1000)
-        n = round(end_2 / 5000)
-        widest = int(np.ceil(end_2 / n + 1))
+        widest = end_2 + 1 - (round(end_2 / 5000) - 1) * 5000
         assert widest > 5001
         assert _resolved(_inference(missing, **kwargs))[2] == widest
         assert _resolved(_inference(declared, **kwargs))[2] == widest
@@ -474,36 +471,36 @@ class TestPinnedPosteriors:
     #: ``(dataset, chunk_size, n_ensemble, maps) -> {pos: posterior}``.
     PINNED = {
         ("regional", None, None, None): {
-            251657: [0.00049317982403, 1.03829636072e-07, 1.03829636072e-07,
-                     0.999506612517],
-            292122: [0.000195780485216, 0.443759769989, 0.000195780485216,
-                     0.555848669041],
-            329591: [0.999999918673, 2.71078433637e-08, 2.71113435123e-08,
-                     2.71078433637e-08],
+            251657: [0.351927587377, 4.79426354946e-05, 4.79426354946e-05,
+                     0.647976527352],
+            292122: [0.000398711905953, 0.473104786138, 0.000398711905953,
+                     0.526097790051],
+            329591: [0.999999983814, 4.06366528291e-09, 8.05838950987e-09,
+                     4.06366528291e-09],
         },
         ("regional", None, N_ENSEMBLE, "past"): {
-            251657: [0.189624012083, 5.24995592005e-05, 5.24995592005e-05,
-                     0.810270988799],
-            292122: [0.000237688691898, 0.468032961285, 0.000237688691898,
-                     0.531491661331],
-            329591: [0.999891256511, 4.68206386848e-08, 0.000108649847613,
-                     4.68206386848e-08],
+            251657: [0.441815409619, 0.000134064431061, 0.000134064431061,
+                     0.557916461519],
+            292122: [0.000387162155311, 0.480134926397, 0.000387162155311,
+                     0.519090749292],
+            329591: [0.999982300594, 2.15544240562e-08, 1.76562970344e-05,
+                     2.15544240562e-08],
         },
         ("gapped", CHUNK, None, "short"): {
-            251657: [0.000161081412828, 5.68461723508e-08, 5.68461723508e-08,
-                     0.999838804895],
-            311098: [0.000209682900021, 0.000209682900021, 0.601085895316,
-                     0.398494738884],
-            329591: [0.999996021228, 1.32625742047e-06, 1.32625742059e-06,
-                     1.32625742047e-06],
+            251657: [0.000163361860912, 5.84213168329e-08, 5.84213168329e-08,
+                     0.999836521296],
+            311098: [0.00029188062972, 0.00029188062972, 0.574248727202,
+                     0.425167511538],
+            329591: [0.999995992946, 1.3356845995e-06, 1.33568459963e-06,
+                     1.3356845995e-06],
         },
         ("gapped", CHUNK, N_ENSEMBLE, None): {
-            251657: [0.0921942225432, 2.43636664247e-05, 2.43636664247e-05,
-                     0.907757050124],
-            311098: [0.000198261774451, 0.000198261774451, 0.603655699121,
-                     0.395947777331],
-            329591: [0.99999984331, 4.53478512828e-08, 6.59942219599e-08,
-                     4.53478512828e-08],
+            251657: [0.108963477727, 2.81024702873e-05, 2.81024702873e-05,
+                     0.890980317332],
+            311098: [0.000281253916853, 0.000281253916853, 0.572089834131,
+                     0.427347658035],
+            329591: [0.872319225727, 3.63966449799e-05, 0.127607980983,
+                     3.63966449799e-05],
         },
     }
 
@@ -660,11 +657,14 @@ class TestDataStretch:
                       tip_alleles={n: "AC"[int(rng.random() < 0.4)]
                                    for n in names})
                  for pos in range(5, 301, 5)]
-        builder = LocalTreeBuilder(sites, mu=MU, rec_rate=REC,
-                                   sample_names=names, sequence_length=1000,
-                                   window=3, block_size=1)
-        (left, right), = _covered(builder.to_tree_sequence())
         step = 1000 / 333
+        edges = np.append(step * np.arange(333), 1000.0)
+        geometry = BuildGeometry(
+            1000, block=1, window=3, data=(5.0, 301.0),
+            windows=np.column_stack((edges[:-1], edges[1:])))
+        builder = LocalTreeBuilder(sites, mu=MU, rec_rate=REC,
+                                   sample_names=names, geometry=geometry)
+        (left, right), = _covered(builder.to_tree_sequence())
         assert left == pytest.approx(step)
         assert right == pytest.approx(100 * step)
         assert right > 300
@@ -689,6 +689,36 @@ class TestDataStretch:
             covered = _merged(iv for _, members in groups
                               for iv in members[k])
             _assert_same_intervals(covered, expected)
+
+
+class TestWindowBlocks:
+    """Windows lie on the block grid: each covers ``window // block`` blocks
+    of its own, the last those up to the axis end."""
+
+    @pytest.mark.parametrize("length, position_base", [
+        (3460, 0), (3632, 0), (3634, 0), (1_000_007, 1)])
+    def test_a_window_covers_its_own_blocks(self, length, position_base):
+        """On a region of ``L`` bp, windows of ``L / n`` bp for
+        ``n = round(L / w)`` at a window width ``w`` left the grid of blocks
+        of ``B`` bp, so nearly every window covered ``w / B + 1`` blocks and
+        shared one with its neighbour."""
+        geometry = BuildGeometry(length, block=173, window=346,
+                                 position_base=position_base)
+        lo, hi = geometry.window_blocks
+        assert lo[0] == 0 and hi[-1] == geometry.n_blocks
+        assert np.all(lo[1:] == hi[:-1])
+        assert np.all((hi - lo)[:-1] == 2)
+
+    @pytest.mark.parametrize("chunk_size", [None, CHUNK])
+    @pytest.mark.parametrize("dataset", ["regional", "gapped"])
+    def test_tree_windows_of_every_segment(self, inputs, dataset, chunk_size):
+        inference = _inference(inputs[dataset], chunk_size=chunk_size)
+        block, window, _ = _resolved(inference)
+        for builder in inference.segments():
+            geometry = builder.geometry
+            lo, hi = (b[geometry.tree_windows] for b in geometry.window_blocks)
+            assert np.all(hi - lo == window // block)
+            assert np.all(lo[1:] == hi[:-1])
 
 
 class TestHmmBlocks:
