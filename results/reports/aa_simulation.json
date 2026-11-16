@@ -1,0 +1,1035 @@
+{
+ "n_replicates": 35,
+ "n_haplotypes": 20,
+ "scenarios": {
+  "epo": [
+   "pan_troglodytes",
+   "pan_paniscus",
+   "gorilla_gorilla",
+   "pongo_abelii",
+   "nomascus_leucogenys",
+   "macaca_mulatta",
+   "macaca_fascicularis",
+   "chlorocebus_sabaeus",
+   "microcebus_murinus"
+  ],
+  "epo_subset": [
+   "pan_troglodytes",
+   "pan_paniscus",
+   "gorilla_gorilla",
+   "pongo_abelii",
+   "nomascus_leucogenys"
+  ],
+  "t2t": [
+   "pan_troglodytes",
+   "pan_paniscus",
+   "gorilla_gorilla",
+   "pongo_abelii",
+   "pongo_pygmaeus",
+   "symphalangus_syndactylus"
+  ]
+ },
+ "config": {
+  "length": 2000000,
+  "n_haplotypes": 20,
+  "mu": 1.25e-08,
+  "rec_rate": 1e-08,
+  "fast_ratio": 10.0,
+  "period": 20,
+  "kappa": 4.166666666666667,
+  "pi": [
+   0.3,
+   0.2,
+   0.2,
+   0.3
+  ],
+  "splits": {
+   "CB": 220000,
+   "HCB": 528000,
+   "HCBG": 676000,
+   "GA": 1355000,
+   "APE": 1568000,
+   "MF": 226000,
+   "MFV": 937000,
+   "CAT": 2444000,
+   "ROOT": 6080000,
+   "OP": 172000,
+   "NS": 406000
+  },
+  "ingroup_size": 20000,
+  "ancestral_size": 30000,
+  "human_pan_ancestral_size": 60000
+ },
+ "n_annotated": {
+  "epo": 69995941,
+  "epo_subset": 69949934,
+  "t2t": 69884619
+ },
+ "n_positions": 70000000,
+ "seconds": {
+  "epo": {
+   "mrca": {
+    "mean": 164.98387808785088,
+    "max": 185.37369205098366
+   },
+   "pan": {
+    "mean": 164.6853065534518,
+    "max": 181.12409283500165
+   },
+   "patterns": {
+    "mean": 164.79414264251346,
+    "max": 179.7912747549708
+   }
+  },
+  "epo_subset": {
+   "mrca": {
+    "mean": 62.588381632630025,
+    "max": 73.8971086780075
+   },
+   "pan": {
+    "mean": 60.97151926145774,
+    "max": 73.63678039197112
+   },
+   "patterns": {
+    "mean": 62.71487678405707,
+    "max": 76.20445452997228
+   }
+  },
+  "t2t": {
+   "mrca": {
+    "mean": 67.94080903579757,
+    "max": 81.41683904197998
+   },
+   "pan": {
+    "mean": 68.80144292299597,
+    "max": 78.31176354299532
+   },
+   "patterns": {
+    "mean": 68.3189996738256,
+    "max": 81.7483896019985
+   }
+  }
+ },
+ "results": {
+  "epo|common|normal": {
+   "n_positions": 66342669,
+   "high_weighted": {
+    "truth": 34783.0,
+    "estimate": 34826.540033494355,
+    "percent_deviation": 0.12517618806415534,
+    "se": 0.07691086134935936
+   },
+   "high_map": {
+    "truth": 34783.0,
+    "estimate": 34887.0,
+    "percent_deviation": 0.2989966362878418,
+    "se": 0.0844041799041557
+   },
+   "highest_weighted": {
+    "truth": 2906.0,
+    "estimate": 2949.21189677287,
+    "percent_deviation": 1.4869888772494908,
+    "se": 0.3921910268215647
+   },
+   "highest_map": {
+    "truth": 2906.0,
+    "estimate": 2970.0,
+    "percent_deviation": 2.202339986235375,
+    "se": 0.40472446335611184
+   },
+   "divergence_weighted": {
+    "truth": 391015.0,
+    "estimate": 389339.3090818122,
+    "percent_deviation": -0.42854901172276905,
+    "se": 0.030183143171260727
+   },
+   "divergence_map": {
+    "truth": 391015.0,
+    "estimate": 392390.0,
+    "percent_deviation": 0.35164891372453744,
+    "se": 0.2013168404604396
+   },
+   "brier_polymorphic": {
+    "mean": 0.007177133512849784,
+    "n": 199346,
+    "se": 0.00023216424007385626
+   },
+   "brier_fixed": {
+    "mean": 0.0002552273103525442,
+    "n": 66143188,
+    "se": 1.50561154345944e-05
+   }
+  },
+  "epo_subset|common|normal": {
+   "n_positions": 66342669,
+   "high_weighted": {
+    "truth": 34783.0,
+    "estimate": 34780.68951334689,
+    "percent_deviation": -0.006642574398719594,
+    "se": 0.07857115629982583
+   },
+   "high_map": {
+    "truth": 34783.0,
+    "estimate": 34851.0,
+    "percent_deviation": 0.1954978006497427,
+    "se": 0.08885424944086155
+   },
+   "highest_weighted": {
+    "truth": 2906.0,
+    "estimate": 2934.362039110532,
+    "percent_deviation": 0.9759820753796248,
+    "se": 0.38370915255765276
+   },
+   "highest_map": {
+    "truth": 2906.0,
+    "estimate": 2953.0,
+    "percent_deviation": 1.6173434273916036,
+    "se": 0.3999963128689675
+   },
+   "divergence_weighted": {
+    "truth": 391015.0,
+    "estimate": 389902.4081583511,
+    "percent_deviation": -0.284539427297908,
+    "se": 0.02750331142107152
+   },
+   "divergence_map": {
+    "truth": 391015.0,
+    "estimate": 392464.0,
+    "percent_deviation": 0.37057401889953073,
+    "se": 0.2005680500913993
+   },
+   "brier_polymorphic": {
+    "mean": 0.007488854095040754,
+    "n": 199346,
+    "se": 0.0002482258907224426
+   },
+   "brier_fixed": {
+    "mean": 0.0002721388530750891,
+    "n": 66143188,
+    "se": 1.648873737222318e-05
+   }
+  },
+  "t2t|common|normal": {
+   "n_positions": 66342669,
+   "high_weighted": {
+    "truth": 34783.0,
+    "estimate": 34775.15364020473,
+    "percent_deviation": -0.022558030633563212,
+    "se": 0.09522712391872354
+   },
+   "high_map": {
+    "truth": 34783.0,
+    "estimate": 34814.0,
+    "percent_deviation": 0.08912399735502975,
+    "se": 0.10941486616410218
+   },
+   "highest_weighted": {
+    "truth": 2906.0,
+    "estimate": 2933.5071566642087,
+    "percent_deviation": 0.9465642348316811,
+    "se": 0.4472832091277403
+   },
+   "highest_map": {
+    "truth": 2906.0,
+    "estimate": 2951.0,
+    "percent_deviation": 1.548520302821748,
+    "se": 0.5056073754564431
+   },
+   "divergence_weighted": {
+    "truth": 391015.0,
+    "estimate": 389825.1637790162,
+    "percent_deviation": -0.3042942651775055,
+    "se": 0.027022268498999476
+   },
+   "divergence_map": {
+    "truth": 391015.0,
+    "estimate": 387447.0,
+    "percent_deviation": -0.9124969630321087,
+    "se": 0.42594333592297157
+   },
+   "brier_polymorphic": {
+    "mean": 0.007506859577299491,
+    "n": 199346,
+    "se": 0.000265942701722989
+   },
+   "brier_fixed": {
+    "mean": 0.00021549809401819517,
+    "n": 66143188,
+    "se": 3.2264267220958484e-05
+   }
+  },
+  "epo|common|hypermutable": {
+   "n_positions": 3491975,
+   "high_weighted": {
+    "truth": 18240.0,
+    "estimate": 18841.76396893614,
+    "percent_deviation": 3.299144566535847,
+    "se": 0.318010930223131
+   },
+   "high_map": {
+    "truth": 18240.0,
+    "estimate": 18757.0,
+    "percent_deviation": 2.8344298245614037,
+    "se": 0.3597942048773898
+   },
+   "highest_weighted": {
+    "truth": 1554.0,
+    "estimate": 1822.6954233974873,
+    "percent_deviation": 17.290567786196092,
+    "se": 1.3862898965311232
+   },
+   "highest_map": {
+    "truth": 1554.0,
+    "estimate": 1787.0,
+    "percent_deviation": 14.993564993564993,
+    "se": 1.4979373751113962
+   },
+   "divergence_weighted": {
+    "truth": 193203.0,
+    "estimate": 190406.94458550488,
+    "percent_deviation": -1.4472111791717088,
+    "se": 0.05897706152523989
+   },
+   "divergence_map": {
+    "truth": 193203.0,
+    "estimate": 188848.0,
+    "percent_deviation": -2.2541057851068564,
+    "se": 0.18676053375479662
+   },
+   "brier_polymorphic": {
+    "mean": 0.04823714560665701,
+    "n": 103083,
+    "se": 0.0004794558745297753
+   },
+   "brier_fixed": {
+    "mean": 0.012056924510669089,
+    "n": 3388202,
+    "se": 0.0001943812515557378
+   }
+  },
+  "epo_subset|common|hypermutable": {
+   "n_positions": 3491975,
+   "high_weighted": {
+    "truth": 18240.0,
+    "estimate": 18740.440286518122,
+    "percent_deviation": 2.7436419217002297,
+    "se": 0.31132104228631025
+   },
+   "high_map": {
+    "truth": 18240.0,
+    "estimate": 18655.0,
+    "percent_deviation": 2.275219298245614,
+    "se": 0.3549120246760761
+   },
+   "highest_weighted": {
+    "truth": 1554.0,
+    "estimate": 1791.1197717883158,
+    "percent_deviation": 15.258672573250696,
+    "se": 1.2463593898981098
+   },
+   "highest_map": {
+    "truth": 1554.0,
+    "estimate": 1749.0,
+    "percent_deviation": 12.548262548262548,
+    "se": 1.1529908574197303
+   },
+   "divergence_weighted": {
+    "truth": 193203.0,
+    "estimate": 192288.16527684423,
+    "percent_deviation": -0.47350958481792255,
+    "se": 0.061687672574197806
+   },
+   "divergence_map": {
+    "truth": 193203.0,
+    "estimate": 190744.0,
+    "percent_deviation": -1.2727545638525282,
+    "se": 0.19390734362371087
+   },
+   "brier_polymorphic": {
+    "mean": 0.04826242169098899,
+    "n": 103083,
+    "se": 0.0004977752972031873
+   },
+   "brier_fixed": {
+    "mean": 0.012438125884139202,
+    "n": 3388202,
+    "se": 0.00021179001363162198
+   }
+  },
+  "t2t|common|hypermutable": {
+   "n_positions": 3491975,
+   "high_weighted": {
+    "truth": 18240.0,
+    "estimate": 18762.882100492738,
+    "percent_deviation": 2.866678182525974,
+    "se": 0.300123209829185
+   },
+   "high_map": {
+    "truth": 18240.0,
+    "estimate": 18685.0,
+    "percent_deviation": 2.4396929824561404,
+    "se": 0.33950178672851555
+   },
+   "highest_weighted": {
+    "truth": 1554.0,
+    "estimate": 1792.0982391843402,
+    "percent_deviation": 15.321637013149303,
+    "se": 1.369858711052223
+   },
+   "highest_map": {
+    "truth": 1554.0,
+    "estimate": 1746.0,
+    "percent_deviation": 12.355212355212355,
+    "se": 1.389203786636478
+   },
+   "divergence_weighted": {
+    "truth": 193203.0,
+    "estimate": 192306.40030752763,
+    "percent_deviation": -0.46407130969621235,
+    "se": 0.047302506217570615
+   },
+   "divergence_map": {
+    "truth": 193203.0,
+    "estimate": 188710.0,
+    "percent_deviation": -2.3255332474133423,
+    "se": 0.4264091157231264
+   },
+   "brier_polymorphic": {
+    "mean": 0.04783310465922714,
+    "n": 103083,
+    "se": 0.000573348592689126
+   },
+   "brier_fixed": {
+    "mean": 0.011686617500565254,
+    "n": 3388202,
+    "se": 0.0003570614607528323
+   }
+  },
+  "epo|epo_rows|normal": {
+   "n_positions": 10936687,
+   "high_weighted": {
+    "truth": 34783.0,
+    "estimate": 34826.540033494355,
+    "percent_deviation": 0.12517618806415534,
+    "se": 0.07691086134935936
+   },
+   "high_map": {
+    "truth": 34783.0,
+    "estimate": 34887.0,
+    "percent_deviation": 0.2989966362878418,
+    "se": 0.0844041799041557
+   },
+   "highest_weighted": {
+    "truth": 2906.0,
+    "estimate": 2949.21189677287,
+    "percent_deviation": 1.4869888772494908,
+    "se": 0.3921910268215647
+   },
+   "highest_map": {
+    "truth": 2906.0,
+    "estimate": 2970.0,
+    "percent_deviation": 2.202339986235375,
+    "se": 0.40472446335611184
+   },
+   "divergence_weighted": {
+    "truth": 390986.0,
+    "estimate": 389313.12228914053,
+    "percent_deviation": -0.4278612816979293,
+    "se": 0.030272444391469405
+   },
+   "divergence_map": {
+    "truth": 390986.0,
+    "estimate": 392390.0,
+    "percent_deviation": 0.3590921414065977,
+    "se": 0.20123982655130224
+   },
+   "brier_polymorphic": {
+    "mean": 0.007177133512849784,
+    "n": 199346,
+    "se": 0.00023216424007385626
+   },
+   "brier_fixed": {
+    "mean": 0.001566846035813674,
+    "n": 10737206,
+    "se": 0.00010024523920196431
+   }
+  },
+  "epo_subset|epo_rows|normal": {
+   "n_positions": 10936687,
+   "high_weighted": {
+    "truth": 34783.0,
+    "estimate": 34780.68951334689,
+    "percent_deviation": -0.006642574398719594,
+    "se": 0.07857115629982583
+   },
+   "high_map": {
+    "truth": 34783.0,
+    "estimate": 34851.0,
+    "percent_deviation": 0.1954978006497427,
+    "se": 0.08885424944086155
+   },
+   "highest_weighted": {
+    "truth": 2906.0,
+    "estimate": 2934.362039110532,
+    "percent_deviation": 0.9759820753796248,
+    "se": 0.38370915255765276
+   },
+   "highest_map": {
+    "truth": 2906.0,
+    "estimate": 2953.0,
+    "percent_deviation": 1.6173434273916036,
+    "se": 0.3999963128689675
+   },
+   "divergence_weighted": {
+    "truth": 390986.0,
+    "estimate": 389873.089204837,
+    "percent_deviation": -0.2846421087105456,
+    "se": 0.02768824494595616
+   },
+   "divergence_map": {
+    "truth": 390986.0,
+    "estimate": 392464.0,
+    "percent_deviation": 0.3780186502841534,
+    "se": 0.2005096968456186
+   },
+   "brier_polymorphic": {
+    "mean": 0.007488854095040754,
+    "n": 199346,
+    "se": 0.0002482258907224426
+   },
+   "brier_fixed": {
+    "mean": 0.0016710242673722586,
+    "n": 10737206,
+    "se": 0.00010964218981147724
+   }
+  },
+  "t2t|epo_rows|normal": {
+   "n_positions": 10936687,
+   "high_weighted": {
+    "truth": 34783.0,
+    "estimate": 34775.15364020473,
+    "percent_deviation": -0.022558030633563212,
+    "se": 0.09522712391872354
+   },
+   "high_map": {
+    "truth": 34783.0,
+    "estimate": 34814.0,
+    "percent_deviation": 0.08912399735502975,
+    "se": 0.10941486616410218
+   },
+   "highest_weighted": {
+    "truth": 2906.0,
+    "estimate": 2933.5071566642087,
+    "percent_deviation": 0.9465642348316811,
+    "se": 0.4472832091277403
+   },
+   "highest_map": {
+    "truth": 2906.0,
+    "estimate": 2951.0,
+    "percent_deviation": 1.548520302821748,
+    "se": 0.5056073754564431
+   },
+   "divergence_weighted": {
+    "truth": 390986.0,
+    "estimate": 389351.2870316315,
+    "percent_deviation": -0.41810012848759054,
+    "se": 0.06580647653611457
+   },
+   "divergence_map": {
+    "truth": 390986.0,
+    "estimate": 387426.0,
+    "percent_deviation": -0.9105185351905183,
+    "se": 0.42701554539632436
+   },
+   "brier_polymorphic": {
+    "mean": 0.007506859577299491,
+    "n": 199346,
+    "se": 0.000265942701722989
+   },
+   "brier_fixed": {
+    "mean": 0.001306062773369139,
+    "n": 10737206,
+    "se": 0.00019523447549636772
+   }
+  },
+  "epo|epo_rows|hypermutable": {
+   "n_positions": 2671445,
+   "high_weighted": {
+    "truth": 18240.0,
+    "estimate": 18841.76396893614,
+    "percent_deviation": 3.299144566535847,
+    "se": 0.318010930223131
+   },
+   "high_map": {
+    "truth": 18240.0,
+    "estimate": 18757.0,
+    "percent_deviation": 2.8344298245614037,
+    "se": 0.3597942048773898
+   },
+   "highest_weighted": {
+    "truth": 1554.0,
+    "estimate": 1822.6954233974873,
+    "percent_deviation": 17.290567786196092,
+    "se": 1.3862898965311232
+   },
+   "highest_map": {
+    "truth": 1554.0,
+    "estimate": 1787.0,
+    "percent_deviation": 14.993564993564993,
+    "se": 1.4979373751113962
+   },
+   "divergence_weighted": {
+    "truth": 193067.0,
+    "estimate": 190288.44569802558,
+    "percent_deviation": -1.4391658346451863,
+    "se": 0.05877593468476516
+   },
+   "divergence_map": {
+    "truth": 193067.0,
+    "estimate": 188848.0,
+    "percent_deviation": -2.1852517519824723,
+    "se": 0.1804631679712111
+   },
+   "brier_polymorphic": {
+    "mean": 0.04823714560665701,
+    "n": 103083,
+    "se": 0.0004794558745297753
+   },
+   "brier_fixed": {
+    "mean": 0.015804190222045475,
+    "n": 2567672,
+    "se": 0.0003008832721052783
+   }
+  },
+  "epo_subset|epo_rows|hypermutable": {
+   "n_positions": 2671445,
+   "high_weighted": {
+    "truth": 18240.0,
+    "estimate": 18740.440286518122,
+    "percent_deviation": 2.7436419217002297,
+    "se": 0.31132104228631025
+   },
+   "high_map": {
+    "truth": 18240.0,
+    "estimate": 18655.0,
+    "percent_deviation": 2.275219298245614,
+    "se": 0.3549120246760761
+   },
+   "highest_weighted": {
+    "truth": 1554.0,
+    "estimate": 1791.1197717883158,
+    "percent_deviation": 15.258672573250696,
+    "se": 1.2463593898981098
+   },
+   "highest_map": {
+    "truth": 1554.0,
+    "estimate": 1749.0,
+    "percent_deviation": 12.548262548262548,
+    "se": 1.1529908574197303
+   },
+   "divergence_weighted": {
+    "truth": 193067.0,
+    "estimate": 192162.65697582456,
+    "percent_deviation": -0.4684089068434479,
+    "se": 0.06087747256839218
+   },
+   "divergence_map": {
+    "truth": 193067.0,
+    "estimate": 190744.0,
+    "percent_deviation": -1.2032092486028165,
+    "se": 0.1872065993415111
+   },
+   "brier_polymorphic": {
+    "mean": 0.04826242169098899,
+    "n": 103083,
+    "se": 0.0004977752972031873
+   },
+   "brier_fixed": {
+    "mean": 0.01630716538187463,
+    "n": 2567672,
+    "se": 0.00032284144679630203
+   }
+  },
+  "t2t|epo_rows|hypermutable": {
+   "n_positions": 2671445,
+   "high_weighted": {
+    "truth": 18240.0,
+    "estimate": 18762.882100492738,
+    "percent_deviation": 2.866678182525974,
+    "se": 0.300123209829185
+   },
+   "high_map": {
+    "truth": 18240.0,
+    "estimate": 18685.0,
+    "percent_deviation": 2.4396929824561404,
+    "se": 0.33950178672851555
+   },
+   "highest_weighted": {
+    "truth": 1554.0,
+    "estimate": 1792.0982391843402,
+    "percent_deviation": 15.321637013149303,
+    "se": 1.369858711052223
+   },
+   "highest_map": {
+    "truth": 1554.0,
+    "estimate": 1746.0,
+    "percent_deviation": 12.355212355212355,
+    "se": 1.389203786636478
+   },
+   "divergence_weighted": {
+    "truth": 193067.0,
+    "estimate": 191972.03554799396,
+    "percent_deviation": -0.5671422107382614,
+    "se": 0.07402932584434452
+   },
+   "divergence_map": {
+    "truth": 193067.0,
+    "estimate": 188669.0,
+    "percent_deviation": -2.2779656803078723,
+    "se": 0.4233613166824705
+   },
+   "brier_polymorphic": {
+    "mean": 0.04783310465922714,
+    "n": 103083,
+    "se": 0.000573348592689126
+   },
+   "brier_fixed": {
+    "mean": 0.015309299856112233,
+    "n": 2567672,
+    "se": 0.0004730395044543006
+   }
+  }
+ },
+ "differences": {
+  "t2t-epo|common|normal": {
+   "high": {
+    "points": -0.14773421869771858,
+    "se": 0.03761378134729334
+   },
+   "highest": {
+    "points": -0.5404246424178099,
+    "se": 0.18242070444979816
+   },
+   "divergence": {
+    "points": 0.12425474654526351,
+    "se": 0.026317050482384242
+   },
+   "brier_polymorphic": {
+    "difference": 0.00032972606444970666,
+    "relative_percent": 4.5941191404531105,
+    "se": 0.00012113054810973363
+   },
+   "brier_fixed": {
+    "difference": -3.9729216334349006e-05,
+    "relative_percent": -15.566208913721358,
+    "se": 3.02195717717425e-05
+   }
+  },
+  "epo_subset-epo|common|normal": {
+   "high": {
+    "points": -0.13181876246287494,
+    "se": 0.036770759092357976
+   },
+   "highest": {
+    "points": -0.5110068018698661,
+    "se": 0.1773348019529317
+   },
+   "divergence": {
+    "points": 0.1440095844248611,
+    "se": 0.011870349895641747
+   },
+   "brier_polymorphic": {
+    "difference": 0.00031172058219097103,
+    "relative_percent": 4.343246250510364,
+    "se": 0.00013560861910552082
+   },
+   "brier_fixed": {
+    "difference": 1.691154272254489e-05,
+    "relative_percent": 6.626070971474434,
+    "se": 2.6172903787988405e-06
+   }
+  },
+  "t2t-epo_subset|common|normal": {
+   "high": {
+    "points": -0.015915456234843618,
+    "se": 0.04273735435838206
+   },
+   "highest": {
+    "points": -0.029417840547943736,
+    "se": 0.16454858135273073
+   },
+   "divergence": {
+    "points": -0.019754837879597573,
+    "se": 0.0225303162594717
+   },
+   "brier_polymorphic": {
+    "difference": 1.8005482258735605e-05,
+    "relative_percent": 0.24043040537615948,
+    "se": 0.00014647910097435158
+   },
+   "brier_fixed": {
+    "difference": -5.66407590568939e-05,
+    "relative_percent": -20.813183570397964,
+    "se": 3.102447286550991e-05
+   }
+  },
+  "t2t-epo|common|hypermutable": {
+   "high": {
+    "points": -0.4324663840098733,
+    "se": 0.07088701294585441
+   },
+   "highest": {
+    "points": -1.968930773046789,
+    "se": 0.5575285416023918
+   },
+   "divergence": {
+    "points": 0.9831398694754965,
+    "se": 0.03510725821508546
+   },
+   "brier_polymorphic": {
+    "difference": -0.00040404094742987163,
+    "relative_percent": -0.837613715215586,
+    "se": 0.00040003657387608564
+   },
+   "brier_fixed": {
+    "difference": -0.00037030701010383525,
+    "relative_percent": -3.071322290988495,
+    "se": 0.00029922157171584466
+   }
+  },
+  "epo_subset-epo|common|hypermutable": {
+   "high": {
+    "points": -0.5555026448356178,
+    "se": 0.09583401503553331
+   },
+   "highest": {
+    "points": -2.0318952129453973,
+    "se": 0.48479793539958904
+   },
+   "divergence": {
+    "points": 0.9737015943537862,
+    "se": 0.02133609406941289
+   },
+   "brier_polymorphic": {
+    "difference": 2.527608433198044e-05,
+    "relative_percent": 0.052399626914267895,
+    "se": 0.00020098953947371475
+   },
+   "brier_fixed": {
+    "difference": 0.00038120137347011346,
+    "relative_percent": 3.16168002157425,
+    "se": 3.298425192774674e-05
+   }
+  },
+  "t2t-epo_subset|common|hypermutable": {
+   "high": {
+    "points": 0.12303626082574451,
+    "se": 0.08262469895233672
+   },
+   "highest": {
+    "points": 0.06296443989860816,
+    "se": 0.47897314078147524
+   },
+   "divergence": {
+    "points": 0.009438275121710213,
+    "se": 0.031170581528107397
+   },
+   "brier_polymorphic": {
+    "difference": -0.00042931703176185207,
+    "relative_percent": -0.8895472227039308,
+    "se": 0.00034947967060708075
+   },
+   "brier_fixed": {
+    "difference": -0.0007515083835739488,
+    "relative_percent": -6.041974414588085,
+    "se": 0.0002929324246542629
+   }
+  },
+  "t2t-epo|epo_rows|normal": {
+   "high": {
+    "points": -0.14773421869771858,
+    "se": 0.03761378134729334
+   },
+   "highest": {
+    "points": -0.5404246424178099,
+    "se": 0.18242070444979816
+   },
+   "divergence": {
+    "points": 0.009761153210338781,
+    "se": 0.06370509328701679
+   },
+   "brier_polymorphic": {
+    "difference": 0.00032972606444970666,
+    "relative_percent": 4.5941191404531105,
+    "se": 0.00012113054810973363
+   },
+   "brier_fixed": {
+    "difference": -0.0002607832624445351,
+    "relative_percent": -16.64383458768548,
+    "se": 0.00018278006906572242
+   }
+  },
+  "epo_subset-epo|epo_rows|normal": {
+   "high": {
+    "points": -0.13181876246287494,
+    "se": 0.036770759092357976
+   },
+   "highest": {
+    "points": -0.5110068018698661,
+    "se": 0.1773348019529317
+   },
+   "divergence": {
+    "points": 0.14321917298738368,
+    "se": 0.011661129189756873
+   },
+   "brier_polymorphic": {
+    "difference": 0.00031172058219097103,
+    "relative_percent": 4.343246250510364,
+    "se": 0.00013560861910552082
+   },
+   "brier_fixed": {
+    "difference": 0.00010417823155858446,
+    "relative_percent": 6.648913114458241,
+    "se": 1.6437945578074115e-05
+   }
+  },
+  "t2t-epo_subset|epo_rows|normal": {
+   "high": {
+    "points": -0.015915456234843618,
+    "se": 0.04273735435838206
+   },
+   "highest": {
+    "points": -0.029417840547943736,
+    "se": 0.16454858135273073
+   },
+   "divergence": {
+    "points": -0.13345801977704488,
+    "se": 0.06172714391470709
+   },
+   "brier_polymorphic": {
+    "difference": 1.8005482258735605e-05,
+    "relative_percent": 0.24043040537615948,
+    "se": 0.00014647910097435158
+   },
+   "brier_fixed": {
+    "difference": -0.00036496149400311957,
+    "relative_percent": -21.840586108125986,
+    "se": 0.0001881593174699156
+   }
+  },
+  "t2t-epo|epo_rows|hypermutable": {
+   "high": {
+    "points": -0.4324663840098733,
+    "se": 0.07088701294585441
+   },
+   "highest": {
+    "points": -1.968930773046789,
+    "se": 0.5575285416023918
+   },
+   "divergence": {
+    "points": 0.8720236239069249,
+    "se": 0.06131979879236193
+   },
+   "brier_polymorphic": {
+    "difference": -0.00040404094742987163,
+    "relative_percent": -0.837613715215586,
+    "se": 0.00040003657387608564
+   },
+   "brier_fixed": {
+    "difference": -0.0004948903659332405,
+    "relative_percent": -3.131387049764254,
+    "se": 0.00038779995760056566
+   }
+  },
+  "epo_subset-epo|epo_rows|hypermutable": {
+   "high": {
+    "points": -0.5555026448356178,
+    "se": 0.09583401503553331
+   },
+   "highest": {
+    "points": -2.0318952129453973,
+    "se": 0.48479793539958904
+   },
+   "divergence": {
+    "points": 0.9707569278017384,
+    "se": 0.021338819866702424
+   },
+   "brier_polymorphic": {
+    "difference": 2.527608433198044e-05,
+    "relative_percent": 0.052399626914267895,
+    "se": 0.00020098953947371475
+   },
+   "brier_fixed": {
+    "difference": 0.0005029751598291559,
+    "relative_percent": 3.182543064607949,
+    "se": 4.376122865398865e-05
+   }
+  },
+  "t2t-epo_subset|epo_rows|hypermutable": {
+   "high": {
+    "points": 0.12303626082574451,
+    "se": 0.08262469895233672
+   },
+   "highest": {
+    "points": 0.06296443989860816,
+    "se": 0.47897314078147524
+   },
+   "divergence": {
+    "points": -0.09873330389481356,
+    "se": 0.0535889463033061
+   },
+   "brier_polymorphic": {
+    "difference": -0.00042931703176185207,
+    "relative_percent": -0.8895472227039308,
+    "se": 0.00034947967060708075
+   },
+   "brier_fixed": {
+    "difference": -0.0009978655257623964,
+    "relative_percent": -6.119184434540176,
+    "se": 0.0003801872685819971
+   }
+  }
+ },
+ "t2t_vs_epo_estimate": {
+  "normal": {
+   "high": {
+    "percent": -0.1475495218307839,
+    "se": 0.03760302335362671
+   },
+   "highest": {
+    "percent": -0.5325063324831364,
+    "se": 0.17993005328309408
+   },
+   "divergence": {
+    "percent": 0.009803096866236751,
+    "se": 0.06397877356498245
+   }
+  },
+  "hypermutable": {
+   "high": {
+    "percent": -0.4186543710740199,
+    "se": 0.06818806775351186
+   },
+   "highest": {
+    "percent": -1.6786778427365685,
+    "se": 0.47121847761603486
+   },
+   "divergence": {
+    "percent": 0.8847567406379059,
+    "se": 0.062340984923275285
+   }
+  }
+ },
+ "chr1_t2t_vs_epo_release_percent": {
+  "normal": {
+   "high": -0.5226207500369202,
+   "highest": -2.4844992079279162,
+   "divergence": -3.6937403761623173
+  },
+  "hypermutable": {
+   "high": -1.2243666574115346,
+   "highest": -3.438433495213988,
+   "divergence": -1.5118168689735862
+  }
+ }
+}

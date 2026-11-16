@@ -1,0 +1,38 @@
+{
+  "n_epo_positions_dropped_duplicated": 0,
+  "n_human_base_mismatch": 0,
+  "whole": {
+    "n_positions": 200780557,
+    "chimp_disagreement": 0.0015099021764343446,
+    "divergence_epo": 0.012400045289245811,
+    "divergence_t2t": 0.01208015873768096
+  },
+  "strict_mask": {
+    "n_positions": 169844537,
+    "chimp_disagreement": 0.0010607818372162304,
+    "divergence_epo": 0.011543756629628895,
+    "divergence_t2t": 0.01139088742077115
+  },
+  "windows": {
+    "window_bp": 10000,
+    "min_called": 1000,
+    "threshold": 0.01,
+    "n_usable": 20949,
+    "n_flagged": 347,
+    "positions_flagged": 2686405,
+    "positions_usable": 200750279,
+    "divergence_epo_flagged": {
+      "median": 0.028115820394460762,
+      "p05": 0.013764752241655734,
+      "p95": 0.09916616620722674
+    },
+    "divergence_t2t_flagged": {
+      "median": 0.014532019704433498,
+      "p05": 0.008633243795618042,
+      "p95": 0.031245753360582895
+    },
+    "divergence_epo_other": 0.012110239750233301,
+    "divergence_t2t_other": 0.012012533896009729,
+    "excess_share_flagged": 0.6915278552642066
+  }
+}
