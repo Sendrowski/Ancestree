@@ -2407,7 +2407,8 @@ class TestHaploidOutgroupNames:
         return [p.values for _, p in inf.infer()]
 
     @pytest.fixture(scope="class")
-    def ts(self):
+    @classmethod
+    def ts(cls):
         import msprime
 
         ts = msprime.sim_ancestry(8, ploidy=1, sequence_length=100_000,

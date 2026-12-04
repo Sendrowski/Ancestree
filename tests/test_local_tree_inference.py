@@ -2604,13 +2604,14 @@ class TestAnExplicitHaloIsFlooredAtTheBlockWidth:
     LENGTH = 300_000
 
     @pytest.fixture(scope="class")
-    def sites(self):
+    @classmethod
+    def sites(cls):
         ts = msprime.sim_ancestry(
             samples=6, ploidy=1, population_size=1e4,
-            sequence_length=self.LENGTH, recombination_rate=1e-8,
+            sequence_length=cls.LENGTH, recombination_rate=1e-8,
             random_seed=11,
         )
-        ts = msprime.sim_mutations(ts, rate=self.MU, random_seed=11)
+        ts = msprime.sim_mutations(ts, rate=cls.MU, random_seed=11)
         names = [str(i) for i in range(ts.num_samples)]
         return names, ts_sites(ts, names)
 
@@ -2655,13 +2656,14 @@ class TestInferSiteAgreesWithInferInLocalTreeMode:
     MU = 1e-8
 
     @pytest.fixture(scope="class")
-    def panel(self):
+    @classmethod
+    def panel(cls):
         ts = msprime.sim_mutations(
             msprime.sim_ancestry(
                 samples=8, ploidy=1, population_size=1e4,
                 sequence_length=50_000, recombination_rate=1e-8,
                 random_seed=4),
-            rate=self.MU, random_seed=4)
+            rate=cls.MU, random_seed=4)
         names = [str(i) for i in range(ts.num_samples)]
         return names, ts_sites(ts, names)
 
