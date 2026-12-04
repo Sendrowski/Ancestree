@@ -21,12 +21,18 @@ from ancestree.sites import Site
 
 
 def peak_rss_mb() -> float:
-    """This process's peak resident set size in MB, ``ru_maxrss`` being in
-    bytes on macOS and in KiB elsewhere. Unix only."""
+    """This process's peak resident set size in MB. Linux reads ``VmHWM``,
+    the peak of this address space alone, since ``ru_maxrss`` carries the
+    parent's resident size across fork and exec. macOS reads ``ru_maxrss``
+    in bytes. Unix only."""
+    if sys.platform.startswith("linux"):
+        with open("/proc/self/status") as fh:
+            hwm = next(line for line in fh if line.startswith("VmHWM:"))
+        return int(hwm.split()[1]) / 2 ** 10
+
     import resource
 
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return peak / (2 ** 20 if sys.platform == "darwin" else 2 ** 10)
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20
 
 
 #: Committed msprime panels shared by several test modules: the quickstart
