@@ -11,20 +11,25 @@ wrote, which cannot fail on a defect in the inference itself.
 """
 import gzip
 import json
+import lzma
 from pathlib import Path
 
-import msprime
 import numpy as np
 import pytest
+import tskit
 
 import ancestree as anc
 
 pytestmark = pytest.mark.slow
 
-FIXTURE = Path(__file__).parent / "fixtures" / "polarbear" / "baseline.json.gz"
+FIXTURES = Path(__file__).parent / "fixtures" / "polarbear"
+FIXTURE = FIXTURES / "baseline.json.gz"
 
-# POLARBEAR_CONFIG in the Snakefile. The panel the fixture was produced from.
-SAMPLES, LENGTH, MU, REC, NE, SEED = 20, 2_000_000, 1e-8, 1e-8, 1e4, 42
+#: The simulated panel the baseline was produced from, written by
+#: ``fixtures/polarbear/generate.py``.
+PANEL = FIXTURES / "panel.trees.xz"
+
+MU = 1e-8
 
 
 @pytest.fixture(scope="module")
@@ -34,12 +39,11 @@ def baseline():
 
 
 @pytest.fixture(scope="module")
-def ours():
+def ours(tmp_path_factory):
     """ARG mode on the same simulated panel, inferred here."""
-    ts = msprime.sim_ancestry(
-        samples=SAMPLES, sequence_length=LENGTH, recombination_rate=REC,
-        population_size=NE, random_seed=SEED)
-    ts = msprime.sim_mutations(ts, rate=MU, random_seed=SEED)
+    raw = tmp_path_factory.mktemp("polarbear") / "panel.trees"
+    raw.write_bytes(lzma.decompress(PANEL.read_bytes()))
+    ts = tskit.load(raw)
     inf = anc.Inference.from_arg(ts, model=anc.JC69(), mu=MU,
                                  progress=False)
     return {int(s.pos): p for s, p in inf.infer()}
