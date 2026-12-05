@@ -544,12 +544,8 @@ class TestCli:
         with pytest.raises(SystemExit, match=match):
             run([command, *flags, "--out", str(tmp_path / "o.vcf")])
 
-    @pytest.mark.parametrize("outs, match", [
-        (["o.tsv", "./o.tsv"], "twice"),
-        (["o.tsv", "o.txt"], r"\.fna \(each optionally \.gz\)"),
-    ])
-    def test_out_paths_are_checked_before_the_run(self, outs, match,
-                                                  tmp_path):
-        with pytest.raises(SystemExit, match=match):
+    def test_out_paths_are_checked_before_the_run(self, tmp_path):
+        with pytest.raises(SystemExit,
+                           match=r"\.fna \(each optionally \.gz\)"):
             run(["local-tree", "--alignment", "x.fa",
-                 "--out", *(str(tmp_path / o) for o in outs)])
+                 "--out", *(str(tmp_path / o) for o in ["o.tsv", "o.txt"])])

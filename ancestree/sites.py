@@ -1428,6 +1428,11 @@ class SiteSource(ReprMixin, ABC, Iterable[Site]):
         memory."""
         return self._path
 
+    @property
+    def files(self) -> "tuple[str, ...]":
+        """The files and stores the source reads."""
+        return () if self._path is None else (self._path,)
+
     def contig_lengths(self) -> dict[str, int]:
         """The length of each contig the input declares one for.
 
@@ -1853,6 +1858,11 @@ class _PanelSites(SiteSource):
         """The wrapped source's :attr:`SiteSource.position_base`."""
         return getattr(self._source, "position_base", 0)
 
+    @property
+    def files(self) -> "tuple[str, ...]":
+        """The wrapped source's :attr:`SiteSource.files`."""
+        return getattr(self._source, "files", ())
+
 
 class PolymorphicSiteFilter(SiteSource):
     """Filter a site stream down to positions segregating within a sample set.
@@ -1958,6 +1968,11 @@ class PolymorphicSiteFilter(SiteSource):
     def position_base(self) -> int:
         """The wrapped source's :attr:`SiteSource.position_base`."""
         return getattr(self._source, "position_base", 0)
+
+    @property
+    def files(self) -> "tuple[str, ...]":
+        """The wrapped source's :attr:`SiteSource.files`."""
+        return getattr(self._source, "files", ())
 
     def samples(self) -> list[str]:
         """Sample identifiers of the wrapped source, in its canonical order.

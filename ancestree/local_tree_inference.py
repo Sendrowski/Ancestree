@@ -1460,6 +1460,8 @@ class LocalTreeInference(Inference):
         source = SiteSource.resolve(
             source, sample_filter=sample_filter, chrom_filter=chrom_filter,
             ploidy=ploidy, phased=phased, phase_seed=phase_seed)
+        self._input_files = self._files(
+            source, recombination_map, accessibility, mutation_map)
         if isinstance(source, TskitSource):
             self._log.warning(
                 "LocalTreeInference infers local trees from the genotypes of "

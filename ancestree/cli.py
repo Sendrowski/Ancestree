@@ -47,6 +47,13 @@ __all__ = ["main", "build_parser", "run"]
 #: Logger the CLI's own diagnostics are emitted on.
 _log = logging.getLogger("ancestree.cli")
 
+#: Destinations of the flags naming files a run reads, and of those naming
+#: files it writes, which :func:`_dispatch` refuses to overlap.
+_INPUT_DESTS = ("vcf", "alignment", "trees", "tree", "template_vcf",
+                "base_composition", "recombination_map", "accessibility",
+                "mutation_map")
+_OUTPUT_DESTS = ("out", "out_trees")
+
 
 # ---------------------------------------------------------------------------- helpers
 
@@ -431,7 +438,7 @@ def _add_model_args(p: argparse.ArgumentParser, *, fit_flags: bool = True,
     )
     composition = p.add_mutually_exclusive_group() if fit_flags else p
     composition.add_argument(
-        "--base-composition", type=_base_composition, default=None,
+        "--base-composition", default=None,
         metavar="SRC",
         help="Whole-region base composition, as a FASTA path or per-base "
              "counts 'A=n,C=n,G=n,T=n'. Supplies the pi of F81, HKY and GTR "
@@ -929,17 +936,13 @@ def _out_formats(args, command: str,
     :return: ``(path, format)`` per path, the format one of ``"vcf"``,
         ``"vcz"``, ``"trees"``, ``"fasta"`` and ``"tsv"``.
     :raises SystemExit: If an ``--out`` path has an unsupported extension,
-        is given twice, names a store path holding something other than a
-        Zarr store, or names a ``.bcf`` file without ``--no-posterior``.
+        names a store path holding something other than a Zarr store, or
+        names a ``.bcf`` file without ``--no-posterior``.
     """
     suffixes = {"vcf": ".vcf, .vcf.gz, .vcf.bgz, .bcf", "vcz": ".vcz, .zarr",
                 "trees": ".trees",
                 "fasta": ".fa, .fasta, .fas, .fna (each optionally .gz)",
                 "tsv": ".tsv, .tsv.gz"}
-    paths = [os.path.normpath(out) for out in args.out]
-    repeated = sorted({out for out in paths if paths.count(out) > 1})
-    if repeated:
-        raise SystemExit(f"{command} --out names {repeated[0]!r} twice.")
     outputs = []
     for out in args.out:
         out_format = _path_format(out)
@@ -1318,16 +1321,42 @@ def _parse(argv: "Sequence[str] | None") -> argparse.Namespace:
     return args
 
 
+def _paths(args: argparse.Namespace, dests: "Sequence[str]") -> "list[str]":
+    """The paths the flags ``dests`` name.
+
+    :param args: Parsed argparse namespace.
+    :param dests: Destination names, each holding a path, a list of paths or
+        ``None``.
+    :return: The paths.
+    """
+    paths: "list[str]" = []
+    for dest in dests:
+        value = getattr(args, dest, None)
+        if value is not None:
+            paths.extend(value if isinstance(value, list) else [value])
+    return paths
+
+
 def _dispatch(args: argparse.Namespace) -> int:
-    """Configure logging and progress bars, then run the subcommand.
+    """Configure logging and progress bars, refuse an output over an input or
+    another output, then run the subcommand.
 
     :param args: Arguments from :func:`_parse`.
     :return: Process exit code (0 on success).
+    :raises ValueError: If an output is an input or another output.
+    :raises argparse.ArgumentTypeError: If ``--base-composition`` cannot be
+        read.
     """
+    from ancestree.writers import Writer
+
     _configure_logging(getattr(args, "verbose", 0),
                        getattr(args, "quiet", False))
     if getattr(args, "no_progress", False):
         Settings.disable_pbar = True
+    Writer._refuse_overwrite(_paths(args, _OUTPUT_DESTS),
+                             _paths(args, _INPUT_DESTS))
+    if getattr(args, "base_composition", None) is not None:
+        args.base_composition = _base_composition(args.base_composition)
     return int(args.handler(args) or 0)
 
 

@@ -22,7 +22,7 @@ import pytest
 import ancestree as anc
 from ancestree.posterior import Posterior
 from ancestree.writers import TskitWriter, VCFWriter, Writer, ZarrWriter
-from tests._helpers import DEMO_VCF, QUICKSTART_VCF
+from tests._helpers import DEMO_VCF, QUICKSTART_TREES, QUICKSTART_VCF
 from tests._helpers import site_pair, staged_files, write_vcf
 
 TEMPLATE = QUICKSTART_VCF
@@ -33,7 +33,7 @@ def test_writing_over_the_template_is_refused(tmp_path):
     shutil.copy(TEMPLATE, panel)
     before = os.path.getsize(panel)
 
-    with pytest.raises(ValueError, match="cannot write over its template"):
+    with pytest.raises(ValueError, match="cannot write over its input"):
         anc.VCFWriter(panel, panel).write([])
 
     assert os.path.getsize(panel) == before, "the template was modified"
@@ -56,7 +56,7 @@ def test_writing_over_the_zarr_template_is_refused(tmp_path):
         root, "variant_AA", np.asarray(["A", "T"], dtype="U1"), ["variants"])
     pair = site_pair(pos=100)
 
-    with pytest.raises(ValueError, match="cannot write over its template"):
+    with pytest.raises(ValueError, match="cannot write over its input"):
         ZarrWriter(path, path).write([pair])
 
     assert list(zarr.open(path, mode="r")["variant_AA"][:]) == ["A", "T"]
@@ -612,3 +612,157 @@ class TestTskitWriter:
             TskitWriter(small_ts, out).write([])
         assert not out.exists()
         assert staged_files(tmp_path) == []
+
+
+class TestAnOutputOverAnInputIsRefused:
+    """An output naming a file the run reads replaced it: the FASTA, TSV and
+    tree-sequence writers wrote over the alignment, recombination map or ARG
+    they were given, as ``--alignment x.fa --out x.fa`` did. The Newick,
+    ``--base-composition`` FASTA, accessibility and mutation maps went
+    unchecked, ``--out-trees`` was dumped over an input or another output, and
+    the refusal came only after the fit or the tree building."""
+
+    TREE = "((a:0.1,b:0.1):0.05,c:0.1,o:0.3);"
+    HAPMAP = ("Chromosome\tPosition(bp)\tRate(cM/Mb)\tMap(cM)\n"
+              "1\t0\t1.0\t0.0\n1\t50000\t0.0\t0.05\n")
+
+    @pytest.fixture
+    def files(self, tmp_path):
+        """Copies of every input kind, by name."""
+        paths = {"fa": tmp_path / "chr1.fa", "fa2": tmp_path / "chr2.fa",
+                 "nwk": tmp_path / "tree.nwk", "map": tmp_path / "map.tsv",
+                 "trees": tmp_path / "panel.trees",
+                 "vcf": tmp_path / "panel.vcf.gz",
+                 "tree_tsv": tmp_path / "tree.tsv", "ref": tmp_path / "ref.fa",
+                 "bed": tmp_path / "acc.bed", "mut": tmp_path / "mu.bedgraph"}
+        for path, contig in ((paths["fa"], "GACGTTAG"),
+                             (paths["fa2"], "TTGCAGCA")):
+            path.write_text("".join(f">{s}\n{contig}\n" for s in "abco"))
+        paths["nwk"].write_text(self.TREE)
+        paths["map"].write_text(self.HAPMAP)
+        paths["tree_tsv"].write_text(self.TREE)
+        paths["ref"].write_text(">1\n" + "ACGT" * 100 + "\n")
+        paths["bed"].write_text("1\t0\t50000\n")
+        paths["mut"].write_text("1\t0\t50000\t1e-8\n")
+        shutil.copy(QUICKSTART_TREES, paths["trees"])
+        shutil.copy(TEMPLATE, paths["vcf"])
+        return {k: str(v) for k, v in paths.items()}
+
+    @staticmethod
+    def _refused(write, path, match="cannot write over its input"):
+        """``write()`` raises and leaves ``path`` as it was."""
+        with open(path, "rb") as f:
+            before = f.read()
+        with pytest.raises(ValueError, match=match):
+            write()
+        with open(path, "rb") as f:
+            assert f.read() == before, f"{path} was modified"
+
+    @pytest.mark.parametrize("argv, target", [
+        (["fixed-tree", "--alignment", "{fa}", "--tree", "{nwk}",
+          "--ingroup", "a,b", "--out", "{fa}"], "fa"),
+        (["fixed-tree", "--alignment", "{fa}", "{fa2}", "--tree", "{nwk}",
+          "--ingroup", "a,b", "--out", "x.tsv", "{fa2}"], "fa2"),
+        (["arg", "--trees", "{trees}", "--mu", "1e-8", "--out", "{trees}"],
+         "trees"),
+        (["local-tree", "--vcf", "{vcf}", "--mu", "1e-8", "--no-ensemble",
+          "--recombination-map", "{map}", "--out", "{map}"], "map"),
+        (["local-tree", "--vcf", "{vcf}", "--mu", "1e-8", "--no-ensemble",
+          "--out", "{vcf}"], "vcf"),
+        (["fixed-tree", "--alignment", "{fa}", "--tree", "{tree_tsv}",
+          "--ingroup", "a,b", "--out", "{tree_tsv}"], "tree_tsv"),
+        (["arg", "--trees", "{trees}", "--mu", "1e-8",
+          "--base-composition", "{ref}", "--out", "{ref}"], "ref"),
+        (["local-tree", "--vcf", "{vcf}", "--mu", "1e-8", "--no-ensemble",
+          "--accessibility", "{bed}", "--out", "x.tsv", "--out-trees",
+          "{bed}"], "bed"),
+        (["local-tree", "--vcf", "{vcf}", "--mu", "1e-8", "--no-ensemble",
+          "--mutation-map", "{mut}", "--out", "x.tsv", "--out-trees",
+          "{mut}"], "mut"),
+        (["local-tree", "--vcf", "{vcf}", "--mu", "1e-8", "--no-ensemble",
+          "--out", "x.tsv", "--out-trees", "{vcf}"], "vcf"),
+    ], ids=["alignment", "second-alignment", "tree-sequence",
+            "recombination-map", "vcf", "newick", "base-composition",
+            "out-trees-over-accessibility", "out-trees-over-mutation-map",
+            "out-trees-over-vcf"])
+    def test_cli(self, files, argv, target, tmp_path, monkeypatch):
+        from ancestree.cli import main
+
+        monkeypatch.chdir(tmp_path)
+        argv = [a.format(**files) for a in argv]
+        self._refused(lambda: main(["--debug", *argv]), files[target])
+
+    def test_api(self, files, tmp_path):
+        tree = anc.FixedTree.from_newick(self.TREE)
+        alignment = anc.FixedTreeInference(
+            [files["fa"], files["fa2"]], tree=tree, ingroup_samples=["a", "b"],
+            progress=False)
+        self._refused(lambda: alignment.to_fasta(files["fa2"]), files["fa2"])
+        arg = anc.ARGBasedInference(files["trees"], mu=1e-8, progress=False)
+        self._refused(lambda: arg.to_arg(files["trees"]), files["trees"])
+        local = anc.LocalTreeInference(
+            files["vcf"], mu=1e-8, n_ensemble=None, progress=False,
+            recombination_map=files["map"])
+        self._refused(lambda: local.to_tsv(files["map"]), files["map"])
+        self._refused(lambda: local.to_vcf(files["vcf"]), files["vcf"])
+
+    @pytest.mark.parametrize("outs", [
+        ["--out", "x.trees", "--out-trees", "x.trees"],
+        ["--out", "x.tsv", "x.tsv"],
+        ["--out", "x.tsv", "./x.tsv"],
+        ["--out", "x.tsv", "link.tsv"],
+    ], ids=["out-trees-and-out", "out-twice", "out-twice-spelled-apart",
+            "out-through-a-symlink"])
+    def test_two_outputs_on_one_path(self, files, outs, tmp_path,
+                                     monkeypatch):
+        """``x.tsv`` exists, and ``link.tsv`` is a symlink to it."""
+        from ancestree.cli import main
+
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "x.tsv").write_text("kept\n")
+        os.symlink("x.tsv", tmp_path / "link.tsv")
+        argv = ["local-tree", "--vcf", files["vcf"], "--mu", "1e-8",
+                "--no-ensemble", *outs]
+        self._refused(lambda: main(["--debug", *argv]), "x.tsv",
+                      match="cannot write over another output")
+        assert not os.path.exists("x.trees")
+
+    @pytest.fixture
+    def unfittable(self, monkeypatch):
+        """Make fitting the branch rates and building the local trees raise."""
+        def refuse(*args, **kwargs):
+            raise AssertionError("ran before the refusal")
+
+        monkeypatch.setattr(anc.FixedTreeInference, "fit", refuse)
+        monkeypatch.setattr(anc.LocalTreeInference, "point_tree_sequence",
+                            refuse)
+
+    @pytest.mark.parametrize("argv, target", [
+        (["fixed-tree", "--vcf", "{vcf}", "--outgroups", "o0",
+          "--n-target-sites", "50000",
+          "--out", "{vcf}"], "vcf"),
+        (["fixed-tree", "--alignment", "{fa}", "--outgroups", "o",
+          "--template-vcf", "{vcf}", "--out", "{vcf}"], "vcf"),
+        (["local-tree", "--vcf", "{vcf}", "--mu", "1e-8", "--no-ensemble",
+          "--recombination-map", "{map}", "--out", "x.trees", "{map}"],
+         "map"),
+    ], ids=["fixed-tree-fit", "template-vcf", "local-tree-build"])
+    def test_cli_refuses_before_the_fit(self, files, unfittable, argv,
+                                        target, tmp_path, monkeypatch):
+        from ancestree.cli import main
+
+        monkeypatch.chdir(tmp_path)
+        argv = [a.format(**files) for a in argv]
+        self._refused(lambda: main(["--debug", *argv]), files[target])
+
+    def test_api_refuses_before_the_fit(self, files, unfittable):
+        fixed = anc.FixedTreeInference(
+            files["vcf"], outgroup_samples=["o0"], n_target_sites=50000,
+            progress=False)
+        self._refused(lambda: fixed.to_vcf(files["vcf"]), files["vcf"])
+        template = shutil.copy(files["vcf"], files["vcf"] + ".copy.vcf.gz")
+        self._refused(lambda: fixed.to_vcf(template, input_vcf=template),
+                      template)
+        local = anc.LocalTreeInference(
+            files["vcf"], mu=1e-8, n_ensemble=None, progress=False)
+        self._refused(lambda: local.to_arg(files["vcf"]), files["vcf"])

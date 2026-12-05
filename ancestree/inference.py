@@ -143,6 +143,8 @@ class Inference(ReprMixin, ABC):
     #: Zarr store, is the file :meth:`Inference.to_vcf` or
     #: :meth:`Inference.to_zarr` annotates by default.
     _input_source: "SiteSource | Sequence[Site] | None" = None
+    #: The files and stores the inference reads, which no output may replace.
+    _input_files: "tuple[str, ...]" = ()
     #: Set where the caller's correctness depends on scoring in-process,
     #: so the global parallelism switch cannot promote a worker pool.
     _force_serial: bool = False
@@ -1119,20 +1121,20 @@ class Inference(ReprMixin, ABC):
         have and ``given`` the file passed to annotate.
 
         :return: Number of records annotated.
+        :raises ValueError: If the output is one of the inputs.
         """
+        self._refuse_overwrite(output, given)
         supplied, provenance = provenance, self._resolve_provenance(
             provenance, min_confidence)
         template, samples = self._output_template(
             given, fmt, output, restrict_samples)
-        return writer_cls(
-            template, output, min_confidence=min_confidence, samples=samples,
-            contig_lengths=None if template else self._contig_lengths(),
-        ).write(
-            self._completing(self._posteriors_for_writing(posteriors),
-                             provenance, supplied),
-            store_posterior=store_posterior,
-            info=info, provenance=provenance,
-        )
+        return self._write(
+            writer_cls(
+                template, output, min_confidence=min_confidence,
+                samples=samples,
+                contig_lengths=None if template else self._contig_lengths()),
+            posteriors, provenance, supplied,
+            store_posterior=store_posterior, info=info, provenance=provenance)
 
     def to_zarr(
         self,
@@ -1174,6 +1176,7 @@ class Inference(ReprMixin, ABC):
             ingroup and outgroups, in an annotated store. ``False`` (default)
             keeps every sample.
         :return: Number of variants annotated.
+        :raises ValueError: If the output is one of the inputs.
         """
         from ancestree.writers import ZarrWriter
         return self._write_annotated(
@@ -1221,6 +1224,7 @@ class Inference(ReprMixin, ABC):
             ingroup and outgroups, in an annotated VCF. ``False`` (default)
             keeps every sample.
         :return: Number of records annotated.
+        :raises ValueError: If the output is one of the inputs.
         """
         from ancestree.writers import VCFWriter
         return self._write_annotated(
@@ -1271,21 +1275,20 @@ class Inference(ReprMixin, ABC):
             the ingroup and outgroups. ``False`` (default) writes every sample
             of the tree sequence.
         :return: Number of sites annotated.
-        :raises ValueError: If this mode has no tree sequence to annotate
+        :raises ValueError: If the output is one of the inputs, or this mode
+            has no tree sequence to annotate
             (e.g. fixed-tree mode, where a VCF is written with :meth:`to_vcf`).
         """
         from ancestree.writers import TskitWriter
+        self._refuse_overwrite(output_path)
         # Built first, since building it can resolve what the provenance records.
         ts = self._source_tree_sequence(restrict_samples)
         supplied, provenance = provenance, self._resolve_provenance(
             provenance, min_confidence)
-        return TskitWriter(
-            ts, output_path, min_confidence=min_confidence,
-        ).write(
-            self._completing(self._posteriors_for_writing(posteriors),
-                             provenance, supplied), info=info,
-            provenance=provenance, store_posterior=store_posterior,
-        )
+        return self._write(
+            TskitWriter(ts, output_path, min_confidence=min_confidence),
+            posteriors, provenance, supplied, info=info,
+            provenance=provenance, store_posterior=store_posterior)
 
     def to_fasta(
         self,
@@ -1309,13 +1312,15 @@ class Inference(ReprMixin, ABC):
         :param posteriors: Stored ``(Site, Posterior)`` pairs to write, as
             :meth:`infer` yields them. ``None`` (default) runs :meth:`infer`.
         :return: Number of sites written.
+        :raises ValueError: If the output is one of the inputs.
         """
         from ancestree.writers import FastaWriter
-        return FastaWriter(
+        self._refuse_overwrite(output_fasta)
+        return self._write(FastaWriter(
             output_fasta, min_confidence=min_confidence,
             contig_lengths=self._contig_lengths(),
             position_base=getattr(self._input_source, "position_base", 0),
-        ).write(self._posteriors_for_writing(posteriors))
+        ), posteriors)
 
     def to_tsv(
         self,
@@ -1345,22 +1350,60 @@ class Inference(ReprMixin, ABC):
         :param posteriors: Stored ``(Site, Posterior)`` pairs to write, as
             :meth:`infer` yields them. ``None`` (default) runs :meth:`infer`.
         :return: Number of rows written.
+        :raises ValueError: If the output is one of the inputs.
         """
         from ancestree.writers import TsvWriter
+        self._refuse_overwrite(output_tsv)
         supplied, provenance = provenance, self._resolve_provenance(
             provenance, min_confidence)
-        return TsvWriter(output_tsv, min_confidence=min_confidence).write(
-            self._completing(self._posteriors_for_writing(posteriors),
-                             provenance, supplied),
-            store_posterior=store_posterior, info=info, provenance=provenance)
+        return self._write(
+            TsvWriter(output_tsv, min_confidence=min_confidence), posteriors,
+            provenance, supplied, store_posterior=store_posterior, info=info,
+            provenance=provenance)
 
-    def _posteriors_for_writing(self, posteriors):
-        """``posteriors`` as given, or a fresh :meth:`infer` stream, fitting
-        first as :meth:`summary` and :meth:`grade` do."""
-        if posteriors is not None:
-            return posteriors
-        self._ensure_fitted()
-        return self.infer()
+    def _write(self, writer, posteriors, *records, **options) -> int:
+        """Write ``posteriors``, or a fresh :meth:`infer` stream fitting first
+        as :meth:`summary` and :meth:`grade` do, through ``writer``.
+
+        :param writer: The :class:`~ancestree.writers.Writer` to write with.
+        :param posteriors: Stored ``(Site, Posterior)`` pairs, or ``None``.
+        :param records: Provenance mappings refreshed as the last pair passes
+            (see :meth:`_completing`).
+        :param options: Keyword arguments for the writer's ``write``.
+        :return: Number of records written.
+        """
+        if posteriors is None:
+            self._ensure_fitted()
+            posteriors = self.infer()
+        return writer.write(self._completing(posteriors, *records), **options)
+
+    def _refuse_overwrite(self, output, *given) -> None:
+        """Refuse an output that is a file the inference reads, or one of
+        ``given``.
+
+        :param output: The output path.
+        :param given: Further input paths, ``None`` skipped.
+        :raises ValueError: If the output is one of the inputs.
+        """
+        from ancestree.writers import Writer
+        Writer._refuse_overwrite(
+            [output], [*self._input_files, *self._files(*given)])
+
+    @staticmethod
+    def _files(*values) -> "tuple[str, ...]":
+        """The files and stores ``values`` name, each a path, a
+        :class:`~ancestree.sites.SiteSource`, or anything else, which names
+        none.
+
+        :return: The paths, as strings.
+        """
+        files: list[str] = []
+        for value in values:
+            if isinstance(value, (str, os.PathLike)):
+                files.append(os.fspath(value))
+            elif isinstance(value, SiteSource):
+                files.extend(value.files)
+        return tuple(files)
 
     def _source_tree_sequence(
         self, restrict_samples: bool = False,
@@ -1514,6 +1557,7 @@ class ARGBasedInference(Inference):
         # first draw sets up the geometry and the rest stay lazy.
         draws_rest = None
         draws_source = None
+        self._input_files = self._files(source)
         ts = source
         if not isinstance(ts, (tskit.TreeSequence, str, os.PathLike)) \
                 and hasattr(ts, "__iter__"):
@@ -2535,6 +2579,7 @@ class FixedTreeInference(Inference):
             source, sample_filter=sample_filter,
             chrom_filter=chrom_filter, ploidy=ploidy,
         )
+        self._input_files = self._files(sites)
         if n_target_sites is not None and getattr(sites, "all_sites", False):
             raise ValueError(
                 "FixedTreeInference: n_target_sites calibrates a source of "

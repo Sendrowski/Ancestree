@@ -428,8 +428,7 @@ class TestBaseCompositionFlag:
         args = build_parser().parse_args(
             [command, *base, "--out", "y.vcf",
              "--base-composition", "A=4,C=1,G=1,T=4"])
-        np.testing.assert_allclose(args.base_composition.pi,
-                                   [0.4, 0.1, 0.1, 0.4])
+        assert args.base_composition == "A=4,C=1,G=1,T=4"
 
     def test_the_two_composition_flags_are_exclusive(self, tmp_path, capsys):
         """One is a whole-region tally, the other reads the input variants."""

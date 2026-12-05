@@ -613,6 +613,11 @@ class AlignmentSource(SiteSource):
             len(self._paths), len(self._samples_list),
             f"{sum(self._lengths.values()):,}")
 
+    @property
+    def files(self) -> "tuple[str, ...]":
+        """Every alignment file the source reads."""
+        return tuple(self._paths.values())
+
     @staticmethod
     def contig_name(path: "str | os.PathLike") -> str:
         """The contig an alignment file is read as.
