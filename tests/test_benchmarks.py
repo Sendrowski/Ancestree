@@ -51,7 +51,8 @@ class TestB2PolarBEARAgreement:
     same rate."""
 
     @pytest.fixture(scope="class")
-    def report(self):
+    @classmethod
+    def report(cls):
         return _load_report("polarbear_agreement.json")
 
     def test_no_sites_dropped(self, report):
@@ -90,7 +91,8 @@ class TestB3EstSFSAgreement:
     truth at a rate close to fastDFE's."""
 
     @pytest.fixture(scope="class")
-    def report(self):
+    @classmethod
+    def report(cls):
         return _load_report("estsfs_agreement.json")
 
     def test_all_cells_meet_agreement_floor(self, report):
@@ -211,7 +213,8 @@ class TestB3AdaptivePiAgreement:
     the noisy-fit threshold can drift more."""
 
     @pytest.fixture(scope="class")
-    def report(self):
+    @classmethod
+    def report(cls):
         return _load_report("estsfs_pi_comparison.json")
 
     def test_outgroup_divergence_within_5pct(self, report):
@@ -233,7 +236,8 @@ class TestB5Polytomy:
     no-collapse baseline as the threshold grows."""
 
     @pytest.fixture(scope="class")
-    def report(self):
+    @classmethod
+    def report(cls):
         return _load_report("polytomy.json")
 
     def test_no_collapse_matches_baseline_exactly(self, report):
@@ -261,7 +265,8 @@ class TestOutgroupEffect:
     truth set, more information should help (or at worst be neutral)."""
 
     @pytest.fixture(scope="class")
-    def report(self):
+    @classmethod
+    def report(cls):
         return _load_report("baseline.json")
 
     def test_accuracy_does_not_collapse_with_more_outgroups(self, report):

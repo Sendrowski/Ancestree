@@ -144,7 +144,7 @@ class SaturationCurve:
     decreases from
     :math:`S(0) = 1`. A site of rate zero adds to neither sum, and
     :math:`S \\equiv 1` when every rate is zero. More than
-    :data:`_MAX_SATURATION_RATES` distinct rates are binned in log rate.
+    ``_MAX_SATURATION_RATES`` distinct rates are binned in log rate.
 
     :param model: Reversible substitution model.
     :param rate: Per-site per-generation rate, a float for one rate
@@ -227,7 +227,7 @@ class PairwiseCoalescentHMM(ReprMixin):
     The time grid is calibrated from the per-block difference counts, its top
     bin reaching the deepest observed divergence. The prior is per pair, the
     exponential of the pair's mean coalescence time refined by a fixed number
-    of EM steps on the pair's blocks (see :meth:`_em_prior`).
+    of EM steps on the pair's blocks (see ``_em_prior``).
 
     :param n_haplotypes: Number of panel haplotypes.
     :param mu: Per-site per-generation mutation rate.

@@ -405,11 +405,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--out", required=True, nargs="+", metavar="OUT",
         help="Output path(s), each written from the same run. The format is "
              "inferred from the extension: '.vcf', '.vcf.gz', '.vcf.bgz' and "
-             "'.bcf' write an annotated VCF, '.vcz' an annotated VCF Zarr "
-             "store, '.trees' an annotated tskit tree sequence, '.fa' or "
-             "'.fasta' the ancestral sequence of each contig and '.tsv' one "
-             "row per site with its posterior, the last two optionally "
-             "'.gz'-compressed.",
+             "'.bcf' write an annotated VCF, '.vcz' or '.zarr' an annotated "
+             "VCF Zarr store, '.trees' an annotated tskit tree sequence, "
+             "'.fa', '.fasta', '.fas' or '.fna' the ancestral sequence of "
+             "each contig and '.tsv' one row per site with its posterior, "
+             "the last two optionally '.gz'-compressed.",
     )
 
     _add_fixed_tree_parser(
@@ -697,10 +697,10 @@ def _add_fixed_tree_parser(
     p.add_argument(
         "--out", required=True, nargs="+", metavar="OUT",
         help="Output path(s), each written from the same run: a VCF (.vcf, "
-             ".vcf.gz, .vcf.bgz, .bcf), a VCF Zarr store (.vcz), the "
-             "ancestral sequence of each contig (.fa, .fasta) or one row per "
-             "site with its posterior (.tsv), the last two optionally "
-             "'.gz'-compressed.",
+             ".vcf.gz, .vcf.bgz, .bcf), a VCF Zarr store (.vcz, .zarr), the "
+             "ancestral sequence of each contig (.fa, .fasta, .fas, .fna) "
+             "or one row per site with its posterior (.tsv), the last two "
+             "optionally '.gz'-compressed.",
     )
     p.add_argument(
         "--template-vcf", default=None,
