@@ -27,10 +27,14 @@ FASTA carries an ``ancestree`` provenance record.
 from __future__ import annotations
 
 import argparse
+import functools
 import inspect
+import itertools
 import logging
 import os
+import queue
 import sys
+import threading
 from typing import TYPE_CHECKING, Sequence
 
 from ancestree import STATES, __version__
@@ -46,6 +50,10 @@ __all__ = ["main", "build_parser", "run"]
 
 #: Logger the CLI's own diagnostics are emitted on.
 _log = logging.getLogger("ancestree.cli")
+
+#: ``(Site, Posterior)`` pairs handed to each output at once, which bounds the
+#: pairs held while writing several outputs.
+_FAN_OUT_CHUNK = 1024
 
 #: Destinations of the flags naming files a run reads, and of those naming
 #: files it writes, which :func:`_dispatch` refuses to overlap.
@@ -977,24 +985,97 @@ def _write_output(inference, args, outputs: "list[tuple[str, str]]",
     :param kwargs: Extra keyword arguments for a VCF output.
     :return: Process exit code (0 on success).
     """
-    # Several outputs share one stored run.
-    posteriors = list(inference.infer()) if len(outputs) > 1 else None
     common = dict(store_posterior=not args.no_posterior,
-                  min_confidence=args.min_confidence, posteriors=posteriors)
+                  min_confidence=args.min_confidence)
     annotated = dict(common, restrict_samples=args.restrict_samples)
-    for out, out_format in outputs:
+
+    def write(out: str, out_format: str, posteriors) -> None:
+        """Write one output from ``posteriors``."""
         if out_format == "trees":
-            inference.to_arg(out, **annotated)
+            inference.to_arg(out, posteriors=posteriors, **annotated)
         elif out_format == "vcz":
-            inference.to_zarr(out, **annotated)
+            inference.to_zarr(out, posteriors=posteriors, **annotated)
         elif out_format == "fasta":
             inference.to_fasta(out, min_confidence=args.min_confidence,
                                posteriors=posteriors)
         elif out_format == "tsv":
-            inference.to_tsv(out, **common)
+            inference.to_tsv(out, posteriors=posteriors, **common)
         else:
-            inference.to_vcf(out, **annotated, **kwargs)
+            inference.to_vcf(out, posteriors=posteriors, **annotated, **kwargs)
+
+    _fan_out(inference.infer, [
+        functools.partial(write, out, out_format)
+        for out, out_format in outputs])
     return 0
+
+
+def _fan_out(make_stream, consumers) -> None:
+    """Run every consumer on one pass over ``make_stream()``, each in a thread.
+
+    The threads run one at a time: a consumer runs until it asks for its next
+    chunk of pairs or returns, then the next one runs, and the stream runs
+    once all of them wait. Each chunk reaches every consumer before the next is
+    drawn, so the pairs held are one chunk. A failure in the stream or in a
+    consumer stops every consumer and is raised here.
+
+    :param make_stream: Callable returning the ``(Site, Posterior)`` iterator.
+    :param consumers: Callables each consuming one iterable of pairs.
+    """
+    end, abort = object(), object()
+    turn = threading.Semaphore(0)
+    errors: "list[BaseException]" = []
+    inboxes = [queue.Queue(maxsize=1) for _ in consumers]
+    running = list(inboxes)
+
+    def run(consumer, inbox: "queue.Queue") -> None:
+        """Run ``consumer`` on the pairs ``inbox`` delivers, handing the turn
+        back whenever it waits for a chunk and when it returns."""
+        def pairs():
+            """The pairs ``inbox`` delivers."""
+            while True:
+                turn.release()
+                chunk = inbox.get()
+                if chunk is end:
+                    return
+                if chunk is abort:
+                    raise RuntimeError("stopped by a failure elsewhere")
+                yield from chunk
+
+        try:
+            consumer(pairs())
+        except BaseException as e:
+            errors.append(e)
+        finally:
+            running.remove(inbox)
+            turn.release()
+
+    def give(chunk) -> None:
+        """Hand ``chunk`` to every running consumer in turn."""
+        for inbox in list(running):
+            inbox.put(chunk)
+            turn.acquire()
+
+    threads = [threading.Thread(target=run, args=(consumer, inbox), daemon=True)
+               for consumer, inbox in zip(consumers, inboxes)]
+    last = abort
+    try:
+        for thread in threads:
+            thread.start()
+            turn.acquire()
+        stream = iter(make_stream() if not errors else ())
+        while not errors:
+            chunk = list(itertools.islice(stream, _FAN_OUT_CHUNK))
+            if not chunk:
+                last = end
+                break
+            give(chunk)
+    finally:
+        give(abort if errors else last)
+        for thread in threads:
+            if thread.ident is not None:
+                thread.join()
+    if errors:
+        raise errors[0]
 
 
 def _input_source(
