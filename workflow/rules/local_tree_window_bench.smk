@@ -8,7 +8,7 @@
 # alone, infers the ancestral allele with ARGBasedInference, and scores
 # against truth. A separate true-ARG cell scores the genuine simulated
 # genealogy as the achievable ceiling. The four grids are independent 1-D slices through
-# the same origin (window=30snp, r=r_true, mu=mu_true, switch=0.0), not a
+# the same origin (window=8snp, r=r_true, mu=mu_true, switch=0.0), not a
 # full cross-product.
 #
 # Build with::
@@ -20,22 +20,20 @@
 
 # Single shared simulation. Ingroup-only because this benchmark measures
 # local-genealogy quality, not outgroup information. 20 haplotypes keeps
-# the O(n^2) pairwise-coalescent HMM tractable across all 18 grid cells.
+# the O(n^2) pairwise-coalescent HMM tractable in every grid cell.
 LT_WINDOW_CONFIG = dict(
     n_ingroup=20, length=1e8, mu=1.25e-8, rec_rate=1e-8,
     pop_size=3e4, seed=42,
 )
-# Primary grid: local-tree window sized to ~N SNPs.
-# Block tracks the window (one tree per window's SNPs), so each point is a
-# distinct local-tree resolution. 1-2 SNP/tree is dropped: a tree needs >2 SNPs
-# to be defined, and at 100 Mb such a block count is not memory-feasible.
+# Primary grid: local-tree window sized to ~N SNPs, at the default emission
+# block of a few SNPs, so each point is a distinct local-tree resolution.
 LT_WINDOW_WINDOWS = ["1snp", "2snp", "5snp", "10snp", "25snp", "50snp",
                      "100snp", "200snp", "400snp", "1000snp", "2000snp"]
 # Secondary grid: assumed rec_rate as a multiple of the true rate (window
 # held at the default, mu given correctly). "1.0" is the well-specified column.
 LT_WINDOW_REC_SPECS = ["0.1", "1.0", "10.0"]
 LT_WINDOW_DEFAULT_WINDOW = "8snp"
-# The reference-window misspecification grids share a common 7-point ladder so
+# The reference-window misspecification grids share a common 5-point ladder so
 # they overlay on one axis. Rec and mu use the same multiplicative ladder
 # (1.0 = well-specified, centred), and switch-error uses an additive ladder
 # (0.0 = perfectly phased, at the origin).
@@ -87,7 +85,7 @@ rule infer_local_tree_window_mu_cell:
     """One mu-misspecification cell (window + rec_rate held at defaults).
 
     Wildcard ``{mu}`` is the assumed mutation rate as a multiple of the true
-    simulation mu (e.g. ``0.25`` / ``1.0`` / ``4.0``). A misspecified mu
+    simulation mu (e.g. ``0.01`` / ``1.0`` / ``100.0``). A misspecified mu
     rescales the inferred TMRCAs through both the emission rate and the
     time-grid calibration.
     """
@@ -113,8 +111,8 @@ rule infer_local_tree_window_switch_cell:
     """One phasing-switch-error cell (window/rec/mu held at the origin).
 
     Wildcard ``{switch}`` is the per-het-site switch-error rate injected
-    into the ingroup genotypes (e.g. ``0.0`` perfectly phased / ``0.01`` the
-    1% used in the main-text robustness section / ``0.05``). Consecutive
+    into the ingroup genotypes (e.g. ``0.0`` perfectly phased / ``0.05`` /
+    ``0.5`` fully random). Consecutive
     ingroup haplotypes are paired into pseudo-diploids and a per-pair
     orientation flips with this probability at each het site. The msprime
     ancestral truth is unchanged, only the phasing of the data fed to the

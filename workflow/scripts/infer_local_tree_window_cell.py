@@ -145,6 +145,7 @@ if rec_rate_spec == "true_arg":
     records = _score(inf.infer())
     rec_rate_used = r_true
     mu_used = mu_true
+    n_ensemble = None
 else:
     # Inferred local trees at this cell's window + (mis)specified rates.
     rec_rate_used = float(rec_rate_spec) * r_true
@@ -175,10 +176,9 @@ else:
                     tip_alleles[a], tip_alleles[b] = tip_alleles[b], tip_alleles[a]
         sites.append(Site(chrom="1", pos=pos,
                           alleles=tuple(v.alleles), tip_alleles=tip_alleles))
-    # Block tracks the window (default): each sweep point is one tree per the
-    # window's SNPs, so the sweep varies local-tree resolution directly (rather
-    # than blocks-averaged-per-tree at a fixed emission grid). chunk_size bounds
-    # peak memory at the fine-window end (small blocks -> many blocks on 100 Mb).
+    # The emission block keeps its default of a few SNPs, so each window is
+    # a distinct local-tree resolution. chunk_size bounds peak memory on the
+    # 100 Mb sim.
     inf = LocalTreeInference(
         sites, JC69(), mu=mu_used, rec_rate=rec_rate_used,
         sample_names=keep_names,
@@ -196,6 +196,7 @@ else:
         n_ensemble=LOCAL_TREE_ENSEMBLE_MEMBERS,
     )
     records = _score(inf.infer())
+    n_ensemble = LOCAL_TREE_ENSEMBLE_MEMBERS
 runtime = time.perf_counter() - t0
 
 n = len(records)
@@ -217,6 +218,7 @@ payload = {
     "mu_true": mu_true,
     "switch_spec": switch_spec,
     "switch_rate": switch_rate,
+    "n_ensemble": n_ensemble,
     "n_sites": n,
     "mean_brier": mean_brier,
     "mean_map": mean_map,

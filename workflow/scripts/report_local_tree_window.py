@@ -52,7 +52,7 @@ except NameError:
     rec_scan_specs = ["0.01", "0.1", "1.0", "10.0", "100.0"]
     mu_specs = ["0.01", "0.1", "1.0", "10.0", "100.0"]
     switch_specs = ["0.0", "0.05", "0.1", "0.2", "0.5"]
-    default_window = "30snp"
+    default_window = "8snp"
     in_cells = [
         f"{DATA}/local_tree_window_w{w}_r{r}.json"
         for w in windows for r in rec_specs
@@ -280,7 +280,7 @@ Path(out_md).write_text("\n".join(lines), encoding="utf-8")
 
 # ------------------------------------------------------------------- figure
 # One panel overlaying the three reference-window misspecification scans on a
-# shared 7-point step axis. Recombination and mutation rate share the bottom
+# shared 5-point step axis. Recombination and mutation rate share the bottom
 # (multiple-of-true) axis, where 1x is well-specified and centred. The
 # additive phasing switch-error rate is read off the top axis, where 0% is
 # perfectly phased and sits at the origin.
