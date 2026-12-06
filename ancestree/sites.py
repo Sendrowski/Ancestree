@@ -4,6 +4,7 @@ A :class:`~ancestree.sites.Site` is the unit the likelihood engine consumes:
 a position with observed alleles at named samples, and an optional handle to
 the local tree the inference orchestrator resolves later.
 """
+import gzip
 import hashlib
 import math
 import operator
@@ -694,7 +695,8 @@ class BaseComposition:
         their base). Non-ACGT characters (``N``, gaps, IUPAC ambiguity
         codes) are silently skipped.
 
-        :param path: Path to a plain FASTA file.
+        :param path: Path to a FASTA file, gzip-compressed if it ends in
+            ``.gz``.
         :param contig: If given, only count this single contig. Otherwise
             count across all contigs in the file.
         :return: A :class:`~ancestree.sites.BaseComposition`.
@@ -704,7 +706,8 @@ class BaseComposition:
         counts = {"A": 0, "C": 0, "G": 0, "T": 0}
         current_contig: str | None = None
         seen_target = contig is None
-        with open(path, encoding="utf-8") as f:
+        opener = gzip.open if os.fspath(path).lower().endswith(".gz") else open
+        with opener(path, "rt", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if not line:

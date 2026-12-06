@@ -407,6 +407,34 @@ class TestBaseCompositionFlag:
                            match="--base-composition"):
             _base_composition(value)
 
+    def test_a_fasta_under_a_key_value_directory_is_counted(self, tmp_path):
+        """A path holding '=' (Hive-style or Snakemake wildcard directories)
+        is a FASTA, not malformed counts."""
+        from ancestree.cli import _base_composition
+
+        fa = tmp_path / "ref=hg38" / "genome.fa"
+        fa.parent.mkdir()
+        fa.write_text(">c\n" + "AT" * 400 + "CG" * 100 + "\n", encoding="utf-8")
+        bc = _base_composition(str(fa))
+        np.testing.assert_allclose(bc.pi, [0.4, 0.1, 0.1, 0.4])
+
+    def test_a_gzip_fasta_is_counted(self, tmp_path):
+        import gzip
+
+        from ancestree.cli import _base_composition
+
+        fa = tmp_path / "ref.fa.gz"
+        with gzip.open(fa, "wt", encoding="utf-8") as f:
+            f.write(">c\n" + "AT" * 400 + "CG" * 100 + "\n")
+        bc = _base_composition(str(fa))
+        np.testing.assert_allclose(bc.pi, [0.4, 0.1, 0.1, 0.4])
+
+    def test_negative_counts_are_refused(self):
+        from ancestree.cli import _base_composition
+
+        with pytest.raises(argparse.ArgumentTypeError, match="non-negative"):
+            _base_composition("A=-5,C=1,G=1,T=1")
+
     def test_an_unreadable_path_is_refused(self, tmp_path):
         from ancestree.cli import _base_composition
 

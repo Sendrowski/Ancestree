@@ -33,6 +33,7 @@ import itertools
 import logging
 import os
 import queue
+import re
 import sys
 import threading
 from typing import TYPE_CHECKING, Sequence
@@ -145,30 +146,23 @@ def _warn_ignored(args, pairs) -> None:
 def _base_composition(value: str):
     """The whole-region base composition ``--base-composition`` names.
 
-    :param value: A FASTA path, or per-base counts as ``A=n,C=n,G=n,T=n``.
+    :param value: Per-base counts as ``A=n,C=n,G=n,T=n``, or otherwise a
+        FASTA path, plain or gzip-compressed.
     :return: The :class:`~ancestree.sites.BaseComposition`.
-    :raises argparse.ArgumentTypeError: If counts are malformed, or the path
-        cannot be read.
+    :raises argparse.ArgumentTypeError: If counts miss a base or are
+        negative, or the path cannot be read.
     """
     from ancestree.sites import BaseComposition
 
-    if "=" in value:
-        counts: dict[str, int] = {}
-        for token in value.split(","):
-            base, _, n = token.partition("=")
-            base = base.strip().upper()
-            if base not in STATES or not n.strip().lstrip("-").isdigit():
-                raise argparse.ArgumentTypeError(
-                    f"--base-composition counts read as 'A=n,C=n,G=n,T=n' over "
-                    f"{','.join(STATES)}; got {token!r}")
-            counts[base] = int(n)
-        missing = [b for b in STATES if b not in counts]
-        if missing:
-            raise argparse.ArgumentTypeError(
-                f"--base-composition counts must name every base; "
-                f"missing {missing}")
-        return BaseComposition.from_counts(**counts)
+    tokens = [re.fullmatch(r"\s*([ACGT])\s*=\s*([+-]?\d+)\s*", token, re.I)
+              for token in value.split(",")]
     try:
+        if all(tokens):
+            counts = {m[1].upper(): int(m[2]) for m in tokens}
+            missing = [b for b in STATES if b not in counts]
+            if missing:
+                raise ValueError(f"counts must name every base; missing {missing}")
+            return BaseComposition.from_counts(**counts)
         return BaseComposition.from_fasta(value)
     except (OSError, ValueError) as exc:
         raise argparse.ArgumentTypeError(
@@ -448,9 +442,10 @@ def _add_model_args(p: argparse.ArgumentParser, *, fit_flags: bool = True,
     composition.add_argument(
         "--base-composition", default=None,
         metavar="SRC",
-        help="Whole-region base composition, as a FASTA path or per-base "
-             "counts 'A=n,C=n,G=n,T=n'. Supplies the pi of F81, HKY and GTR "
-             "and the prior at the reporting node. Default: uniform.",
+        help="Whole-region base composition, as a FASTA path (plain or "
+             "gzip-compressed) or per-base counts 'A=n,C=n,G=n,T=n'. "
+             "Supplies the pi of F81, HKY and GTR and the prior at the "
+             "reporting node. Default: uniform.",
     )
     if fit_flags:
         p.add_argument(

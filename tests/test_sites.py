@@ -176,6 +176,15 @@ class TestBaseCompositionEdges:
         bc = BaseComposition.from_fasta(path)
         assert dict(bc.counts) == {"A": 2, "C": 2, "G": 3, "T": 1}
 
+    def test_from_fasta_reads_gzip(self, tmp_path):
+        import gzip
+
+        path = tmp_path / "ref.fa.gz"
+        with gzip.open(path, "wt", encoding="utf-8") as f:
+            f.write(">c1\nACGT\nAC\n>c2\nGG\n")
+        bc = BaseComposition.from_fasta(path)
+        assert dict(bc.counts) == {"A": 2, "C": 2, "G": 3, "T": 1}
+
     def test_kappa_estimate_without_ts_tv_counts_is_the_default(self):
         bc = BaseComposition.from_counts(A=10, C=10, G=10, T=10)
         assert bc.n_ts == 0 and bc.n_tv == 0
