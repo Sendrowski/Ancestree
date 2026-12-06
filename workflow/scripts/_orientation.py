@@ -14,7 +14,7 @@ Symbols used throughout:
   panel carries, chosen by :func:`_robustness_common._evenly_spread_outgroups`
   so the split-depth span is preserved as the count varies.
 - ``rf_max = 2 (n_ing - 2)`` --- the maximum Robinson-Foulds distance between
-  two unrooted binary trees on ``n_ing`` leaves, the normaliser for every
+  two rooted binary trees on ``n_ing`` leaves, the normaliser for every
   reported RF value (dimensionless, in ``[0, 1]`` after division).
 - ``mu`` --- per-site per-generation mutation rate, read from the simulation
   metadata.
@@ -260,7 +260,7 @@ class OrientationPanel:
 
     @property
     def rf_max(self) -> float:
-        """Maximum Robinson-Foulds distance on ``n_ingroup`` unrooted leaves."""
+        """Maximum Robinson-Foulds distance between rooted trees on ``n_ingroup`` leaves."""
         return 2.0 * (self.n_ingroup - 2)
 
     def shared_sites(self) -> dict:

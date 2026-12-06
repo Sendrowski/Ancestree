@@ -3,9 +3,9 @@
 At every shared site the inferred local tree and the true local tree at that
 position are compared and three quantities are recorded:
 
-- ``rf_norm`` --- Robinson-Foulds distance between the two unrooted topologies
+- ``rf_norm`` --- Robinson-Foulds distance between the two rooted topologies
   divided by ``rf_max = 2 (n_ing - 2) = 36``. Dimensionless in ``[0, 1]``, where 0
-  is an identical topology and 1 shares no split.
+  is an identical topology and 1 shares no clade.
 - ``kc_lambda1`` --- Kendall-Colijn distance at ``lambda = 1``, the Euclidean
   norm of the vector of pairwise MRCA branch-length depths, so it carries the
   tree sequence's time units (generations).

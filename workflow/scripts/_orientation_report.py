@@ -196,7 +196,7 @@ METRIC_DIRECTIONS = {
         "mis-oriented arm named by the comparison's scheme key"),
     "rf_norm_excess": {
         "definition": "mean over sites of (RF(scheme, truth) - RF(true_aa, truth)), both divided by rf_max",
-        "units": "dimensionless, normalised Robinson-Foulds on a 20-leaf unrooted topology, where 0 = identical topology and 1 = no shared split",
+        "units": "dimensionless, normalised Robinson-Foulds on a 20-leaf rooted topology, where 0 = identical topology and 1 = no shared clade",
         "positive_excess_means": "mis-orientation made the local topology worse",
     },
     "kc_lambda1_excess": {
