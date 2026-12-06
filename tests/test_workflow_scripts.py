@@ -110,6 +110,33 @@ def test_scripts_compile_without_warnings():
             compile(path.read_text(encoding="utf-8"), str(path), "exec")
 
 
+def test_extract_1kg_haplotypes_marks_missing_indel_genotypes(tmp_path):
+    """A haplotype with a missing genotype at a deletion is missing at the
+    deleted bases, as a carrier is, rather than read as the reference."""
+    import runpy
+    import types
+
+    import numpy as np
+
+    vcf = tmp_path / "in.vcf"
+    vcf.write_text(
+        "##fileformat=VCFv4.2\n"
+        "##contig=<ID=chr1,length=1000>\n"
+        '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\tS2\n"
+        "chr1\t10\t.\tACG\tA\t.\tPASS\t.\tGT\t0|1\t.|0\n"
+        "chr1\t20\t.\tT\tTA\t.\tPASS\t.\tGT\t0|0\t.|0\n",
+        encoding="utf-8")
+    out = tmp_path / "out.npz"
+    runpy.run_path(str(SCRIPTS / "extract_1kg_haplotypes.py"), init_globals=dict(
+        snakemake=types.SimpleNamespace(
+            input=types.SimpleNamespace(vcf=str(vcf)),
+            output=types.SimpleNamespace(npz=str(out), meta=str(tmp_path / "out.json")),
+            params=types.SimpleNamespace(samples=["S1", "S2"], ploidy=2))))
+    data = np.load(out)
+    assert data["pos"].tolist() == [11, 12]
+    assert data["hap"].tolist() == [[1, -1, -1, 1], [2, -1, -1, 2]]
+
 def test_the_deepened_grid_extends_the_builders_own():
     """The TMRCA-distribution report lowers the floor of the grid the segment
     calibrates, keeping its ceiling. It recalibrated from the raw counts of

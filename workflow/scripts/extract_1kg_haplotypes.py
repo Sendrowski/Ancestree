@@ -7,9 +7,10 @@ missing. A sampled haplotype carrying a deletion is missing at the deleted
 positions, and every sampled haplotype is missing at a position with a
 failing SNP record or a missing genotype. At an indel or complex record each
 carrier is missing at the reference bases its own allele deletes or changes,
-so unsplit multiallelic records (chrY) are read allele by allele. With ``ploidy`` 1 (chrY) each
-sample is one haplotype, its first allele, and missing where a second called
-allele differs.
+so unsplit multiallelic records (chrY) are read allele by allele. A
+haplotype with a missing genotype there is missing at the bases any allele
+deletes or changes. With ``ploidy`` 1 (chrY) each sample is one haplotype, its
+first allele, and missing where a second called allele differs.
 
 Output schema (``.npz``), positions 1-based:
 
@@ -96,12 +97,14 @@ for rec in vcf:
                 r[1 + h] = base
     else:
         # Indel or complex record: each carrier is missing at the reference
-        # bases its own allele deletes or changes.
+        # bases its own allele deletes or changes, a missing genotype at
+        # those of any allele.
         counts["indel"] += 1
-        for h in np.flatnonzero(gt > 0):
-            alt = alts[int(gt[h]) - 1]
+        for h in np.flatnonzero(gt != 0):
+            a = int(gt[h])
+            changing = [alts[a - 1]] if a > 0 else alts
             for offset in range(len(ref)):
-                if offset < len(alt) and alt[offset] == ref[offset]:
+                if all(offset < len(alt) and alt[offset] == ref[offset] for alt in changing):
                     continue
                 r = row(rec.POS + offset, CODE.get(ref[offset], -1))
                 r[1 + h] = -1
