@@ -766,3 +766,51 @@ class TestAnOutputOverAnInputIsRefused:
         local = anc.LocalTreeInference(
             files["vcf"], mu=1e-8, n_ensemble=None, progress=False)
         self._refused(lambda: local.to_arg(files["vcf"]), files["vcf"])
+
+
+class TestAnUnwritableOutputIsRefusedBeforeTheFit:
+    """An output in a missing or read-only directory failed only once the fit
+    and the inference had run, after the earlier outputs were written."""
+
+    @pytest.fixture
+    def vcf(self, tmp_path, monkeypatch):
+        """A panel VCF whose fit and local-tree building raise."""
+        def refuse(*args, **kwargs):
+            raise AssertionError("ran before the refusal")
+
+        monkeypatch.setattr(anc.FixedTreeInference, "fit", refuse)
+        monkeypatch.setattr(anc.LocalTreeInference, "point_tree_sequence",
+                            refuse)
+        return shutil.copy(TEMPLATE, tmp_path / "panel.vcf.gz")
+
+    @pytest.fixture(params=["missing", "read-only"])
+    def bad_dir(self, request, tmp_path):
+        """A directory an output cannot be written into, and the error."""
+        d = tmp_path / request.param
+        if request.param == "missing":
+            yield d, "does not exist"
+            return
+        if os.geteuid() == 0:
+            pytest.skip("root writes into a read-only directory")
+        d.mkdir()
+        d.chmod(0o500)
+        yield d, "is not writable"
+        d.chmod(0o700)
+
+    def test_cli(self, vcf, bad_dir, tmp_path, monkeypatch):
+        from ancestree.cli import main
+
+        monkeypatch.chdir(tmp_path)
+        d, match = bad_dir
+        with pytest.raises(ValueError, match=match):
+            main(["--debug", "local-tree", "--vcf", str(vcf), "--mu", "1e-8",
+                  "--no-ensemble", "--out", "ok.tsv", str(d / "x.vcf")])
+        assert not os.path.exists("ok.tsv")
+
+    def test_api(self, vcf, bad_dir):
+        d, match = bad_dir
+        fixed = anc.FixedTreeInference(
+            str(vcf), outgroup_samples=["o0"], n_target_sites=50000,
+            progress=False)
+        with pytest.raises(ValueError, match=match):
+            fixed.to_tsv(str(d / "x.tsv"))

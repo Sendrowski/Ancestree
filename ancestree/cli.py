@@ -1415,12 +1415,13 @@ def _paths(args: argparse.Namespace, dests: "Sequence[str]") -> "list[str]":
 
 
 def _dispatch(args: argparse.Namespace) -> int:
-    """Configure logging and progress bars, refuse an output over an input or
-    another output, then run the subcommand.
+    """Configure logging and progress bars, refuse an output that cannot be
+    written or that is an input or another output, then run the subcommand.
 
     :param args: Arguments from :func:`_parse`.
     :return: Process exit code (0 on success).
-    :raises ValueError: If an output is an input or another output.
+    :raises ValueError: If an output cannot be written, or is an input or
+        another output.
     :raises argparse.ArgumentTypeError: If ``--base-composition`` cannot be
         read.
     """
@@ -1430,7 +1431,7 @@ def _dispatch(args: argparse.Namespace) -> int:
                        getattr(args, "quiet", False))
     if getattr(args, "no_progress", False):
         Settings.disable_pbar = True
-    Writer._refuse_overwrite(_paths(args, _OUTPUT_DESTS),
+    Writer._check_outputs(_paths(args, _OUTPUT_DESTS),
                              _paths(args, _INPUT_DESTS))
     if getattr(args, "base_composition", None) is not None:
         args.base_composition = _base_composition(args.base_composition)

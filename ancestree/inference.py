@@ -1121,9 +1121,10 @@ class Inference(ReprMixin, ABC):
         have and ``given`` the file passed to annotate.
 
         :return: Number of records annotated.
-        :raises ValueError: If the output is one of the inputs.
+        :raises ValueError: If the output cannot be written or is one of the
+            inputs.
         """
-        self._refuse_overwrite(output, given)
+        self._check_output(output, given)
         supplied, provenance = provenance, self._resolve_provenance(
             provenance, min_confidence)
         template, samples = self._output_template(
@@ -1176,7 +1177,8 @@ class Inference(ReprMixin, ABC):
             ingroup and outgroups, in an annotated store. ``False`` (default)
             keeps every sample.
         :return: Number of variants annotated.
-        :raises ValueError: If the output is one of the inputs.
+        :raises ValueError: If the output cannot be written or is one of the
+            inputs.
         """
         from ancestree.writers import ZarrWriter
         return self._write_annotated(
@@ -1224,7 +1226,8 @@ class Inference(ReprMixin, ABC):
             ingroup and outgroups, in an annotated VCF. ``False`` (default)
             keeps every sample.
         :return: Number of records annotated.
-        :raises ValueError: If the output is one of the inputs.
+        :raises ValueError: If the output cannot be written or is one of the
+            inputs.
         """
         from ancestree.writers import VCFWriter
         return self._write_annotated(
@@ -1275,12 +1278,12 @@ class Inference(ReprMixin, ABC):
             the ingroup and outgroups. ``False`` (default) writes every sample
             of the tree sequence.
         :return: Number of sites annotated.
-        :raises ValueError: If the output is one of the inputs, or this mode
-            has no tree sequence to annotate
+        :raises ValueError: If the output cannot be written or is one of the
+            inputs, or this mode has no tree sequence to annotate
             (e.g. fixed-tree mode, where a VCF is written with :meth:`to_vcf`).
         """
         from ancestree.writers import TskitWriter
-        self._refuse_overwrite(output_path)
+        self._check_output(output_path)
         # Built first, since building it can resolve what the provenance records.
         ts = self._source_tree_sequence(restrict_samples)
         supplied, provenance = provenance, self._resolve_provenance(
@@ -1312,10 +1315,11 @@ class Inference(ReprMixin, ABC):
         :param posteriors: Stored ``(Site, Posterior)`` pairs to write, as
             :meth:`infer` yields them. ``None`` (default) runs :meth:`infer`.
         :return: Number of sites written.
-        :raises ValueError: If the output is one of the inputs.
+        :raises ValueError: If the output cannot be written or is one of the
+            inputs.
         """
         from ancestree.writers import FastaWriter
-        self._refuse_overwrite(output_fasta)
+        self._check_output(output_fasta)
         return self._write(FastaWriter(
             output_fasta, min_confidence=min_confidence,
             contig_lengths=self._contig_lengths(),
@@ -1350,10 +1354,11 @@ class Inference(ReprMixin, ABC):
         :param posteriors: Stored ``(Site, Posterior)`` pairs to write, as
             :meth:`infer` yields them. ``None`` (default) runs :meth:`infer`.
         :return: Number of rows written.
-        :raises ValueError: If the output is one of the inputs.
+        :raises ValueError: If the output cannot be written or is one of the
+            inputs.
         """
         from ancestree.writers import TsvWriter
-        self._refuse_overwrite(output_tsv)
+        self._check_output(output_tsv)
         supplied, provenance = provenance, self._resolve_provenance(
             provenance, min_confidence)
         return self._write(
@@ -1377,16 +1382,17 @@ class Inference(ReprMixin, ABC):
             posteriors = self.infer()
         return writer.write(self._completing(posteriors, *records), **options)
 
-    def _refuse_overwrite(self, output, *given) -> None:
-        """Refuse an output that is a file the inference reads, or one of
-        ``given``.
+    def _check_output(self, output, *given) -> None:
+        """Refuse an output that cannot be written, or that is a file the
+        inference reads or one of ``given``.
 
         :param output: The output path.
         :param given: Further input paths, ``None`` skipped.
-        :raises ValueError: If the output is one of the inputs.
+        :raises ValueError: If the output cannot be written or is one of the
+            inputs.
         """
         from ancestree.writers import Writer
-        Writer._refuse_overwrite(
+        Writer._check_outputs(
             [output], [*self._input_files, *self._files(*given)])
 
     @staticmethod

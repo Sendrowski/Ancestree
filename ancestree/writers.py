@@ -469,15 +469,17 @@ class Writer(ReprMixin, ABC):
             ) from e
 
     @staticmethod
-    def _refuse_overwrite(outputs: "Iterable[str | os.PathLike]",
-                          inputs: "Iterable[str | os.PathLike]") -> None:
-        """Refuse an output that is an input or another output. Two paths
-        match when they are the same file or store, or, with either absent,
-        resolve to the same path.
+    def _check_outputs(outputs: "Iterable[str | os.PathLike]",
+                       inputs: "Iterable[str | os.PathLike]") -> None:
+        """Refuse an output whose directory is missing or not writable, and
+        one that is an input or another output. Two paths match when they are
+        the same file or store, or, with either absent, resolve to the same
+        path.
 
         :param outputs: Paths of the outputs.
         :param inputs: Paths of the inputs.
-        :raises ValueError: If an output is an input or another output.
+        :raises ValueError: If an output cannot be written, or is an input or
+            another output.
         """
         def key(path) -> object:
             """The file's device and inode, or its resolved path if absent."""
@@ -491,6 +493,16 @@ class Writer(ReprMixin, ABC):
         for path in inputs:
             seen.setdefault(key(path), (os.fspath(path), "its input"))
         for output in map(os.fspath, outputs):
+            # An output is staged beside it and renamed onto it.
+            parent = os.path.dirname(os.path.normpath(output)) or os.curdir
+            if not os.path.isdir(parent):
+                raise ValueError(
+                    f"The output {output} cannot be written: the directory "
+                    f"{parent} does not exist.")
+            if not os.access(parent, os.W_OK | os.X_OK):
+                raise ValueError(
+                    f"The output {output} cannot be written: the directory "
+                    f"{parent} is not writable.")
             k = key(output)
             if k in seen:
                 path, kind = seen[k]
@@ -815,7 +827,7 @@ class VCFWriter(Writer):
         The output must differ from the template. Peak memory is the
         O(n_variants) key and flag arrays.
         """
-        self._refuse_overwrite([self._output], [self._input])
+        self._check_outputs([self._output], [self._input])
         cyvcf2 = import_cyvcf2()
         import numpy as np
 
@@ -1621,7 +1633,7 @@ class ZarrWriter(Writer):
         import zarr
 
         if self._input is not None:
-            self._refuse_overwrite([self._output], [self._input])
+            self._check_outputs([self._output], [self._input])
         with self._staged(self._output) as staged:
             if self._input is None:
                 # The format bio2zarr writes, which zarr v2 writes by default.
