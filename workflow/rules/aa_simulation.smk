@@ -192,7 +192,8 @@ rule report_aa_simulation:
         md = f"{REPORTS}/aa_simulation.md",
     params:
         scenarios = {k: v["outgroups"] for k, v in AA_SIM_SCENARIOS.items()},
-        config = AA_SIMULATION,
+        config = dict(AA_SIMULATION, n_ensemble=EPO_N_ENSEMBLE,
+                      n_representatives=AA_SIM_N_REPRESENTATIVES),
     resources:
         runtime = 10,
     conda:

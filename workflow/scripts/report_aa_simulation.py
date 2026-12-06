@@ -31,7 +31,7 @@ except NameError:
     out_json = "results/reports/aa_simulation.json"
     out_md = "results/reports/aa_simulation.md"
     scenarios = dict(epo=[], epo_subset=[], t2t=[])
-    config = {}
+    config = json.loads(Path(out_json).read_text(encoding="utf-8"))["config"]
 
 reps = [json.loads(Path(p).read_text(encoding="utf-8")) for p in in_replicates]
 R = len(reps)
@@ -111,7 +111,8 @@ for st in SETS:
 
 pilot = None
 if in_pilot:
-    p = json.loads(Path(in_pilot).read_text(encoding="utf-8"))["counts"]
+    pilot_json = json.loads(Path(in_pilot).read_text(encoding="utf-8"))
+    p = pilot_json["counts"]
     pilot = {c: {m: pct(p["t2t"][k][m], p["epo"][k][m]) for m in METRICS}
              for c, k in (("normal", "non-CpG"), ("hypermutable", "CpG"))}
     out["chr1_t2t_vs_epo_release_percent"] = pilot
@@ -128,17 +129,20 @@ SET_NAMES = dict(
              "carries a second base), the analogue of the chr1 comparison")
 L = []
 L.append("# Simulated ancestral-allele release: EPO vs T2T-apes outgroups\n")
-L.append(f"{R} replicates of {config.get('length', 2_000_000):,} bp, {n} ingroup haplotypes, "
+L.append(f"{R} replicates of {config['length']:,} bp, {n} ingroup haplotypes, "
          "one joint msprime genealogy per replicate carrying every outgroup of both alignments, "
-         "so all scenarios share the truth. Release configuration: local-tree mode, 64-member "
-         "ensemble, 10 Mb chunks, posterior at the ingroup MRCA at sample-polymorphic positions "
-         "and at the ingroup-Pan MRCA (sample plus chimpanzee and bonobo) at sample-fixed "
-         "positions (invariant positions via 16 representatives per pattern), one rate per site "
-         "class (every 20th site 10x faster). EPO and EPO-subset outgroups carry the EPO gaps of "
+         f"so all scenarios share the truth. Release configuration: local-tree mode, "
+         f"{config['n_ensemble']}-member ensemble, posterior at the ingroup MRCA at "
+         "sample-polymorphic positions and at the ingroup-Pan MRCA (sample plus chimpanzee and "
+         "bonobo) at sample-fixed positions (invariant positions via "
+         f"{config['n_representatives']} representatives per pattern), one rate per site class "
+         f"(every {config['period']}th site {config['fast_ratio']:g}x faster). EPO and EPO-subset "
+         "outgroups carry the EPO gaps of "
          "the matched chr1 chunk; T2T outgroups carry the T2T-apes gaps at the same positions.\n")
-L.append("Counts are posterior-weighted sums. High-frequency: derived allele on 11-19 of 20 "
-         "haplotypes at the ingroup MRCA; highest class: on 19 of 20; divergence: sites the 20 "
-         "haplotypes have fixed for a base other than the ingroup-Pan MRCA base. Percent "
+L.append("Counts are posterior-weighted sums. High-frequency: derived allele on "
+         f"{n // 2 + 1}-{n - 1} of {n} haplotypes at the ingroup MRCA; highest class: on {n - 1} "
+         f"of {n}; divergence: sites the {n} haplotypes have fixed for a base other than the "
+         "ingroup-Pan MRCA base. Percent "
          "deviation = 100 x (estimate - truth) / truth (0 is best). Brier score per site = sum "
          "over the four bases of (posterior - true indicator)^2, mean over the stated number of "
          "sites (lower is better); polymorphic = two bases among the haplotypes, fixed = one. "
@@ -181,9 +185,11 @@ for st in SETS:
             L.append("| " + " | ".join(cells) + " |")
 L.append("\n## T2T estimate vs EPO estimate over the EPO rows, simulation and chr1 data\n")
 L.append("100 x (T2T estimate - EPO estimate) / EPO estimate. Simulation: positions that are "
-         "rows of the EPO scenario. chr1 data: release posteriors over the 32,533,379 EPO-panel "
-         "rows of MSL chr1 annotated under both alignments (results/reports/aa_pilot.json); "
-         "normal-rate corresponds to non-CpG and hypermutable to CpG.\n")
+         "rows of the EPO scenario."
+         + (f" chr1 data: release posteriors over the {pilot_json['n_common']:,} EPO-panel "
+            f"rows of MSL chr1 annotated under both alignments ({in_pilot}); "
+            "normal-rate corresponds to non-CpG and hypermutable to CpG." if pilot else "")
+         + "\n")
 L.append("| rate class | high-frequency, simulation | high-frequency, chr1 | highest class, simulation | "
          "highest class, chr1 | divergence, simulation | divergence, chr1 |")
 L.append("|" + "---|" * 7)
