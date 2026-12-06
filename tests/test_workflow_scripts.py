@@ -220,3 +220,77 @@ def test_aa_release_pars_lie_on_their_own_chromosome():
     for chrom in ("chrX", "chrY"):
         assert all(0 < lo <= hi <= lengths[chrom] for lo, hi in pars[chrom]), chrom
     assert [hi - lo for lo, hi in pars["chrX"]] == [hi - lo for lo, hi in pars["chrY"]]
+
+
+def test_scenario_counts_only_alleles_a_sample_carries(tmp_path):
+    """A site whose intermediate allele ``C`` is overwritten on the only
+    lineage carrying it has two observed alleles (``A`` and ``G``), so it is
+    a biallelic site, although the site lists three alleles."""
+    import json
+
+    import tskit
+
+    from _robustness_common import Scenario
+
+    tables = tskit.TableCollection(sequence_length=10)
+    tables.populations.add_row()
+    for _ in range(4):
+        ind = tables.individuals.add_row()
+        tables.nodes.add_row(flags=tskit.NODE_IS_SAMPLE, time=0,
+                             population=0, individual=ind)
+    root = tables.nodes.add_row(time=1, population=0)
+    for child in range(4):
+        tables.edges.add_row(0, 10, root, child)
+    site = tables.sites.add_row(position=5, ancestral_state="A")
+    first = tables.mutations.add_row(site=site, node=0, derived_state="C",
+                                     time=0.5)
+    tables.mutations.add_row(site=site, node=0, derived_state="G",
+                             parent=first, time=0.25)
+    tables.sort()
+    tables.build_index()
+    tables.compute_mutation_parents()
+    trees = tmp_path / "sim.trees"
+    tables.tree_sequence().dump(str(trees))
+    meta = tmp_path / "meta.json"
+    meta.write_text(json.dumps(dict(
+        ingroup_names=["tsk_0", "tsk_1", "tsk_2"],
+        outgroups_by_pop={"pop_1": ["tsk_3"]})), encoding="utf-8")
+
+    scenario = Scenario(key="toy", label="toy", trees_path=trees,
+                        meta_path=meta)
+    scenario.load()
+
+    assert scenario.n_alleles_per_pos[5] == 2
+    assert scenario.classify(5) == "biallelic_poly"
+
+
+def test_intersect_mask_takes_singer_edge_over_the_merged_chains(
+        tmp_path, monkeypatch):
+    """A leftover SINGER chain on disk that the merge does not average (seed 7,
+    stopping at 400 bp) leaves the common covered region at the edge of the
+    chains that are averaged (seeds 0 and 1, the shorter at 800 bp)."""
+    import _robustness_common as rc
+    import _singer_seeds
+
+    edges = {("relate", 0): 1000.0, ("tsinfer", 0): 1000.0,
+             ("singer", 0): 900.0, ("singer", 1): 800.0, ("singer", 7): 400.0}
+    for tool, seed in edges:
+        d = tmp_path / f"{tool}_s{seed}"
+        d.mkdir()
+        (d / "meta.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(rc, "DATA", tmp_path)
+    monkeypatch.setattr(
+        rc, "arg_shard_dir",
+        lambda tool, *args: tmp_path / f"{tool}_s{args[-1]}")
+    monkeypatch.setattr(rc, "tsinfer_arg_dir",
+                        lambda *args: tmp_path / "tsinfer_s0")
+    monkeypatch.setattr(
+        rc, "_persisted_arg_right_edge",
+        lambda d: edges[tuple(Path(d).name.split("_s")[:1])
+                        + (int(Path(d).name.split("_s")[1]),)])
+    monkeypatch.setattr(rc, "arg_shard_seeds", lambda *args: [0, 1, 7])
+    monkeypatch.setattr(_singer_seeds, "runnable_seeds", lambda *args: [0, 1])
+    monkeypatch.setattr(rc, "singer_windows", lambda *args: [(0, 1000)])
+    monkeypatch.setattr(rc, "_cache_fresh", lambda *args, **kwargs: False)
+
+    assert rc.intersect_mask_for_chunk("toy", 0, 1) == [(0, 800)]

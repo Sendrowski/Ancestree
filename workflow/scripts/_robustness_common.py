@@ -318,9 +318,7 @@ class Scenario:
         self._load_truths()
         for v in self.ts.variants():
             pos = int(v.site.position)
-            observed = {a for g, a in zip(v.genotypes, v.alleles)
-                        if a not in ("", None)}
-            self.n_alleles_per_pos[pos] = len(observed)
+            self.n_alleles_per_pos[pos] = _n_observed_alleles(v)
             self.mut_count_by_pos[pos] = len(v.site.mutations)
 
     def _load_truths(self) -> None:
@@ -1370,6 +1368,16 @@ def _slim_chunk_mutcount(chunk_idx: int) -> dict[int, int]:
     return out
 
 
+def _n_observed_alleles(variant: tskit.Variant) -> int:
+    """Distinct alleles carried by at least one sample.
+
+    :param variant: A decoded site over every sample of the tree sequence.
+    :return: Number of distinct non-empty alleles among the sample genotypes.
+    """
+    return len({variant.alleles[g] for g in np.unique(variant.genotypes)
+                if g >= 0} - {"", None})
+
+
 def _classify(polymorphic: bool, n_alleles: int) -> str:
     """Site class from ingroup polymorphism and the number of observed alleles.
 
@@ -1910,8 +1918,7 @@ class SlimScenario(Scenario):
         self._load_truths()
         for v in self.ts.variants():
             pos = int(v.site.position)
-            self.n_alleles_per_pos[pos] = len(
-                {a for a in v.alleles if a not in ("", None)})
+            self.n_alleles_per_pos[pos] = _n_observed_alleles(v)
             self.mut_count_by_pos[pos] = len(v.site.mutations)
 
 
@@ -2450,6 +2457,11 @@ def intersect_mask_for_chunk(scenario_key: str, chunk_idx: int,
     :meth:`score_arg_shard`'s ``keep_all_sites`` path). Cached to a sidecar so
     the ARGs are loaded once, not once per method."""
     cache = intersect_mask_cache_path(scenario_key, chunk_idx, n_out)
+    # The chains the merge averages, from the chooser the DAG names its
+    # inputs with.
+    from _singer_seeds import runnable_seeds
+    singer_seeds = runnable_seeds(scenario_key, "singer_arg_panel", n_out,
+                                  chunk_idx, SINGER_N_CHAINS)
     # The mask is derived from the ARGs, so it must post-date them. Checking
     # only the sim let a re-inferred ARG leave a mask that was too wide.
     deps = [tsinfer_arg_dir(scenario_key, n_out, chunk_idx) / "meta.json",
@@ -2457,8 +2469,7 @@ def intersect_mask_for_chunk(scenario_key: str, chunk_idx: int,
                           n_out, chunk_idx, 0, 0) / "meta.json"]
     deps += [arg_shard_dir("singer", scenario_key, "singer_arg_panel", n_out,
                            chunk_idx, 0, s) / "meta.json"
-             for s in arg_shard_seeds("singer", scenario_key,
-                                      "singer_arg_panel", n_out, chunk_idx, 0)]
+             for s in singer_seeds]
     if _cache_fresh(cache, scenario_key, chunk_idx, also_newer_than=deps):
         return [tuple(iv) for iv in json.loads(cache.read_text(encoding="utf-8"))["mask"]]
     hi = float(singer_windows(scenario_key, chunk_idx)[0][1])
@@ -2481,8 +2492,7 @@ def intersect_mask_for_chunk(scenario_key: str, chunk_idx: int,
     # each chain stops in a different place, so the region every chain of the
     # posterior average covers is the minimum over the chains present.
     singer_edges = [
-        e for s in arg_shard_seeds("singer", scenario_key, "singer_arg_panel",
-                                   n_out, chunk_idx, 0)
+        e for s in singer_seeds
         if (e := _persisted_arg_right_edge(
             arg_shard_dir("singer", scenario_key, "singer_arg_panel", n_out,
                           chunk_idx, 0, s))) is not None]
