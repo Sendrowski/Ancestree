@@ -4,7 +4,9 @@ ingroup VCF for one ``(chunk_idx, f_del)`` cell.
 tsinfer needs biallelic SNPs and integer-encoded genotypes, so the input is
 restricted to the ingroup haplotypes (outgroups are dropped before inference,
 the tsinfer-ARG path being ingroup-only by design) and multi-allelic and
-missing-data sites are skipped. ``recombination_rate=rho_slim``
+missing-data sites are skipped. tsinfer takes the first allele as ancestral
+and the SLiM VCF's REF is the simulated ancestral allele, so this arm sees
+the true orientation. ``recombination_rate=rho_slim``
 sets the matching model tsinfer builds the topology under.
 
 tsinfer emits uncalibrated node times, which carry no scale a

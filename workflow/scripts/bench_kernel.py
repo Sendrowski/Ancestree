@@ -65,9 +65,9 @@ except NameError:
 
 
 
-# Simulated-dataset parameters. A 97-haplotype ingroup keeps the n=100
+# Simulated-dataset parameters. A 17-haplotype ingroup keeps the n=20
 # (ingroup + 3 outgroups) panel's O(n^2) local-tree HMM tractable at the
-# 10 Mb length, which keeps total wall manageable on a laptop.
+# 100 Mb length.
 # Recombination rate and Ne are at standard human-scale values.
 SIM_SAMPLES = 17
 SIM_LENGTH = 100_000_000
@@ -401,7 +401,7 @@ del _ts_stats
 #: Chunk span for the local-tree rows. With one segment per contig, n_workers
 #: has a single segment of this one-contig panel to fan out, so a worker scan
 #: there measures nothing. Chunked, whole segments fan across the
-#: pool. 1 Mb over the 10 Mb panel leaves ten segments, enough to fill 8w.
+#: pool. 1 Mb over the 100 Mb panel leaves 100 segments, enough to fill 8w.
 LOCAL_TREE_CHUNK = "1mb"
 
 #: Numba thread counts for the local-tree thread scan.

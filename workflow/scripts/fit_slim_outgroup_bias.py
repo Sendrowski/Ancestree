@@ -91,8 +91,10 @@ print(
 )
 
 # ---------------------------------------------------------------- pooled sites
-# Each chunk VCF carries a disjoint position range. Concatenating their
-# Site streams gives the full-length polymorphic-site list. The downstream
+# Each chunk VCF is an independent simulation over its own coordinates, so
+# positions repeat across chunks. The fit treats sites as independent and
+# never keys on position, so the concatenated Site streams form the pooled
+# polymorphic-site list. The downstream
 # FixedTreeInference's monomorphic-site calibration uses the cumulative
 # n_target_sites = sum of per-chunk seq_len_per_chunk = the full sim length.
 pooled_sites = []

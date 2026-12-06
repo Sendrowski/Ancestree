@@ -3507,12 +3507,6 @@ SINGER_BURN_IN = int(os.environ.get("SINGER_BURN_IN", "5"))
 #: cannot score at a different size without it showing in the output.
 LOCAL_TREE_ENSEMBLE_MEMBERS = int(
     os.environ.get("ANCESTREE_ENSEMBLE_MEMBERS", "128"))
-# Highest seed a chunk may reach for while searching for SINGER_N_CHAINS
-# runnable chains (see _singer_shard_inputs). Some chunks abort on every seed
-# below the high thirties, and a ceiling that cannot find SINGER_N_CHAINS
-# runnable chains makes _singer_runnable_seeds raise during DAG construction,
-# which aborts every figure target.
-SINGER_MAX_SEED = int(os.environ.get("SINGER_MAX_SEED", "96"))
 
 
 def _persisted_arg_seeds(tool, wc, w):
