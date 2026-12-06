@@ -276,7 +276,7 @@ def plot_outgroup_divergence_lines(payload: dict, out_pdf: Path,
     shown = list(zip(tau_vals, depth_vals))[::2]
     ax_bottom = axes[-1]
     ax_bottom.set_xticks([t for t, _ in shown])
-    ax_bottom.set_xticklabels([f"{t:.1f}" for t, _ in shown])
+    ax_bottom.set_xticklabels([f"{float(f'{t:.3g}'):g}" for t, _ in shown])
     ax_bottom.minorticks_off()
     for ax in axes[:-1]:
         ax.tick_params(labelbottom=False)
@@ -303,7 +303,7 @@ def plot_outgroup_divergence_lines(payload: dict, out_pdf: Path,
     )
     sec_subs = [t * (2 * Ne) * 2 * mu for t, _ in shown]
     sec.set_xticks(sec_subs)
-    sec.set_xticklabels([f"{v:.3f}" for v in sec_subs])
+    sec.set_xticklabels([f"{v:.{1 if v < 1e-3 else 2}g}" for v in sec_subs])
     sec.minorticks_off()
     sec.set_xlabel("Substitutions per site", fontsize=9)
 

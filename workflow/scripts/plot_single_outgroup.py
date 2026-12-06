@@ -66,7 +66,7 @@ ax.grid(alpha=0.3)
 # count under it and the substitutions above it all sit at one position.
 shown = list(zip(tau_vals, depth_vals))[::2]
 ax.set_xticks([t for t, _ in shown])
-ax.set_xticklabels([f"{t:.1f}" for t, _ in shown])
+ax.set_xticklabels([f"{float(f'{t:.3g}'):g}" for t, _ in shown])
 ax.minorticks_off()
 # The generation count sits under its tau in grey, as a separate annotation:
 # a tick label is one object and cannot be half-coloured.
@@ -82,8 +82,9 @@ sec = ax.secondary_xaxis(
     functions=(lambda x: x * (2 * Ne) * 2 * mu,
                lambda x: x / ((2 * Ne) * 2 * mu)),
 )
-sec.set_xticks([t * (2 * Ne) * 2 * mu for t, _ in shown])
-sec.set_xticklabels([f"{t * (2 * Ne) * 2 * mu:.3f}" for t, _ in shown])
+sec_subs = [t * (2 * Ne) * 2 * mu for t, _ in shown]
+sec.set_xticks(sec_subs)
+sec.set_xticklabels([f"{v:.{1 if v < 1e-3 else 2}g}" for v in sec_subs])
 sec.minorticks_off()
 sec.set_xlabel("Substitutions per site", fontsize=9)
 
