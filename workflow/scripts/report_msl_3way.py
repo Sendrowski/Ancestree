@@ -33,14 +33,6 @@ try:
         Path(snakemake.input.snpeff_ok).parent)  # type: ignore[name-defined]
     OUT_JSON = snakemake.output.json  # type: ignore[name-defined]
     OUT_MD = snakemake.output.md  # type: ignore[name-defined]
-    # Restrict the comparison to positions in our ancestree call set
-    # (e.g. when a subsample wildcard was applied upstream). When the
-    # ancestree call set covers a positional range only, also restrict
-    # the PolarBEAR / est-sfs sets to that range so coverage numbers are
-    # comparable. The wildcards forward through for the report header.
-    REGION = str(getattr(snakemake.wildcards, "region", "full"))  # type: ignore[name-defined]
-    N_SUBSAMPLE = str(getattr(snakemake.wildcards, "n_subsample", "full"))  # type: ignore[name-defined]
-    SEED = str(getattr(snakemake.wildcards, "seed", "0"))  # type: ignore[name-defined]
 except NameError:
     REGION = "chr1_0_25M"
     N_SUBSAMPLE = "100k"

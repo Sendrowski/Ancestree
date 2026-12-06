@@ -1551,8 +1551,9 @@ rule fit_infer_msl_vcf:
         posteriors = f"{DATA}/msl_vcf_{{region}}_n{{n_subsample}}_seed{{seed}}_{{infer_scope}}_posteriors.npz",
     wildcard_constraints:
         # ``chr1full`` is reserved for the aggregate target. This rule
-        # only handles per-chunk regions.
-        region = "(?!chr1full$).+",
+        # only handles per-chunk regions (the lookahead sees the rest of
+        # the file name, so it tests the separator after the region).
+        region = "(?!chr1full_).+",
     conda:
         "envs/bench.yml"
     script:
@@ -1628,8 +1629,6 @@ rule split_msl_pseudo_vcf:
         "scripts/split_msl_pseudo_vcf.py"
 
 
-# Prefer aggregate over fit_infer for the chr1full target.
-ruleorder: aggregate_msl_vcf_chr1 > fit_infer_msl_vcf
 ruleorder: report_msl_3way_chr1 > report_msl_3way
 
 
@@ -1840,10 +1839,6 @@ rule report_msl_3way_chr1:
     output:
         json = f"{REPORTS}/msl_3way_chr1full_n{{n_subsample}}_seed{{seed}}_{{infer_scope}}.json",
         md = f"{REPORTS}/msl_3way_chr1full_n{{n_subsample}}_seed{{seed}}_{{infer_scope}}.md",
-    params:
-        # Pass `region=chr1full` through the report-script wildcards so
-        # the soft-metrics posterior file is resolved correctly.
-        region = "chr1full",
     conda:
         "envs/bench.yml"
     script:
@@ -2451,7 +2446,7 @@ rule infer_msl_local_tree_region:
         # One region of chr1 at n=174, so the HMM matrix is ~1/40 of the
         # whole-chromosome footprint.
         mem_mb = lambda wildcards, attempt: 32000 * attempt,
-        runtime = lambda wildcards, attempt: 360 * attempt,
+        runtime = lambda wildcards, attempt: capped_runtime(360, attempt),
     conda:
         "envs/bench.yml"
     script:
