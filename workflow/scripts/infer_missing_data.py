@@ -98,20 +98,19 @@ n_obs_total = 0
 patched_sites: list[Site] = []
 for site in all_sites_unmasked:
     tip_alleles = dict(site.tip_alleles)
-    if missing_frac > 0.0:
-        mask = rng.random(n_outgroups) < missing_frac
-        for og, drop in zip(outgroup_names, mask):
-            n_obs_total += 1
-            # Count only slots that actually had a non-None observation
-            # pre-mask so the "empirical_mask_rate" denominator is honest.
-            if tip_alleles.get(og) is not None:
-                if drop:
-                    tip_alleles[og] = None
-                    n_masked_total += 1
-    else:
-        n_obs_total += sum(
-            1 for og in outgroup_names if tip_alleles.get(og) is not None
-        )
+    mask = (
+        rng.random(n_outgroups) < missing_frac if missing_frac > 0.0
+        else np.zeros(n_outgroups, dtype=bool)
+    )
+    # The "empirical_mask_rate" denominator counts only slots observed before
+    # masking.
+    for og, drop in zip(outgroup_names, mask):
+        if tip_alleles.get(og) is None:
+            continue
+        n_obs_total += 1
+        if drop:
+            tip_alleles[og] = None
+            n_masked_total += 1
     patched_sites.append(Site(
         chrom=site.chrom, pos=site.pos, alleles=site.alleles,
         tip_alleles=tip_alleles,

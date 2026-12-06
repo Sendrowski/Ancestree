@@ -159,33 +159,18 @@ with gzip.open(in_simplify_vcf, "rt", encoding="utf-8") as f:
         allele_lookup: list[int] = [ref_i] + alt_list
 
         ingroup_row = np.full(n_ingroup_haps, -1, dtype=np.int8)
+        # Each haplotype is read on its own, so ``0|.`` keeps the called allele.
         for ind_idx, gt in enumerate(ingroup_gts_raw):
-            if not gt or "." in gt:
-                continue
             sep = "|" if "|" in gt else ("/" if "/" in gt else None)
-            if sep is not None:
-                a, b = gt.split(sep, 1)
-            else:
-                a = b = gt
-            try:
-                ai = int(a); bi = int(b)
-            except ValueError:
-                continue
-            if 0 <= ai < len(allele_lookup):
-                ingroup_row[2 * ind_idx] = allele_lookup[ai]
-            if 0 <= bi < len(allele_lookup):
-                ingroup_row[2 * ind_idx + 1] = allele_lookup[bi]
+            haps = gt.split(sep, 1) if sep is not None else [gt, gt]
+            for slot, a in zip((2 * ind_idx, 2 * ind_idx + 1), haps):
+                if a.isdigit() and int(a) < len(allele_lookup):
+                    ingroup_row[slot] = allele_lookup[int(a)]
 
         outgroup_row = np.full(n_outgroup, -1, dtype=np.int8)
         for og_idx, gt in enumerate(outgroup_gts_raw):
-            if not gt or "." in gt:
-                continue
-            try:
-                ai = int(gt)
-            except ValueError:
-                continue
-            if 0 <= ai < len(allele_lookup):
-                outgroup_row[og_idx] = allele_lookup[ai]
+            if gt.isdigit() and int(gt) < len(allele_lookup):
+                outgroup_row[og_idx] = allele_lookup[int(gt)]
 
         # Ingroup-polymorphic filter: at least two distinct observed
         # alleles among the 174 MSL haplotypes (real MSL SNPs only).
