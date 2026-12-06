@@ -821,11 +821,8 @@ rule report_estsfs:
             sim=list(ESTSFS_SIMS), model=ESTSFS_FASTDFE_MODELS,
             prior=ESTSFS_PRIORS, n_out=ESTSFS_N_OUTS,
         ),
-        # The JC sim's .trees serve the per-site truth lookup (both sims
-        # share demography, so ancestral states are identical for matched
-        # positions). The kappa truth is reported from meta per sim.
-        trees = f"{DATA}/estsfs_sim_jc.trees",
-        meta = f"{DATA}/estsfs_sim_jc_meta.json",
+        trees = expand(f"{DATA}/estsfs_sim_{{sim}}.trees", sim=list(ESTSFS_SIMS)),
+        meta = expand(f"{DATA}/estsfs_sim_{{sim}}_meta.json", sim=list(ESTSFS_SIMS)),
     output:
         json = f"{REPORTS}/estsfs_agreement.json",
         md = f"{REPORTS}/estsfs_agreement.md",

@@ -26,14 +26,15 @@ from ancestree import GTR, STATE_INDEX, STATES
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _msprime_substitution_units import substitutions_per_mutation  # noqa: E402
 from _report_common import _fmt_diff, _fmt_rate, _fmt_secs  # noqa: E402
+from _truth import site_truths  # noqa: E402
 
 
 try:
     in_ancestree_paths = list(snakemake.input.ancestree)  # type: ignore[name-defined]
     in_fastdfe_paths = list(snakemake.input.fastdfe)  # type: ignore[name-defined]
     in_baseline_paths = list(snakemake.input.baseline)  # type: ignore[name-defined]
-    in_trees = snakemake.input.trees  # type: ignore[name-defined]
-    in_meta = snakemake.input.meta  # type: ignore[name-defined]
+    in_trees_paths = list(snakemake.input.trees)  # type: ignore[name-defined]
+    in_meta_paths = list(snakemake.input.meta)  # type: ignore[name-defined]
     out_json = snakemake.output.json  # type: ignore[name-defined]
     out_md = snakemake.output.md  # type: ignore[name-defined]
     sims = list(snakemake.params.sims)  # type: ignore[name-defined]
@@ -68,8 +69,8 @@ except NameError:
         f"results/data/estsfs_baseline_{s}_{m}_n{n}.json"
         for s in sims for m in models for n in n_outs
     ]
-    in_trees = "results/data/estsfs_sim_jc.trees"
-    in_meta = "results/data/estsfs_sim_jc_meta.json"
+    in_trees_paths = [f"results/data/estsfs_sim_{s}.trees" for s in sims]
+    in_meta_paths = [f"results/data/estsfs_sim_{s}_meta.json" for s in sims]
     out_json = "results/reports/estsfs_agreement.json"
     out_md = "results/reports/estsfs_agreement.md"
     config = {
@@ -166,31 +167,7 @@ for s in sims:
                     cell["baseline"] = _load_cell(base_path)
                 cells[(s, m, p, n)] = cell
 
-with open(in_meta, encoding="utf-8") as f:
-    sim_meta = json.load(f)
-
 # ------------------------------------------------------ per-site ground truth
-
-ts = tskit.load(in_trees)
-sample_nodes = list(ts.samples())
-n_ingroup = int(sim_meta["n_ingroup"])
-n_outgroup = int(sim_meta["n_outgroup"])
-outgroup_names_sim = list(sim_meta["outgroup_names"])
-
-# Under ploidy=1 the simulator's first n_ingroup individuals are the ingroup
-# samples. The next n_outgroup are the outgroups.
-ingroup_node_ids: list[int] = []
-outgroup_node_id_by_name: dict[str, int] = {}
-for ind in ts.individuals():
-    if ind.id < n_ingroup:
-        ingroup_node_ids.extend(int(n) for n in ind.nodes)
-    elif ind.id < n_ingroup + n_outgroup:
-        # ploidy=1 → one node per individual
-        outgroup_node_id_by_name[f"tsk_{ind.id}"] = int(ind.nodes[0])
-outgroup_node_ids: set[int] = set(outgroup_node_id_by_name.values())
-ingroup_indices = [
-    i for i, n in enumerate(sample_nodes) if int(n) not in outgroup_node_ids
-]
 
 def _sum_branch_lengths(tree, u, v) -> float | None:
     """Sum of branch lengths along the path from u to v.
@@ -210,29 +187,93 @@ def _sum_branch_lengths(tree, u, v) -> float | None:
     return total
 
 
-# Empirical I → O_k path length: per local ARG segment, find the ingroup
-# MRCA, sum branch lengths from I to each outgroup tip, weight by span.
-empirical_path_gens: dict[str, float] = {}
-mu = float(sim_meta["mu"])
-total_span = 0.0
-sum_per_og: dict[str, float] = {og: 0.0 for og in outgroup_node_id_by_name}
-for tree in ts.trees():
-    if tree.num_roots != 1:
-        continue
-    ingroup_mrca = tree.mrca(*ingroup_node_ids)
-    if ingroup_mrca == tskit.NULL:
-        continue
-    span = float(tree.span)
-    for og_name, og_node in outgroup_node_id_by_name.items():
-        path_len = _sum_branch_lengths(tree, ingroup_mrca, og_node)
-        if path_len is None:
+def _sim_truth(trees_path: str, meta_path: str) -> dict:
+    """Ground truth of one simulation, read from its own tree sequence.
+
+    :param trees_path: The simulation's ``.trees`` file.
+    :param meta_path: The simulation's meta JSON.
+    :return: A dict holding the parsed ``meta``, ``path_gens`` (the
+        span-weighted ingroup-MRCA to outgroup path length in generations,
+        per outgroup name) and ``par_info`` (per position, the true state at
+        the ingroup MRCA as ``truth``, whether the ingroup is polymorphic,
+        and the Fitch parsimony score over all samples).
+    """
+    with open(meta_path, encoding="utf-8") as f:
+        meta = json.load(f)
+    ts = tskit.load(trees_path)
+    n_ingroup = int(meta["n_ingroup"])
+    n_outgroup = int(meta["n_outgroup"])
+    # ploidy=1: the first n_ingroup individuals are the ingroup, the next
+    # n_outgroup the outgroups, one node each.
+    ingroup_nodes = [int(ind.nodes[0]) for ind in ts.individuals() if ind.id < n_ingroup]
+    outgroup_node_by_name = {
+        f"tsk_{ind.id}": int(ind.nodes[0]) for ind in ts.individuals()
+        if n_ingroup <= ind.id < n_ingroup + n_outgroup
+    }
+
+    # Empirical I → O_k path length: per local tree, the branch-length sum
+    # from the ingroup MRCA to each outgroup tip, weighted by span.
+    total_span = 0.0
+    sum_per_og = dict.fromkeys(outgroup_node_by_name, 0.0)
+    for tree in ts.trees():
+        if tree.num_roots != 1:
             continue
-        sum_per_og[og_name] += path_len * span
-    total_span += span
-for og_name in outgroup_node_id_by_name:
-    empirical_path_gens[og_name] = (
-        sum_per_og[og_name] / total_span if total_span else float("nan")
+        ingroup_mrca = tree.mrca(*ingroup_nodes)
+        if ingroup_mrca == tskit.NULL:
+            continue
+        span = float(tree.span)
+        for og_name, og_node in outgroup_node_by_name.items():
+            path_len = _sum_branch_lengths(tree, ingroup_mrca, og_node)
+            if path_len is not None:
+                sum_per_og[og_name] += path_len * span
+        total_span += span
+    path_gens = {
+        og: (v / total_span if total_span else float("nan"))
+        for og, v in sum_per_og.items()
+    }
+
+    truths = site_truths(ts, ingroup_nodes)
+    par_info: dict[int, dict] = {}
+    variants_by_site = {v.site.id: v for v in ts.variants()}
+    for tree in ts.trees():
+        if tree.num_roots != 1:
+            continue
+        for ts_site in tree.sites():
+            variant = variants_by_site[ts_site.id]
+            pos = int(ts_site.position)
+            alleles = list(variant.alleles)
+            gens = variant.genotypes
+            if any(g < 0 for g in gens) or any(alleles[g] not in STATE_INDEX for g in gens):
+                par_info[pos] = {"missing": True}
+                continue
+            states = [STATE_INDEX[alleles[g]] for g in gens]
+            _anc, muts = tree.map_mutations(states, alleles=STATES)
+            par_info[pos] = {
+                "truth": truths[pos].at_ingroup_mrca,
+                "polymorphic": truths[pos].polymorphic,
+                "parsimony_score": len(muts),
+                "missing": False,
+            }
+    return {"meta": meta, "path_gens": path_gens, "par_info": par_info}
+
+
+def _sim_path(paths: list[str], suffix: str) -> str:
+    """The one path in ``paths`` ending in ``suffix``."""
+    return next(p for p in paths if p.endswith(suffix))
+
+
+sim_truth = {
+    s: _sim_truth(
+        _sim_path(in_trees_paths, f"estsfs_sim_{s}.trees"),
+        _sim_path(in_meta_paths, f"estsfs_sim_{s}_meta.json")
     )
+    for s in sims
+}
+outgroup_names_sim = {s: list(sim_truth[s]["meta"]["outgroup_names"]) for s in sims}
+empirical_path_gens = {
+    s: [sim_truth[s]["path_gens"].get(og, float("nan")) for og in outgroup_names_sim[s]]
+    for s in sims
+}
 # ``mu`` is a per-site per-generation rate of mutation EVENTS, while the
 # fitted branch rates are expected substitutions per site. Each sim's
 # path length is scaled by rho, the expected substitutions per mutation
@@ -241,46 +282,15 @@ sim_rho = {
     s: substitutions_per_mutation(_sim_mutation_model(sim_specs.get(s, {})))
     for s in sims
 }
-empirical_truth_div = {
-    s: {
-        og: empirical_path_gens[og] * mu * rho
-        for og in outgroup_node_id_by_name
-    }
-    for s, rho in sim_rho.items()
+truth_div_empirical = {
+    s: [g * float(sim_truth[s]["meta"]["mu"]) * sim_rho[s] for g in empirical_path_gens[s]]
+    for s in sims
 }
-
-par_info: dict[int, dict] = {}
-variants_by_site = {v.site.id: v for v in ts.variants()}
-for tree in ts.trees():
-    if tree.num_roots != 1:
-        continue
-    for ts_site in tree.sites():
-        variant = variants_by_site[ts_site.id]
-        alleles = list(variant.alleles)
-        gens = variant.genotypes
-        if any(g < 0 for g in gens) or any(alleles[g] not in STATE_INDEX for g in gens):
-            par_info[int(ts_site.position)] = {"missing": True}
-            continue
-        ingroup_gens = [int(gens[i]) for i in ingroup_indices]
-        # Minor-allele count over the ingroup, taken across every segregating
-        # allele, so a triallelic site counts as polymorphic whichever pair of
-        # alleles the ingroup happens to carry.
-        n_minor = len(ingroup_gens) - max(
-            ingroup_gens.count(g) for g in set(ingroup_gens)
-        )
-        states = [STATE_INDEX[alleles[g]] for g in gens]
-        _anc, muts = tree.map_mutations(states, alleles=STATES)
-        par_info[int(ts_site.position)] = {
-            "truth": ts_site.ancestral_state,
-            "parsimony_score": len(muts),
-            "ingroup_minor_count": n_minor,
-            "missing": False,
-        }
 
 
 # ------------------------------------------------------- per-cell aggregation
 
-def _truth_recovery(per_site: dict[int, dict]) -> tuple[float | None, int]:
+def _truth_recovery(per_site: dict[int, dict], par_info: dict[int, dict]) -> tuple[float | None, int]:
     """Return (accuracy, n_evaluated) over INGROUP-POLYMORPHIC sites with
     a known truth. Ingroup-monomorphic sites are excluded — that's the
     convention used throughout the manuscript (\\S~\\ref{sec:benchmarks},
@@ -293,7 +303,7 @@ def _truth_recovery(per_site: dict[int, dict]) -> tuple[float | None, int]:
         info = par_info.get(pos, {})
         if info.get("missing") or info.get("truth") is None:
             continue
-        if int(info.get("ingroup_minor_count", 0)) == 0:
+        if not info["polymorphic"]:
             continue  # ingroup-monomorphic — exclude per benchmark convention
         n_eval += 1
         if p["map_allele"] == info["truth"]:
@@ -301,7 +311,8 @@ def _truth_recovery(per_site: dict[int, dict]) -> tuple[float | None, int]:
     return (correct / n_eval if n_eval else None, n_eval)
 
 
-def _aggregate(anc_per_site: dict[int, dict], fd_per_site: dict[int, dict]) -> dict:
+def _aggregate(anc_per_site: dict[int, dict], fd_per_site: dict[int, dict],
+               par_info: dict[int, dict]) -> dict:
     shared = sorted(set(anc_per_site) & set(fd_per_site))
     n_nonhom = n_hom = 0
     nonhom_agree = hom_agree = 0
@@ -350,15 +361,16 @@ def _aggregate(anc_per_site: dict[int, dict], fd_per_site: dict[int, dict]) -> d
 by_cell: dict[str, dict] = {}
 for (s, m, p, n), data in cells.items():
     anc_sites = {int(k): v for k, v in data["ancestree"]["sites"].items()}
+    par_info = sim_truth[s]["par_info"]
     fastdfe_data = data.get("fastdfe")
     if fastdfe_data is not None:
         fd_sites = {int(site["pos"]): site for site in fastdfe_data["sites"]}
-        fd_acc, fd_n = _truth_recovery(fd_sites)
-        fd_agree = _aggregate(anc_sites, fd_sites)
+        fd_acc, fd_n = _truth_recovery(fd_sites, par_info)
+        fd_agree = _aggregate(anc_sites, fd_sites, par_info)
         fd_meta = fastdfe_data.get("inference_meta", {})
     else:
         fd_sites, fd_acc, fd_n, fd_agree, fd_meta = None, None, 0, None, {}
-    anc_acc, anc_n = _truth_recovery(anc_sites)
+    anc_acc, anc_n = _truth_recovery(anc_sites, par_info)
     baseline_meta = (data.get("baseline") or {}).get("meta", {})
     by_cell[f"{s}|{m}|{p}|n{n}"] = {
         "agreement": fd_agree,
@@ -375,18 +387,6 @@ for (s, m, p, n), data in cells.items():
         "inference_seconds_fastdfe": fd_meta.get("inference_seconds"),
     }
 
-# Ground truth = tskit-computed empirical I→O_k path lengths.
-# Analytic expectations (μ·t_split, with-vs-without ancestral coalescent
-# corrections) are expectations over many replicates and don't matter
-# for the single-replicate sanity check we're doing here.
-truth_div_empirical = {
-    s: [
-        empirical_truth_div[s].get(og, float("nan"))
-        for og in outgroup_names_sim
-    ]
-    for s in sims
-}
-
 report = {
     "config": config,
     "sims": sims,
@@ -395,9 +395,7 @@ report = {
     "models": models,
     "priors": priors,
     "n_outs": n_outs,
-    "truth_outgroup_path_gens": [
-        empirical_path_gens.get(og, float("nan")) for og in outgroup_names_sim
-    ],
+    "truth_outgroup_path_gens": empirical_path_gens,
     "sim_substitutions_per_mutation": sim_rho,
     "truth_outgroup_divergences_empirical": truth_div_empirical,
     "cells": by_cell,
@@ -552,11 +550,9 @@ for s in sims:
 gtr_rate_block = "\n".join(gtr_rate_rows)
 
 
-path_gens_str = ", ".join(
-    f"{empirical_path_gens.get(og, float('nan')):.4g}" for og in outgroup_names_sim
-)
 truth_div_block = "\n".join(
-    f"| {s} | {sim_rho[s]:.4f} | "
+    f"| {s} | {', '.join(f'{g:.4g}' for g in empirical_path_gens[s])} | "
+    f"{sim_rho[s]:.4f} | "
     + " | ".join(f"{d:.3e}" for d in truth_div_empirical[s])
     + " |"
     for s in sims
@@ -582,10 +578,8 @@ md = f"""# B3 — Ancestree (FixedTreeInference) vs fastDFE est-sfs
 ## Ground truth (`I → outgroup_k` divergence, substitutions per site)
 Span-weighted average of the `I → O_k` branch-length sum over local
 ARG segments, taken directly from the simulated tskit trees (so it
-includes the actual realised coalescent depths in this replicate). The
-span-weighted path lengths are `{path_gens_str}` generations for
-(O_1, O_2, O_3), shared by every sim since all sims use the same
-demography and seed.
+includes the actual realised coalescent depths in this replicate), in
+generations for (O_1, O_2, O_3) from each sim's own tree sequence.
 
 Generations are converted to substitutions per site by `mu * rho`,
 where `mu = {cfg['mu']:g}` is the per-site per-generation rate of
@@ -596,8 +590,8 @@ leaves the state unchanged with probability `P_ii` and
 `rho = 1 - sum_i pi_i P_ii`, with `pi_i` the equilibrium frequency of
 state `i`. The fitted branch rates carry the same units.
 
-| sim | rho (subs per mutation event) | O_1 (closest) | O_2 | O_3 (farthest) |
-|---|---|---|---|---|
+| sim | path lengths (generations) | rho (subs per mutation event) | O_1 (closest) | O_2 | O_3 (farthest) |
+|---|---|---|---|---|---|
 {truth_div_block}
 
 
@@ -613,7 +607,7 @@ state `i`. The fitted branch rates carry the same units.
 |---|---|---|---|---|---|---|---|
 {chr(10).join(post_rows)}
 
-## Truth recovery (msprime `Site.ancestral_state`)
+## Truth recovery (simulated state at the ingroup MRCA, each sim's own tree sequence)
 
 | sim | n_out | model | prior | Ancestree | fastDFE |
 |---|---|---|---|---|---|

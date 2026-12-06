@@ -131,6 +131,17 @@ class TestB3EstSFSAgreement:
         assert n_seen >= 50, f"only {n_seen} cells carried a truth recovery"
         assert not bad, f"cells below 0.65 ancestree_truth_recovery: {bad}"
 
+    def test_every_sim_recovers_its_own_truth_with_three_outgroups(self, report):
+        """Each cell is graded against its own simulation's tree sequence.
+        Grading the ``gtr`` sim, whose root states are drawn from a skewed
+        π, against the ``jc`` sim's states put its n_out=3 cells at 0.908."""
+        bad = [
+            (key, cell["ancestree_truth_recovery"])
+            for key, cell in report["cells"].items()
+            if key.endswith("|n3") and cell["ancestree_truth_recovery"] < 0.99
+        ]
+        assert not bad, f"n_out=3 cells below 0.99 truth recovery: {bad}"
+
     def test_ancestree_not_more_than_10pp_below_fastdfe_on_truth(self, report):
         # One-sided: Ancestree must not lose more than 10 pp of truth
         # recovery vs fastdfe. Ancestree beating fastdfe is fine (and
