@@ -211,9 +211,11 @@ AA_CHROM_LENGTHS = dict(
 AA_SEGMENT_BP = 6_250_000
 #: Autosomal mutation rate per site per generation.
 AA_MU = 1.25e-8
-#: The pseudoautosomal regions of chrX, 1-based inclusive. They recombine with
-#: chrY and take the autosomal settings.
-AA_PARS = [(10_001, 2_781_479), (155_701_383, 156_030_895)]
+#: The GRCh38 pseudoautosomal regions of each sex chromosome, 1-based
+#: inclusive. They recombine and take the autosomal settings on chrX, and chrY
+#: leaves them unannotated.
+AA_PARS = dict(chrX=[(10_001, 2_781_479), (155_701_383, 156_030_895)],
+               chrY=[(10_001, 2_781_479), (56_887_903, 57_217_415)])
 #: Mutation rate relative to the autosomes, 2(2 + a) / (3(1 + a)) on chrX and
 #: 2a / (1 + a) on chrY for a male-to-female germline mutation ratio a = 4.
 AA_MU_FACTOR = dict(chrX=0.8, chrY=1.6)
@@ -256,7 +258,7 @@ def aa_segments(chrom: str) -> list[str]:
     segment of its own."""
     length = AA_CHROM_LENGTHS[chrom]
     if chrom == "chrX":
-        lo, hi = AA_PARS[0][1], AA_PARS[1][0] - 1
+        lo, hi = AA_PARS["chrX"][0][1], AA_PARS["chrX"][1][0] - 1
         bounds = [0] + list(range(lo, hi, AA_SEGMENT_BP)) + [hi, length]
     else:
         bounds = list(range(0, length, AA_SEGMENT_BP)) + [length]
@@ -266,7 +268,7 @@ def aa_segments(chrom: str) -> list[str]:
 def _aa_in_par(region: str) -> bool:
     """Whether a chrX segment is one of the PARs."""
     chrom, lo, hi = _aa_bounds(region)
-    return chrom == "chrX" and (hi <= AA_PARS[0][1] or lo >= AA_PARS[1][0] - 1)
+    return chrom == "chrX" and (hi <= AA_PARS["chrX"][0][1] or lo >= AA_PARS["chrX"][1][0] - 1)
 
 
 def _aa_mu(region: str) -> float:
@@ -409,7 +411,7 @@ rule build_aa_panel:
         mu = lambda w: _aa_mu(w.region),
         n_representatives = AA_N_REPRESENTATIVES,
         min_sample_bp = AA_MIN_SAMPLE_BP,
-        excluded = lambda w: AA_PARS if _aa_bounds(w.region)[0] == "chrY" else [],
+        excluded = lambda w: AA_PARS["chrY"] if _aa_bounds(w.region)[0] == "chrY" else [],
     resources:
         runtime = 30,
         mem_mb = 16000,

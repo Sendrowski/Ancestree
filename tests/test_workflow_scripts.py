@@ -192,3 +192,31 @@ def test_the_baselines_get_an_ne_that_does_not_track_the_outgroup_count():
     assert max(values) == pytest.approx(min(values), rel=1e-9), values
     panel_ne = float(ts.diversity(mode="site")) / (4 * 1e-8)
     assert panel_ne > 2 * values[0]
+
+
+def _aa_release_namespace() -> dict:
+    """The top-level constants and functions of ``aa_release.smk``, the
+    blocks of it that are plain Python, less the constants built from the
+    Snakefile's own."""
+    import re
+
+    text = (REPO / "workflow" / "rules" / "aa_release.smk").read_text(encoding="utf-8")
+    namespace: dict = {}
+    for block in re.split(r"\n(?=[^\s#)\]}])", text):
+        if re.match(r"(def |AA_\w+ = )", block):
+            try:
+                exec(compile(block, "aa_release.smk", "exec"), namespace)
+            except NameError:
+                pass
+    return namespace
+
+
+def test_aa_release_pars_lie_on_their_own_chromosome():
+    """Each sex chromosome excludes or keeps its own PAR coordinates: chrY
+    PAR2 lies at 56.9 Mb, and the chrX PAR2 coordinates lie past the end of
+    chrY and exclude nothing there."""
+    ns = _aa_release_namespace()
+    pars, lengths = ns["AA_PARS"], ns["AA_CHROM_LENGTHS"]
+    for chrom in ("chrX", "chrY"):
+        assert all(0 < lo <= hi <= lengths[chrom] for lo, hi in pars[chrom]), chrom
+    assert [hi - lo for lo, hi in pars["chrX"]] == [hi - lo for lo, hi in pars["chrY"]]
