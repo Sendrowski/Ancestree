@@ -500,9 +500,9 @@ for s in sims:
                 ("ancestree_meta", "Ancestree"),
                 ("fastdfe_meta", "fastDFE"),
             ]:
-                params = (
-                    by_cell[f"{s}|{m}|{p}|n3"][meta_key].get("params_mle") or {}
-                )
+                params = by_cell[f"{s}|{m}|{p}|n3"][meta_key].get("params_mle")
+                if not params:
+                    continue  # fastDFE has no R6 cell
                 k_vals = " | ".join(
                     f"{params.get(f'K{i}', float('nan')):.3e}" for i in range(5)
                 )
