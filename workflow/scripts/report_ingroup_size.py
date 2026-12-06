@@ -103,17 +103,13 @@ for path in inputs:
     STATES_ORDER = ("A", "C", "G", "T")
     max_probs = [s["max_prob"] for s in sites.values()]
     entropies = [_entropy_bits(s["posterior"]) for s in sites.values()]
-    with_truth = [s for s in sites.values() if s["truth"] is not None]
+    with_truth = [s for s in sites.values() if s["truth"] in STATES_ORDER]
     # Per-site Brier score against the one-hot truth:
     # B = sum_a (p_a - 1[a = truth])^2 = sum_a p_a^2 - 2 p_true + 1.
     for s in with_truth:
-        t = s["truth"]
-        if t in STATES_ORDER:
-            post = [float(v) for v in s["posterior"]]
-            p_true = post[STATES_ORDER.index(t)]
-            s["brier"] = sum(v * v for v in post) - 2.0 * p_true + 1.0
-        else:
-            s["brier"] = float("nan")
+        post = [float(v) for v in s["posterior"]]
+        p_true = post[STATES_ORDER.index(s["truth"])]
+        s["brier"] = sum(v * v for v in post) - 2.0 * p_true + 1.0
     n_correct = sum(s["map_correct"] for s in with_truth)
     accuracy = n_correct / len(with_truth) if with_truth else float("nan")
 
@@ -189,14 +185,13 @@ for path in inputs:
             if dc != n_ingroup:
                 w[REFERENCE_N] = 0.0
             ok = 1.0 if s["map_correct"] else 0.0
-            br = float(s.get("brier", float("nan")))
+            br = s["brier"]
             for j, wj in enumerate(w):
                 if wj <= 0:
                     continue
                 sum_w_u[j] += wj
                 sum_acc_u[j] += wj * ok
-                if not math.isnan(br):
-                    sum_br_u[j] += wj * br
+                sum_br_u[j] += wj * br
         projected_per_bin_unfolded = {
             j: {
                 "n_eff_sites": sum_w_u[j],

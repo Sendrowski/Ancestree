@@ -87,9 +87,12 @@ for tree in ts.trees():
         }
 
 shared_positions = sorted(set(pb) & set(anc))
+# Every rate below is over the shared sites carrying a truth and a parsimony
+# score (all four sample alleles ACGT, a single-rooted tree).
+scored_positions = [p for p in shared_positions if "truth" in par_info.get(p, {})]
 print(
     f"B2 aggregate: ancestree={len(anc)} sites, polarbear={len(pb)} sites, "
-    f"shared={len(shared_positions)}",
+    f"shared={len(shared_positions)}, scored={len(scored_positions)}",
     flush=True,
 )
 
@@ -110,31 +113,28 @@ brier_anc: list[float] = []
 brier_pb: list[float] = []
 examples_disagree: list[dict] = []
 
-for pos in shared_positions:
+for pos in scored_positions:
     a, b = anc[pos], pb[pos]
-    info = par_info.get(pos, {})
-    if info.get("missing"):
-        continue
-    score = info.get("parsimony_score", 0)
-    truth = info.get("truth")
+    info = par_info[pos]
+    score = info["parsimony_score"]
+    truth = info["truth"]
 
     diff = abs(b["max_prob"] - a["max_prob"])
     map_agree = b["map_allele"] is not None and a["map_allele"] == b["map_allele"]
 
-    if truth is not None:
-        if a["map_allele"] == truth: truth_anc += 1
-        if b["map_allele"] == truth: truth_pb += 1
-        if truth in STATE_INDEX:
-            pa = np.asarray(a["posterior"], dtype=float)
-            y = np.zeros_like(pa)
-            y[STATE_INDEX[truth]] = 1.0
-            brier_anc.append(float(((pa - y) ** 2).sum()))
-            if b.get("posterior_by_allele"):
-                q = np.zeros_like(pa)
-                for allele, prob in b["posterior_by_allele"].items():
-                    if allele in STATE_INDEX:
-                        q[STATE_INDEX[allele]] = float(prob)
-                brier_pb.append(float(((q - y) ** 2).sum()))
+    if a["map_allele"] == truth: truth_anc += 1
+    if b["map_allele"] == truth: truth_pb += 1
+    if truth in STATE_INDEX:
+        pa = np.asarray(a["posterior"], dtype=float)
+        y = np.zeros_like(pa)
+        y[STATE_INDEX[truth]] = 1.0
+        brier_anc.append(float(((pa - y) ** 2).sum()))
+        if b.get("posterior_by_allele"):
+            q = np.zeros_like(pa)
+            for allele, prob in b["posterior_by_allele"].items():
+                if allele in STATE_INDEX:
+                    q[STATE_INDEX[allele]] = float(prob)
+            brier_pb.append(float(((q - y) ** 2).sum()))
 
     if b.get("posterior_by_allele"):
         diffs_here = [abs(p - a["posterior"][STATE_INDEX[allele]])
@@ -187,6 +187,7 @@ report = {
     "n_sites_polarbear": len(pb),
     "n_sites_ancestree": len(anc),
     "n_shared": len(shared_positions),
+    "n_scored": len(scored_positions),
     "n_nonhomoplastic": n_nonhom,
     "n_homoplastic": n_hom,
     "nonhom_map_agreement_rate": _div(nonhom_map_agree, n_nonhom),
@@ -199,8 +200,8 @@ report = {
     "nonhom_per_allele_max_abs_diff": _max(per_allele_diff_nonhom),
     "hom_per_allele_mean_abs_diff": _mean(per_allele_diff_hom),
     "hom_per_allele_max_abs_diff": _max(per_allele_diff_hom),
-    "truth_recovery_ancestree": _div(truth_anc, len(shared_positions)),
-    "truth_recovery_polarbear": _div(truth_pb, len(shared_positions)),
+    "truth_recovery_ancestree": _div(truth_anc, len(scored_positions)),
+    "truth_recovery_polarbear": _div(truth_pb, len(scored_positions)),
     "mean_brier_ancestree": _mean(brier_anc),
     "mean_brier_polarbear": _mean(brier_pb),
     "n_polarbear_non_informative": n_pb_non_informative,
@@ -235,7 +236,8 @@ md = f"""# B2 — Ancestree vs PolarBEAR agreement
 ## Counts
 - PolarBEAR sites (polymorphic only): {report['n_sites_polarbear']}
 - Ancestree sites: {report['n_sites_ancestree']}
-- shared positions compared: {report['n_shared']}
+- shared positions: {report['n_shared']}
+- shared positions scored (ACGT sample alleles, truth known): {report['n_scored']}
 - non-homoplastic (parsimony score ≤ 1): {report['n_nonhomoplastic']}
 - homoplastic (parsimony score > 1): {report['n_homoplastic']}
 
@@ -279,9 +281,9 @@ md = f"""# B2 — Ancestree vs PolarBEAR agreement
 ## PolarBEAR uninformativeness flags (from `filter_tree.filter_tree`)
 | Flag | Count | Fraction |
 |---|---|---|
-| non-informative (multiple alleles tie for min parsimony) | {report['n_polarbear_non_informative']} | {report['n_polarbear_non_informative']/report['n_shared']:.3f} |
-| multibranch (mutation on polytomous node) | {report['n_polarbear_multibranch']} | {report['n_polarbear_multibranch']/report['n_shared']:.3f} |
-| homoplasy (parsimony score > 1) | {report['n_polarbear_homoplasy_flag']} | {report['n_polarbear_homoplasy_flag']/report['n_shared']:.3f} |
+| non-informative (multiple alleles tie for min parsimony) | {report['n_polarbear_non_informative']} | {report['n_polarbear_non_informative']/report['n_scored']:.3f} |
+| multibranch (mutation on polytomous node) | {report['n_polarbear_multibranch']} | {report['n_polarbear_multibranch']/report['n_scored']:.3f} |
+| homoplasy (parsimony score > 1) | {report['n_polarbear_homoplasy_flag']} | {report['n_polarbear_homoplasy_flag']/report['n_scored']:.3f} |
 
 ### Ancestree's own confidence on the PolarBEAR-flagged non-informative subset
 | Subset | mean `max_prob` (Ancestree) |

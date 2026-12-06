@@ -50,8 +50,6 @@ def _brier(site: dict) -> float:
     """Brier score of one site's posterior against the one-hot truth:
     ``sum_a (p_a - 1[a = truth])^2 = sum_a p_a^2 - 2 p_truth + 1``."""
     truth = site["truth"]
-    if truth not in STATES:
-        return float("nan")
     post = [float(v) for v in site["posterior"]]
     return sum(v * v for v in post) - 2.0 * post[STATES.index(truth)] + 1.0
 
@@ -66,13 +64,12 @@ for path in inputs:
     n_sites = len(sites)
     max_probs = [s["max_prob"] for s in sites.values()]
     entropies = [_entropy_bits(s["posterior"]) for s in sites.values()]
-    with_truth = [s for s in sites.values() if s["truth"] is not None]
+    with_truth = [s for s in sites.values() if s["truth"] in STATES]
     accuracy = (
         sum(s["map_correct"] for s in with_truth) / len(with_truth)
         if with_truth else float("nan")
     )
     briers = [_brier(s) for s in with_truth]
-    briers = [b for b in briers if not math.isnan(b)]
     mean_brier = sum(briers) / len(briers) if briers else float("nan")
 
     # B11: baseline-MAP agreement. Sites carrying a `baseline_map` field
