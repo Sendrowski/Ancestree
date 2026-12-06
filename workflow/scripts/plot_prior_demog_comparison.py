@@ -11,9 +11,9 @@ contraction).
 
 With no outgroup the posterior is the normalised prior, so the priors diverge:
 the uniform prior cannot break the orientation symmetry and folds the spectrum,
-while the Kingman prior pulls it toward the neutral expectation. A single
-outgroup fixes the orientation through the Felsenstein likelihood, so all three
-priors converge to the truth.
+while the Kingman prior pulls it toward the neutral expectation. With one or
+three outgroups the Kingman and adaptive priors recover the truth, and the
+stationary prior still distorts the spectrum.
 
 Built from the per-cell robustness summaries
 (``robustness_cell_<scenario>_<method>_n<k>_summary.json``); no inference is
