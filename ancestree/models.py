@@ -66,6 +66,20 @@ class SubstitutionModel(ReprMixin):
         # Renormalise exactly.
         return arr / total
 
+    @staticmethod
+    def _validate_bounds(bounds: "tuple[float, float]", name: str) -> tuple[float, float]:
+        """Coerce an L-BFGS-B box to floats and require finite ``0 < lo < hi``.
+
+        :param bounds: ``(lo, hi)`` box.
+        :param name: Argument name for the error message.
+        :return: ``(lo, hi)`` as floats.
+        :raises ValueError: If the box is not finite with ``0 < lo < hi``.
+        """
+        lo, hi = (float(b) for b in bounds)
+        if not (np.isfinite(lo) and np.isfinite(hi) and 0 < lo < hi):
+            raise ValueError(f"{name} must be (lo, hi) with finite 0 < lo < hi; got {bounds!r}")
+        return lo, hi
+
     def _exchangeability(self) -> np.ndarray:
         """Symmetric exchangeability matrix :math:`R` with a zero diagonal.
 
@@ -373,12 +387,7 @@ class _KappaMixin:
         super().__init__()
         self.kappa = float(kappa)
         self.fit_kappa = bool(fit_kappa)
-        lo, hi = (float(b) for b in kappa_bounds)
-        if not (np.isfinite(lo) and np.isfinite(hi) and 0 < lo < hi):
-            raise ValueError(
-                f"kappa_bounds must be (lo, hi) with 0 < lo < hi; got "
-                f"{kappa_bounds!r}")
-        self.kappa_bounds = (lo, hi)
+        self.kappa_bounds = SubstitutionModel._validate_bounds(kappa_bounds, "kappa_bounds")
 
     @property
     def free_params(self) -> dict[str, tuple[float, tuple[float, float]]]:
@@ -643,7 +652,7 @@ class GTR(_PiModel):
         vector, if ``fixed_rates`` is combined with a sequence-style
         ``fit_rates`` or names an unknown rate or pins one to a non-positive
         value, if a sequence ``fit_rates`` is not of length 6, or if
-        ``rate_bounds`` is not ``(lo > 0, hi > lo)``.
+        ``rate_bounds`` is not finite with ``0 < lo < hi``.
     """
 
     @property
@@ -740,11 +749,7 @@ class GTR(_PiModel):
                     f"fit_rates as a Sequence must be length 6; got {len(mask_arr)}"
                 )
             self._fit_mask = tuple(bool(b) for b in mask_arr)
-        if rate_bounds[0] <= 0 or rate_bounds[1] <= rate_bounds[0]:
-            raise ValueError(
-                f"rate_bounds must be (lo > 0, hi > lo); got {rate_bounds}"
-            )
-        self.rate_bounds = (float(rate_bounds[0]), float(rate_bounds[1]))
+        self.rate_bounds = self._validate_bounds(rate_bounds, "rate_bounds")
 
     def _exchangeability(self) -> np.ndarray:
         """The six exchangeability rates laid out symmetrically over the states."""

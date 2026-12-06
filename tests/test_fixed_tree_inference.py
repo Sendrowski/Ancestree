@@ -467,6 +467,18 @@ class TestFixedParams:
                 fit_required=False,
             )
 
+    @pytest.mark.parametrize("bounds", [(0.0, 10.0), (-1.0, 10.0), (1.0, 0.5), (1e-9, np.inf), (np.nan, 10.0)])
+    def test_bounds_must_be_finite_and_positive(self, bounds):
+        """A lower bound of 0 makes the objective +inf there and L-BFGS-B
+        stopped on a NaN gradient, reporting a wrong fit as a success."""
+        tree = OutgroupLadderTree(["i1"], ["o1", "o2"])
+        with pytest.raises(ValueError, match="bounds must be"):
+            FixedTreeInference(
+                [], JC69(), _no_counts(), tree=tree,
+                bounds=bounds,
+                fit_required=False
+            )
+
     def test_fixed_value_held_through_fit(self):
         """A fixed param is exactly its supplied value in the MLE dict. The
         free params still optimise and recover truth (within tolerance).

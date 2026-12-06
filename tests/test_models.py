@@ -475,9 +475,10 @@ class TestModelValidation:
         with pytest.raises(ValueError, match="length 6"):
             GTR(fit_rates=[True] * 5)
 
-    def test_gtr_bad_rate_bounds(self):
-        with pytest.raises(ValueError, match="rate_bounds"):
-            GTR(fit_rates=True, rate_bounds=(0.0, 1.0))
+    @pytest.mark.parametrize("rate_bounds", [(0.0, 1.0), (1e-3, np.nan), (1e-3, np.inf)])
+    def test_gtr_bad_rate_bounds(self, rate_bounds):
+        with pytest.raises(ValueError, match="rate_bounds must be"):
+            GTR(fit_rates=True, rate_bounds=rate_bounds)
 
 
 class TestKappaBounds:

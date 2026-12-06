@@ -2436,8 +2436,8 @@ class FixedTreeInference(Inference):
     :param initial_rates: Length-:attr:`OutgroupLadderTree.n_params <ancestree.trees.OutgroupLadderTree.n_params>`
         L-BFGS-B starting vector. Defaults to
         :attr:`OutgroupLadderTree.param_vector <ancestree.trees.OutgroupLadderTree.param_vector>`.
-    :param bounds: ``(lower, upper)`` for every branch rate. Default
-        ``(1e-9, 10.0)``.
+    :param bounds: ``(lower, upper)`` for every branch rate, finite with
+        ``0 < lower < upper``. Default ``(1e-9, 10.0)``.
     :param progress: Show a tqdm bar over the per-site pass. A streamed
         source gives the bar no total.
     :param fixed_params: Optional ``{param_name: value}`` held constant
@@ -2488,8 +2488,9 @@ class FixedTreeInference(Inference):
     :raises ValueError: On a tree with no outgroups, a sample list naming a
         sample twice or differing from the ladder's, an ingroup and outgroup
         set that overlap, a ``sample_filter`` entry in neither list, an
-        ingroup weight naming a sample outside the ingroup, or an
-        unresolvable focal placement.
+        ingroup weight naming a sample outside the ingroup, an
+        unresolvable focal placement, or ``bounds`` not finite with
+        ``0 < lo < hi``.
     """
 
     #: AFS projection dimension the fit's configs are projected onto, in
@@ -2537,6 +2538,7 @@ class FixedTreeInference(Inference):
         :meth:`FixedTreeInference.fit() <ancestree.inference.FixedTreeInference.fit>` / :meth:`infer`."""
         from ancestree.sources import SiteSource
 
+        self.bounds = SubstitutionModel._validate_bounds(bounds, "bounds")
         if isinstance(source, Tree):
             raise TypeError(
                 "FixedTreeInference: `source` is the site data (path / VCF / "
@@ -2694,7 +2696,6 @@ class FixedTreeInference(Inference):
             object.__setattr__(actual_bc, "_pi_cache", pi)
         self.base_composition = actual_bc
         tree = self.tree
-        self.bounds = bounds
         self.progress = progress
         self.n_starts = int(n_starts)
         self.parallelize = bool(parallelize)
@@ -3375,7 +3376,7 @@ class FixedTreeInference(Inference):
             return [x0_free]
         rng = np.random.default_rng(self.seed)
         lo, hi = self.bounds
-        log_lo, log_hi = np.log(max(lo, 1e-12)), np.log(hi)
+        log_lo, log_hi = np.log(lo), np.log(hi)
         starts = [x0_free]
         for _ in range(self.n_starts - 1):
             log_x = rng.uniform(log_lo, log_hi, size=len(self._free_indices))
