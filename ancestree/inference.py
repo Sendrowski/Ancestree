@@ -2447,7 +2447,7 @@ class FixedTreeInference(Inference):
         and the MLE is the highest-log-likelihood result.
     :param parallelize: Run the starts in parallel. Default ``False``.
     :param n_workers: Worker count when ``parallelize=True``. ``None``
-        (default) is ``min(n_starts, os.cpu_count())``.
+        (default) is ``n_starts`` capped at the CPUs this process may run on.
     :param seed: Seed for the multistart sampling. Default ``42``.
     :param ingroup_weight: Per-site :class:`~ancestree.priors.IngroupWeight`
         seeded on the ingroup MRCA, which identifies ``K0``.
@@ -3248,7 +3248,7 @@ class FixedTreeInference(Inference):
         )
         starts = self._generate_starts()
         n_workers = Settings._resolve_n_workers(
-            (self.n_workers or os.cpu_count() or 1) if self.parallelize else 1)
+            (self.n_workers or Settings._n_cpus()) if self.parallelize else 1)
         results = list(_ForkPool(min(n_workers, len(starts)), self._log,
                                  "starts").map(self._run_one, starts))
         converged = [(i, r) for i, r in enumerate(results) if r.success]

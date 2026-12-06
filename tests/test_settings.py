@@ -69,7 +69,18 @@ class TestResolveNWorkers:
         """Forcing parallelism on must raise the count too, else the pool
         would still run with a single worker."""
         Settings.parallelize = True
-        assert Settings._resolve_n_workers(requested) == (os.cpu_count() or 1)
+        assert Settings._resolve_n_workers(requested) == Settings._n_cpus()
+
+    @pytest.mark.skipif(not hasattr(os, "sched_getaffinity"),
+                        reason="needs a CPU affinity mask")
+    def test_the_cpu_count_is_the_affinity_mask(self, monkeypatch):
+        """A job pinned to 4 of 192 CPUs (a SLURM allocation) gets 4 workers,
+        not one per CPU of the node."""
+        monkeypatch.setattr(os, "sched_getaffinity", lambda pid: {0, 1, 2, 3})
+        monkeypatch.setattr(os, "cpu_count", lambda: 192)
+        monkeypatch.delattr(os, "process_cpu_count", raising=False)
+        Settings.parallelize = True
+        assert Settings._resolve_n_workers(None) == 4
 
     def test_true_respects_an_explicit_count(self):
         Settings.parallelize = True
@@ -119,7 +130,7 @@ class TestKillSwitchReachesTheFit:
         sizes = self._pool_sizes(monkeypatch)
         Settings.parallelize = True
         inf.fit()
-        assert sizes == [min(2, os.cpu_count() or 1)]
+        assert sizes == [min(2, Settings._n_cpus())]
 
 
 SAMPLES = 8

@@ -52,8 +52,21 @@ class Settings:
         if mp.current_process().daemon:
             return 1
         if cls.parallelize is True and (requested is None or requested <= 1):
-            return os.cpu_count() or 1
+            return cls._n_cpus()
         return max(1, requested) if requested is not None else 1
+
+    @staticmethod
+    def _n_cpus() -> int:
+        """The CPUs this process may run on, its affinity mask where the
+        platform has one (a SLURM allocation, ``taskset``), else every CPU.
+
+        :return: The CPU count, at least ``1``.
+        """
+        if hasattr(os, "process_cpu_count"):
+            return os.process_cpu_count() or 1
+        if hasattr(os, "sched_getaffinity"):
+            return len(os.sched_getaffinity(0)) or 1
+        return os.cpu_count() or 1
 
     @staticmethod
     def _cap_worker_threads(n_workers: int) -> None:
