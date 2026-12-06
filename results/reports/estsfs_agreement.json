@@ -65,11 +65,23 @@
     2,
     3
   ],
-  "truth_outgroup_path_gens": [
-    104208.1866384319,
-    201172.4747242161,
-    299568.12568599876
-  ],
+  "truth_outgroup_path_gens": {
+    "jc": [
+      104208.1866384319,
+      201172.4747242161,
+      299568.12568599876
+    ],
+    "hky2": [
+      104208.1866384319,
+      201172.4747242161,
+      299568.12568599876
+    ],
+    "gtr": [
+      104208.1866384319,
+      201172.4747242161,
+      299568.12568599876
+    ]
+  },
   "sim_substitutions_per_mutation": {
     "jc": 1.0,
     "hky2": 1.0,
@@ -105,7 +117,7 @@
         "post_mean_abs_diff_when_agree": 3.644284908721117e-05,
         "post_max_abs_diff_when_agree": 0.01110579353191643
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -177,7 +189,7 @@
         "post_mean_abs_diff_when_agree": 0.0013879325826351345,
         "post_max_abs_diff_when_agree": 0.04330199956893921
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -261,7 +273,7 @@
         "post_mean_abs_diff_when_agree": 2.3437498427381035e-06,
         "post_max_abs_diff_when_agree": 0.0006854327517111791
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -357,7 +369,7 @@
         "post_mean_abs_diff_when_agree": 5.261537758092823e-05,
         "post_max_abs_diff_when_agree": 0.014005846723861293
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -537,7 +549,7 @@
         "post_mean_abs_diff_when_agree": 0.008466569893733322,
         "post_max_abs_diff_when_agree": 0.23089802265167236
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -729,7 +741,7 @@
         "post_mean_abs_diff_when_agree": 3.0280514341329974e-06,
         "post_max_abs_diff_when_agree": 0.0007364119942362413
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -933,7 +945,7 @@
         "post_mean_abs_diff_when_agree": 3.625010764849873e-05,
         "post_max_abs_diff_when_agree": 0.011409719724461476
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -1007,7 +1019,7 @@
         "post_mean_abs_diff_when_agree": 0.001387368568170019,
         "post_max_abs_diff_when_agree": 0.04331701993942261
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -1093,7 +1105,7 @@
         "post_mean_abs_diff_when_agree": 2.3524257693387754e-06,
         "post_max_abs_diff_when_agree": 0.000699620836931536
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -1191,7 +1203,7 @@
         "post_mean_abs_diff_when_agree": 5.255124293700234e-05,
         "post_max_abs_diff_when_agree": 0.01441102882489309
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -1373,7 +1385,7 @@
         "post_mean_abs_diff_when_agree": 0.008463337392263213,
         "post_max_abs_diff_when_agree": 0.23095697164535522
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -1567,7 +1579,7 @@
         "post_mean_abs_diff_when_agree": 3.0267418399764304e-06,
         "post_max_abs_diff_when_agree": 0.0007535081670336785
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9963768115942029,
       "fastdfe_n_truth_eval": 1656,
@@ -1763,7 +1775,7 @@
     },
     "jc|R6|kingman|n1": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -1816,7 +1828,7 @@
     },
     "jc|R6|kingman|n2": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -1877,7 +1889,7 @@
     },
     "jc|R6|kingman|n3": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -1946,7 +1958,7 @@
     },
     "jc|R6|adaptive|n1": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -2064,7 +2076,7 @@
     },
     "jc|R6|adaptive|n2": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -2190,7 +2202,7 @@
     },
     "jc|R6|adaptive|n3": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -2325,16 +2337,16 @@
     "hky2|JC|kingman|n1": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9232081911262798,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 0.923291116500494,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 0.07633646537038008,
         "post_max_abs_diff": 0.9950010180473328,
         "post_mean_abs_diff_when_agree": 3.643152799597358e-05,
         "post_max_abs_diff_when_agree": 0.011105794074952602
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -2397,16 +2409,16 @@
     "hky2|JC|kingman|n2": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9233878210885575,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 0.9234707625976826,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 0.07591578411246286,
         "post_max_abs_diff": 0.975479006767273,
         "post_mean_abs_diff_when_agree": 0.0013822952763354471,
         "post_max_abs_diff_when_agree": 0.04328298568725586
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -2481,16 +2493,16 @@
     "hky2|JC|kingman|n3": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9999101850188612,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 1.0,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 2.3768012544753387e-06,
         "post_max_abs_diff": 0.0006961235256869314,
         "post_mean_abs_diff_when_agree": 2.3768012544753387e-06,
         "post_max_abs_diff_when_agree": 0.0006961235256869314
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -2577,16 +2589,16 @@
     "hky2|JC|adaptive|n1": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9232081911262798,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 0.923291116500494,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 0.0765189992731928,
         "post_max_abs_diff": 0.9972090125083923,
         "post_mean_abs_diff_when_agree": 5.257701403632789e-05,
         "post_max_abs_diff_when_agree": 0.014002806530493572
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -2757,16 +2769,16 @@
     "hky2|JC|adaptive|n2": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9233878210885575,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 0.9234707625976826,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 0.08243312079822449,
         "post_max_abs_diff": 0.9755899906158447,
         "post_mean_abs_diff_when_agree": 0.008430431594236114,
         "post_max_abs_diff_when_agree": 0.2308170199394226
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -2949,16 +2961,16 @@
     "hky2|JC|adaptive|n3": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9999101850188612,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 1.0,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 3.0936720600052804e-06,
         "post_max_abs_diff": 0.0007490912260837979,
         "post_mean_abs_diff_when_agree": 3.0936720600052804e-06,
         "post_max_abs_diff_when_agree": 0.0007490912260837979
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -3153,16 +3165,16 @@
     "hky2|K2|kingman|n1": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9232081911262798,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 0.923291116500494,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 0.07631045894527927,
         "post_max_abs_diff": 0.9957590103149414,
         "post_mean_abs_diff_when_agree": 4.1004480843227014e-05,
         "post_max_abs_diff_when_agree": 0.016059470018582656
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -3227,16 +3239,16 @@
     "hky2|K2|kingman|n2": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9233878210885575,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 0.9234707625976826,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 0.07591708653917485,
         "post_max_abs_diff": 0.9755139946937561,
         "post_mean_abs_diff_when_agree": 0.0013852588956399178,
         "post_max_abs_diff_when_agree": 0.043286025524139404
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -3313,16 +3325,16 @@
     "hky2|K2|kingman|n3": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9999101850188612,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 1.0,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 2.6970490525633292e-06,
         "post_max_abs_diff": 0.0010455289969526493,
         "post_mean_abs_diff_when_agree": 2.6970490525633292e-06,
         "post_max_abs_diff_when_agree": 0.0010455289969526493
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -3411,16 +3423,16 @@
     "hky2|K2|adaptive|n1": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9232081911262798,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 0.923291116500494,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 0.07651257521373872,
         "post_max_abs_diff": 0.997527003288269,
         "post_mean_abs_diff_when_agree": 5.9664724784521025e-05,
         "post_max_abs_diff_when_agree": 0.02023062312455981
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -3593,16 +3605,16 @@
     "hky2|K2|adaptive|n2": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9233878210885575,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 0.9234707625976826,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 0.08243596415374556,
         "post_max_abs_diff": 0.9755949974060059,
         "post_mean_abs_diff_when_agree": 0.008433726720031958,
         "post_max_abs_diff_when_agree": 0.23083198070526123
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -3787,16 +3799,16 @@
     "hky2|K2|adaptive|n3": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9999101850188612,
-        "hom_agree_rate": 0.11764705882352941,
+        "n_nonhom": 11133,
+        "n_hom": 18,
+        "nonhom_agree_rate": 1.0,
+        "hom_agree_rate": 0.1111111111111111,
         "post_mean_abs_diff": 3.4987028787863847e-06,
         "post_max_abs_diff": 0.0011288077336513158,
         "post_mean_abs_diff_when_agree": 3.4987028787863847e-06,
         "post_max_abs_diff_when_agree": 0.0011288077336513158
       },
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": 0.9957729468599034,
       "fastdfe_n_truth_eval": 1656,
@@ -3992,7 +4004,7 @@
     },
     "hky2|R6|kingman|n1": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -4045,7 +4057,7 @@
     },
     "hky2|R6|kingman|n2": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -4106,7 +4118,7 @@
     },
     "hky2|R6|kingman|n3": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -4175,7 +4187,7 @@
     },
     "hky2|R6|adaptive|n1": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -4293,7 +4305,7 @@
     },
     "hky2|R6|adaptive|n2": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -4419,7 +4431,7 @@
     },
     "hky2|R6|adaptive|n3": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9993961352657005,
+      "ancestree_truth_recovery": 1.0,
       "ancestree_n_truth_eval": 1656,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
@@ -4554,19 +4566,19 @@
     "gtr|JC|kingman|n1": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9344350637686366,
-        "hom_agree_rate": 0.4117647058823529,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 0.9344586101634046,
+        "hom_agree_rate": 0.23076923076923078,
         "post_mean_abs_diff": 0.07568296822399365,
         "post_max_abs_diff": 0.9955430030822754,
         "post_mean_abs_diff_when_agree": 3.0932275963603106e-05,
         "post_max_abs_diff_when_agree": 0.009485078451908158
       },
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9045893719806763,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.0009022012600048635
@@ -4626,19 +4638,19 @@
     "gtr|JC|kingman|n2": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9345248787497754,
-        "hom_agree_rate": 0.47058823529411764,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 0.9345483928892081,
+        "hom_agree_rate": 0.3076923076923077,
         "post_mean_abs_diff": 0.07522117116951278,
         "post_max_abs_diff": 0.9754800200462341,
         "post_mean_abs_diff_when_agree": 0.0013896152204600455,
         "post_max_abs_diff_when_agree": 0.09783392675546576
       },
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9045893719806763,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.0003744099275840418,
@@ -4710,19 +4722,19 @@
     "gtr|JC|kingman|n3": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9999101850188612,
-        "hom_agree_rate": 0.5294117647058824,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 1.0,
+        "hom_agree_rate": 0.3076923076923077,
         "post_mean_abs_diff": 2.6170841496865404e-06,
         "post_max_abs_diff": 0.002650525562854833,
         "post_mean_abs_diff_when_agree": 2.6170841496865404e-06,
         "post_max_abs_diff_when_agree": 0.002650525562854833
       },
-      "ancestree_truth_recovery": 0.9082125603864735,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9057971014492754,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.00037441275010068807,
@@ -4806,19 +4818,19 @@
     "gtr|JC|adaptive|n1": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9344350637686366,
-        "hom_agree_rate": 0.4117647058823529,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 0.9344586101634046,
+        "hom_agree_rate": 0.23076923076923078,
         "post_mean_abs_diff": 0.07583640886714461,
         "post_max_abs_diff": 0.9974210262298584,
         "post_mean_abs_diff_when_agree": 4.4392978813436544e-05,
         "post_max_abs_diff_when_agree": 0.011059849162022073
       },
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9045893719806763,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.0008932206124623081
@@ -4986,19 +4998,19 @@
     "gtr|JC|adaptive|n2": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9345248787497754,
-        "hom_agree_rate": 0.47058823529411764,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 0.9345483928892081,
+        "hom_agree_rate": 0.3076923076923077,
         "post_mean_abs_diff": 0.08156416576736,
         "post_max_abs_diff": 0.9755899906158447,
         "post_mean_abs_diff_when_agree": 0.008243789311679338,
         "post_max_abs_diff_when_agree": 0.22976797819137573
       },
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9045893719806763,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.00036539447667855124,
@@ -5178,19 +5190,19 @@
     "gtr|JC|adaptive|n3": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9999101850188612,
-        "hom_agree_rate": 0.5294117647058824,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 1.0,
+        "hom_agree_rate": 0.3076923076923077,
         "post_mean_abs_diff": 3.5120076663485385e-06,
         "post_max_abs_diff": 0.004099637531566613,
         "post_mean_abs_diff_when_agree": 3.5120076663485385e-06,
         "post_max_abs_diff_when_agree": 0.004099637531566613
       },
-      "ancestree_truth_recovery": 0.9082125603864735,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9057971014492754,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.0003654271265193668,
@@ -5382,19 +5394,19 @@
     "gtr|K2|kingman|n1": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9344350637686366,
-        "hom_agree_rate": 0.4117647058823529,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 0.9344586101634046,
+        "hom_agree_rate": 0.23076923076923078,
         "post_mean_abs_diff": 0.07558145700463698,
         "post_max_abs_diff": 0.9971190094947815,
         "post_mean_abs_diff_when_agree": 4.5639239926036464e-05,
         "post_max_abs_diff_when_agree": 0.018392191071513686
       },
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9045893719806763,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.0009023106062002893,
@@ -5456,19 +5468,19 @@
     "gtr|K2|kingman|n2": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9345248787497754,
-        "hom_agree_rate": 0.47058823529411764,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 0.9345483928892081,
+        "hom_agree_rate": 0.3076923076923077,
         "post_mean_abs_diff": 0.07522421660646333,
         "post_max_abs_diff": 0.9755460023880005,
         "post_mean_abs_diff_when_agree": 0.0013983703417799445,
         "post_max_abs_diff_when_agree": 0.09771738435899924
       },
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9045893719806763,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.00037435829756865394,
@@ -5542,19 +5554,19 @@
     "gtr|K2|kingman|n3": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9999101850188612,
-        "hom_agree_rate": 0.5294117647058824,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 1.0,
+        "hom_agree_rate": 0.3076923076923077,
         "post_mean_abs_diff": 3.558894094165335e-06,
         "post_max_abs_diff": 0.0025613226448640836,
         "post_mean_abs_diff_when_agree": 3.558894094165335e-06,
         "post_max_abs_diff_when_agree": 0.0025613226448640836
       },
-      "ancestree_truth_recovery": 0.9082125603864735,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9057971014492754,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.00037444102821526816,
@@ -5640,19 +5652,19 @@
     "gtr|K2|adaptive|n1": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9344350637686366,
-        "hom_agree_rate": 0.4117647058823529,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 0.9344586101634046,
+        "hom_agree_rate": 0.23076923076923078,
         "post_mean_abs_diff": 0.07580504250157283,
         "post_max_abs_diff": 0.998091995716095,
         "post_mean_abs_diff_when_agree": 6.606751262756398e-05,
         "post_max_abs_diff_when_agree": 0.02155085824989167
       },
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9045893719806763,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.0008933504653462673,
@@ -5822,19 +5834,19 @@
     "gtr|K2|adaptive|n2": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9345248787497754,
-        "hom_agree_rate": 0.47058823529411764,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 0.9345483928892081,
+        "hom_agree_rate": 0.3076923076923077,
         "post_mean_abs_diff": 0.08157298554981349,
         "post_max_abs_diff": 0.975600004196167,
         "post_mean_abs_diff_when_agree": 0.008254170919200717,
         "post_max_abs_diff_when_agree": 0.2297300100326538
       },
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9045893719806763,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.00036532260594349916,
@@ -6016,19 +6028,19 @@
     "gtr|K2|adaptive|n3": {
       "agreement": {
         "n_shared": 11151,
-        "n_nonhom": 11134,
-        "n_hom": 17,
-        "nonhom_agree_rate": 0.9999101850188612,
-        "hom_agree_rate": 0.5294117647058824,
+        "n_nonhom": 11138,
+        "n_hom": 13,
+        "nonhom_agree_rate": 1.0,
+        "hom_agree_rate": 0.3076923076923077,
         "post_mean_abs_diff": 4.809264659570461e-06,
         "post_max_abs_diff": 0.004168850294954174,
         "post_mean_abs_diff_when_agree": 4.809264659570461e-06,
         "post_max_abs_diff_when_agree": 0.004168850294954174
       },
-      "ancestree_truth_recovery": 0.9082125603864735,
-      "ancestree_n_truth_eval": 1656,
-      "fastdfe_truth_recovery": 0.9057971014492754,
-      "fastdfe_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
+      "fastdfe_truth_recovery": 0.9964564138908576,
+      "fastdfe_n_truth_eval": 1411,
       "ancestree_meta": {
         "params_mle": {
           "K0": 0.00036543555937324065,
@@ -6221,8 +6233,8 @@
     },
     "gtr|R6|kingman|n1": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
       "ancestree_meta": {
@@ -6274,8 +6286,8 @@
     },
     "gtr|R6|kingman|n2": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
       "ancestree_meta": {
@@ -6335,8 +6347,8 @@
     },
     "gtr|R6|kingman|n3": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9082125603864735,
-      "ancestree_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
       "ancestree_meta": {
@@ -6404,8 +6416,8 @@
     },
     "gtr|R6|adaptive|n1": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
       "ancestree_meta": {
@@ -6522,8 +6534,8 @@
     },
     "gtr|R6|adaptive|n2": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9070048309178744,
-      "ancestree_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
       "ancestree_meta": {
@@ -6648,8 +6660,8 @@
     },
     "gtr|R6|adaptive|n3": {
       "agreement": null,
-      "ancestree_truth_recovery": 0.9082125603864735,
-      "ancestree_n_truth_eval": 1656,
+      "ancestree_truth_recovery": 0.9992912827781715,
+      "ancestree_n_truth_eval": 1411,
       "fastdfe_truth_recovery": null,
       "fastdfe_n_truth_eval": 0,
       "ancestree_meta": {

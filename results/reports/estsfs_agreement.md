@@ -17,10 +17,8 @@
 ## Ground truth (`I → outgroup_k` divergence, substitutions per site)
 Span-weighted average of the `I → O_k` branch-length sum over local
 ARG segments, taken directly from the simulated tskit trees (so it
-includes the actual realised coalescent depths in this replicate). The
-span-weighted path lengths are `1.042e+05, 2.012e+05, 2.996e+05` generations for
-(O_1, O_2, O_3), shared by every sim since all sims use the same
-demography and seed.
+includes the actual realised coalescent depths in this replicate), in
+generations for (O_1, O_2, O_3) from each sim's own tree sequence.
 
 Generations are converted to substitutions per site by `mu * rho`,
 where `mu = 1e-08` is the per-site per-generation rate of
@@ -31,11 +29,11 @@ leaves the state unchanged with probability `P_ii` and
 `rho = 1 - sum_i pi_i P_ii`, with `pi_i` the equilibrium frequency of
 state `i`. The fitted branch rates carry the same units.
 
-| sim | rho (subs per mutation event) | O_1 (closest) | O_2 | O_3 (farthest) |
-|---|---|---|---|---|
-| jc | 1.0000 | 1.042e-03 | 2.012e-03 | 2.996e-03 |
-| hky2 | 1.0000 | 1.042e-03 | 2.012e-03 | 2.996e-03 |
-| gtr | 0.8588 | 8.950e-04 | 1.728e-03 | 2.573e-03 |
+| sim | path lengths (generations) | rho (subs per mutation event) | O_1 (closest) | O_2 | O_3 (farthest) |
+|---|---|---|---|---|---|
+| jc | 1.042e+05, 2.012e+05, 2.996e+05 | 1.0000 | 1.042e-03 | 2.012e-03 | 2.996e-03 |
+| hky2 | 1.042e+05, 2.012e+05, 2.996e+05 | 1.0000 | 1.042e-03 | 2.012e-03 | 2.996e-03 |
+| gtr | 1.042e+05, 2.012e+05, 2.996e+05 | 0.8588 | 8.950e-04 | 1.728e-03 | 2.573e-03 |
 
 
 ## MAP-allele agreement (Ancestree vs fastDFE)
@@ -60,40 +58,40 @@ state `i`. The fitted branch rates carry the same units.
 | jc | 3 | K2 | adaptive | 11151 | 11134 / 17 | 1.0000 (100.00%) | 0.3529 (35.29%) |
 | jc | 3 | R6 | kingman | — | — | — | — |
 | jc | 3 | R6 | adaptive | — | — | — | — |
-| hky2 | 1 | JC | kingman | 11151 | 11134 / 17 | 0.9232 (92.32%) | 0.1176 (11.76%) |
-| hky2 | 1 | JC | adaptive | 11151 | 11134 / 17 | 0.9232 (92.32%) | 0.1176 (11.76%) |
-| hky2 | 1 | K2 | kingman | 11151 | 11134 / 17 | 0.9232 (92.32%) | 0.1176 (11.76%) |
-| hky2 | 1 | K2 | adaptive | 11151 | 11134 / 17 | 0.9232 (92.32%) | 0.1176 (11.76%) |
+| hky2 | 1 | JC | kingman | 11151 | 11133 / 18 | 0.9233 (92.33%) | 0.1111 (11.11%) |
+| hky2 | 1 | JC | adaptive | 11151 | 11133 / 18 | 0.9233 (92.33%) | 0.1111 (11.11%) |
+| hky2 | 1 | K2 | kingman | 11151 | 11133 / 18 | 0.9233 (92.33%) | 0.1111 (11.11%) |
+| hky2 | 1 | K2 | adaptive | 11151 | 11133 / 18 | 0.9233 (92.33%) | 0.1111 (11.11%) |
 | hky2 | 1 | R6 | kingman | — | — | — | — |
 | hky2 | 1 | R6 | adaptive | — | — | — | — |
-| hky2 | 2 | JC | kingman | 11151 | 11134 / 17 | 0.9234 (92.34%) | 0.1176 (11.76%) |
-| hky2 | 2 | JC | adaptive | 11151 | 11134 / 17 | 0.9234 (92.34%) | 0.1176 (11.76%) |
-| hky2 | 2 | K2 | kingman | 11151 | 11134 / 17 | 0.9234 (92.34%) | 0.1176 (11.76%) |
-| hky2 | 2 | K2 | adaptive | 11151 | 11134 / 17 | 0.9234 (92.34%) | 0.1176 (11.76%) |
+| hky2 | 2 | JC | kingman | 11151 | 11133 / 18 | 0.9235 (92.35%) | 0.1111 (11.11%) |
+| hky2 | 2 | JC | adaptive | 11151 | 11133 / 18 | 0.9235 (92.35%) | 0.1111 (11.11%) |
+| hky2 | 2 | K2 | kingman | 11151 | 11133 / 18 | 0.9235 (92.35%) | 0.1111 (11.11%) |
+| hky2 | 2 | K2 | adaptive | 11151 | 11133 / 18 | 0.9235 (92.35%) | 0.1111 (11.11%) |
 | hky2 | 2 | R6 | kingman | — | — | — | — |
 | hky2 | 2 | R6 | adaptive | — | — | — | — |
-| hky2 | 3 | JC | kingman | 11151 | 11134 / 17 | 0.9999 (99.99%) | 0.1176 (11.76%) |
-| hky2 | 3 | JC | adaptive | 11151 | 11134 / 17 | 0.9999 (99.99%) | 0.1176 (11.76%) |
-| hky2 | 3 | K2 | kingman | 11151 | 11134 / 17 | 0.9999 (99.99%) | 0.1176 (11.76%) |
-| hky2 | 3 | K2 | adaptive | 11151 | 11134 / 17 | 0.9999 (99.99%) | 0.1176 (11.76%) |
+| hky2 | 3 | JC | kingman | 11151 | 11133 / 18 | 1.0000 (100.00%) | 0.1111 (11.11%) |
+| hky2 | 3 | JC | adaptive | 11151 | 11133 / 18 | 1.0000 (100.00%) | 0.1111 (11.11%) |
+| hky2 | 3 | K2 | kingman | 11151 | 11133 / 18 | 1.0000 (100.00%) | 0.1111 (11.11%) |
+| hky2 | 3 | K2 | adaptive | 11151 | 11133 / 18 | 1.0000 (100.00%) | 0.1111 (11.11%) |
 | hky2 | 3 | R6 | kingman | — | — | — | — |
 | hky2 | 3 | R6 | adaptive | — | — | — | — |
-| gtr | 1 | JC | kingman | 11151 | 11134 / 17 | 0.9344 (93.44%) | 0.4118 (41.18%) |
-| gtr | 1 | JC | adaptive | 11151 | 11134 / 17 | 0.9344 (93.44%) | 0.4118 (41.18%) |
-| gtr | 1 | K2 | kingman | 11151 | 11134 / 17 | 0.9344 (93.44%) | 0.4118 (41.18%) |
-| gtr | 1 | K2 | adaptive | 11151 | 11134 / 17 | 0.9344 (93.44%) | 0.4118 (41.18%) |
+| gtr | 1 | JC | kingman | 11151 | 11138 / 13 | 0.9345 (93.45%) | 0.2308 (23.08%) |
+| gtr | 1 | JC | adaptive | 11151 | 11138 / 13 | 0.9345 (93.45%) | 0.2308 (23.08%) |
+| gtr | 1 | K2 | kingman | 11151 | 11138 / 13 | 0.9345 (93.45%) | 0.2308 (23.08%) |
+| gtr | 1 | K2 | adaptive | 11151 | 11138 / 13 | 0.9345 (93.45%) | 0.2308 (23.08%) |
 | gtr | 1 | R6 | kingman | — | — | — | — |
 | gtr | 1 | R6 | adaptive | — | — | — | — |
-| gtr | 2 | JC | kingman | 11151 | 11134 / 17 | 0.9345 (93.45%) | 0.4706 (47.06%) |
-| gtr | 2 | JC | adaptive | 11151 | 11134 / 17 | 0.9345 (93.45%) | 0.4706 (47.06%) |
-| gtr | 2 | K2 | kingman | 11151 | 11134 / 17 | 0.9345 (93.45%) | 0.4706 (47.06%) |
-| gtr | 2 | K2 | adaptive | 11151 | 11134 / 17 | 0.9345 (93.45%) | 0.4706 (47.06%) |
+| gtr | 2 | JC | kingman | 11151 | 11138 / 13 | 0.9345 (93.45%) | 0.3077 (30.77%) |
+| gtr | 2 | JC | adaptive | 11151 | 11138 / 13 | 0.9345 (93.45%) | 0.3077 (30.77%) |
+| gtr | 2 | K2 | kingman | 11151 | 11138 / 13 | 0.9345 (93.45%) | 0.3077 (30.77%) |
+| gtr | 2 | K2 | adaptive | 11151 | 11138 / 13 | 0.9345 (93.45%) | 0.3077 (30.77%) |
 | gtr | 2 | R6 | kingman | — | — | — | — |
 | gtr | 2 | R6 | adaptive | — | — | — | — |
-| gtr | 3 | JC | kingman | 11151 | 11134 / 17 | 0.9999 (99.99%) | 0.5294 (52.94%) |
-| gtr | 3 | JC | adaptive | 11151 | 11134 / 17 | 0.9999 (99.99%) | 0.5294 (52.94%) |
-| gtr | 3 | K2 | kingman | 11151 | 11134 / 17 | 0.9999 (99.99%) | 0.5294 (52.94%) |
-| gtr | 3 | K2 | adaptive | 11151 | 11134 / 17 | 0.9999 (99.99%) | 0.5294 (52.94%) |
+| gtr | 3 | JC | kingman | 11151 | 11138 / 13 | 1.0000 (100.00%) | 0.3077 (30.77%) |
+| gtr | 3 | JC | adaptive | 11151 | 11138 / 13 | 1.0000 (100.00%) | 0.3077 (30.77%) |
+| gtr | 3 | K2 | kingman | 11151 | 11138 / 13 | 1.0000 (100.00%) | 0.3077 (30.77%) |
+| gtr | 3 | K2 | adaptive | 11151 | 11138 / 13 | 1.0000 (100.00%) | 0.3077 (30.77%) |
 | gtr | 3 | R6 | kingman | — | — | — | — |
 | gtr | 3 | R6 | adaptive | — | — | — | — |
 
@@ -156,64 +154,64 @@ state `i`. The fitted branch rates carry the same units.
 | gtr | 3 | R6 | kingman | — | — | — | — |
 | gtr | 3 | R6 | adaptive | — | — | — | — |
 
-## Truth recovery (msprime `Site.ancestral_state`)
+## Truth recovery (simulated state at the ingroup MRCA, each sim's own tree sequence)
 
 | sim | n_out | model | prior | Ancestree | fastDFE |
 |---|---|---|---|---|---|
-| jc | 1 | JC | kingman | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 1 | JC | adaptive | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 1 | K2 | kingman | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 1 | K2 | adaptive | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 1 | R6 | kingman | 0.9994 (99.94%) | — |
-| jc | 1 | R6 | adaptive | 0.9994 (99.94%) | — |
-| jc | 2 | JC | kingman | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 2 | JC | adaptive | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 2 | K2 | kingman | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 2 | K2 | adaptive | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 2 | R6 | kingman | 0.9994 (99.94%) | — |
-| jc | 2 | R6 | adaptive | 0.9994 (99.94%) | — |
-| jc | 3 | JC | kingman | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 3 | JC | adaptive | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 3 | K2 | kingman | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 3 | K2 | adaptive | 0.9994 (99.94%) | 0.9964 (99.64%) |
-| jc | 3 | R6 | kingman | 0.9994 (99.94%) | — |
-| jc | 3 | R6 | adaptive | 0.9994 (99.94%) | — |
-| hky2 | 1 | JC | kingman | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 1 | JC | adaptive | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 1 | K2 | kingman | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 1 | K2 | adaptive | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 1 | R6 | kingman | 0.9994 (99.94%) | — |
-| hky2 | 1 | R6 | adaptive | 0.9994 (99.94%) | — |
-| hky2 | 2 | JC | kingman | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 2 | JC | adaptive | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 2 | K2 | kingman | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 2 | K2 | adaptive | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 2 | R6 | kingman | 0.9994 (99.94%) | — |
-| hky2 | 2 | R6 | adaptive | 0.9994 (99.94%) | — |
-| hky2 | 3 | JC | kingman | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 3 | JC | adaptive | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 3 | K2 | kingman | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 3 | K2 | adaptive | 0.9994 (99.94%) | 0.9958 (99.58%) |
-| hky2 | 3 | R6 | kingman | 0.9994 (99.94%) | — |
-| hky2 | 3 | R6 | adaptive | 0.9994 (99.94%) | — |
-| gtr | 1 | JC | kingman | 0.9070 (90.70%) | 0.9046 (90.46%) |
-| gtr | 1 | JC | adaptive | 0.9070 (90.70%) | 0.9046 (90.46%) |
-| gtr | 1 | K2 | kingman | 0.9070 (90.70%) | 0.9046 (90.46%) |
-| gtr | 1 | K2 | adaptive | 0.9070 (90.70%) | 0.9046 (90.46%) |
-| gtr | 1 | R6 | kingman | 0.9070 (90.70%) | — |
-| gtr | 1 | R6 | adaptive | 0.9070 (90.70%) | — |
-| gtr | 2 | JC | kingman | 0.9070 (90.70%) | 0.9046 (90.46%) |
-| gtr | 2 | JC | adaptive | 0.9070 (90.70%) | 0.9046 (90.46%) |
-| gtr | 2 | K2 | kingman | 0.9070 (90.70%) | 0.9046 (90.46%) |
-| gtr | 2 | K2 | adaptive | 0.9070 (90.70%) | 0.9046 (90.46%) |
-| gtr | 2 | R6 | kingman | 0.9070 (90.70%) | — |
-| gtr | 2 | R6 | adaptive | 0.9070 (90.70%) | — |
-| gtr | 3 | JC | kingman | 0.9082 (90.82%) | 0.9058 (90.58%) |
-| gtr | 3 | JC | adaptive | 0.9082 (90.82%) | 0.9058 (90.58%) |
-| gtr | 3 | K2 | kingman | 0.9082 (90.82%) | 0.9058 (90.58%) |
-| gtr | 3 | K2 | adaptive | 0.9082 (90.82%) | 0.9058 (90.58%) |
-| gtr | 3 | R6 | kingman | 0.9082 (90.82%) | — |
-| gtr | 3 | R6 | adaptive | 0.9082 (90.82%) | — |
+| jc | 1 | JC | kingman | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 1 | JC | adaptive | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 1 | K2 | kingman | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 1 | K2 | adaptive | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 1 | R6 | kingman | 1.0000 (100.00%) | — |
+| jc | 1 | R6 | adaptive | 1.0000 (100.00%) | — |
+| jc | 2 | JC | kingman | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 2 | JC | adaptive | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 2 | K2 | kingman | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 2 | K2 | adaptive | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 2 | R6 | kingman | 1.0000 (100.00%) | — |
+| jc | 2 | R6 | adaptive | 1.0000 (100.00%) | — |
+| jc | 3 | JC | kingman | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 3 | JC | adaptive | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 3 | K2 | kingman | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 3 | K2 | adaptive | 1.0000 (100.00%) | 0.9964 (99.64%) |
+| jc | 3 | R6 | kingman | 1.0000 (100.00%) | — |
+| jc | 3 | R6 | adaptive | 1.0000 (100.00%) | — |
+| hky2 | 1 | JC | kingman | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 1 | JC | adaptive | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 1 | K2 | kingman | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 1 | K2 | adaptive | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 1 | R6 | kingman | 1.0000 (100.00%) | — |
+| hky2 | 1 | R6 | adaptive | 1.0000 (100.00%) | — |
+| hky2 | 2 | JC | kingman | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 2 | JC | adaptive | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 2 | K2 | kingman | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 2 | K2 | adaptive | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 2 | R6 | kingman | 1.0000 (100.00%) | — |
+| hky2 | 2 | R6 | adaptive | 1.0000 (100.00%) | — |
+| hky2 | 3 | JC | kingman | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 3 | JC | adaptive | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 3 | K2 | kingman | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 3 | K2 | adaptive | 1.0000 (100.00%) | 0.9958 (99.58%) |
+| hky2 | 3 | R6 | kingman | 1.0000 (100.00%) | — |
+| hky2 | 3 | R6 | adaptive | 1.0000 (100.00%) | — |
+| gtr | 1 | JC | kingman | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 1 | JC | adaptive | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 1 | K2 | kingman | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 1 | K2 | adaptive | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 1 | R6 | kingman | 0.9993 (99.93%) | — |
+| gtr | 1 | R6 | adaptive | 0.9993 (99.93%) | — |
+| gtr | 2 | JC | kingman | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 2 | JC | adaptive | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 2 | K2 | kingman | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 2 | K2 | adaptive | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 2 | R6 | kingman | 0.9993 (99.93%) | — |
+| gtr | 2 | R6 | adaptive | 0.9993 (99.93%) | — |
+| gtr | 3 | JC | kingman | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 3 | JC | adaptive | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 3 | K2 | kingman | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 3 | K2 | adaptive | 0.9993 (99.93%) | 0.9965 (99.65%) |
+| gtr | 3 | R6 | kingman | 0.9993 (99.93%) | — |
+| gtr | 3 | R6 | adaptive | 0.9993 (99.93%) | — |
 
 ## Branch rates vs ground truth (ingroup MRCA → each outgroup)
 
@@ -292,9 +290,7 @@ fastDFE uses the same naming.
 | jc | K2 | adaptive | 4.278e-04 | 6.191e-04 | 5.131e-04 | 1.103e-03 | 2.099e-03 | Ancestree |
 | jc | K2 | adaptive | 3.851e-04 | 5.548e-04 | 4.654e-04 | 9.923e-04 | 1.874e-03 | fastDFE |
 | jc | R6 | kingman | 4.382e-04 | 6.189e-04 | 5.130e-04 | 1.103e-03 | 2.099e-03 | Ancestree |
-| jc | R6 | kingman | nan | nan | nan | nan | nan | fastDFE |
 | jc | R6 | adaptive | 4.279e-04 | 6.191e-04 | 5.131e-04 | 1.103e-03 | 2.099e-03 | Ancestree |
-| jc | R6 | adaptive | nan | nan | nan | nan | nan | fastDFE |
 | hky2 | JC | kingman | 4.388e-04 | 6.187e-04 | 5.133e-04 | 1.103e-03 | 2.099e-03 | Ancestree |
 | hky2 | JC | kingman | 3.847e-04 | 5.542e-04 | 4.657e-04 | 9.922e-04 | 1.873e-03 | fastDFE |
 | hky2 | JC | adaptive | 4.283e-04 | 6.187e-04 | 5.133e-04 | 1.103e-03 | 2.099e-03 | Ancestree |
@@ -304,9 +300,7 @@ fastDFE uses the same naming.
 | hky2 | K2 | adaptive | 4.284e-04 | 6.187e-04 | 5.133e-04 | 1.103e-03 | 2.099e-03 | Ancestree |
 | hky2 | K2 | adaptive | 3.847e-04 | 5.542e-04 | 4.657e-04 | 9.923e-04 | 1.873e-03 | fastDFE |
 | hky2 | R6 | kingman | 4.388e-04 | 6.190e-04 | 5.135e-04 | 1.103e-03 | 2.099e-03 | Ancestree |
-| hky2 | R6 | kingman | nan | nan | nan | nan | nan | fastDFE |
 | hky2 | R6 | adaptive | 4.284e-04 | 6.187e-04 | 5.131e-04 | 1.103e-03 | 2.099e-03 | Ancestree |
-| hky2 | R6 | adaptive | nan | nan | nan | nan | nan | fastDFE |
 | gtr | JC | kingman | 3.744e-04 | 5.283e-04 | 4.452e-04 | 9.567e-04 | 1.823e-03 | Ancestree |
 | gtr | JC | kingman | 3.268e-04 | 4.762e-04 | 4.059e-04 | 8.609e-04 | 1.624e-03 | fastDFE |
 | gtr | JC | adaptive | 3.654e-04 | 5.283e-04 | 4.452e-04 | 9.566e-04 | 1.823e-03 | Ancestree |
@@ -316,9 +310,7 @@ fastDFE uses the same naming.
 | gtr | K2 | adaptive | 3.654e-04 | 5.285e-04 | 4.452e-04 | 9.568e-04 | 1.824e-03 | Ancestree |
 | gtr | K2 | adaptive | 3.268e-04 | 4.764e-04 | 4.058e-04 | 8.610e-04 | 1.624e-03 | fastDFE |
 | gtr | R6 | kingman | 3.745e-04 | 5.284e-04 | 4.453e-04 | 9.565e-04 | 1.824e-03 | Ancestree |
-| gtr | R6 | kingman | nan | nan | nan | nan | nan | fastDFE |
 | gtr | R6 | adaptive | 3.653e-04 | 5.282e-04 | 4.450e-04 | 9.564e-04 | 1.823e-03 | Ancestree |
-| gtr | R6 | adaptive | nan | nan | nan | nan | nan | fastDFE |
 
 ## Fitted κ vs simulation truth (K2 model cells)
 
