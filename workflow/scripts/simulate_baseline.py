@@ -62,6 +62,10 @@ except NameError:
 # as one monolithic sim, but each chunk's downstream inference is a small
 # parallel job. chunk_idx=None keeps the original single-sim behaviour (B6).
 if chunk_idx is not None:
+    # Ancestry seeds take seed + [0, n_chunks), mutation seeds
+    # seed + 100 + [0, n_chunks), disjoint only up to 100 chunks.
+    if n_chunks > 100:
+        raise ValueError(f"n_chunks={n_chunks} > 100 would reuse seeds across chunks")
     length = length / n_chunks
     anc_seed = seed + chunk_idx
     mut_seed = seed + 100 + chunk_idx

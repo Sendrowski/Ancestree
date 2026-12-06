@@ -26,7 +26,7 @@
 //                               picks 1 haploid sample per outgroup pop.
 //
 // Outgroup populations are kept small (N_E_OUT diploids) and selection
-// is silenced inside them via fitnessEffect callbacks: only p0 sees the
+// is silenced inside them via a mutationEffect callback: only p0 sees the
 // gamma DFE, so the three outgroup branches drift neutrally — exactly
 // the OutgroupLadderTree's assumption.
 //
@@ -94,12 +94,12 @@ initialize() {
 }
 
 // ---- Neutral evolution in all three outgroup lineages. Selection only
-// applies to p0 (the ingroup). Forward-referencing p1/p2 in the
-// fitnessEffect filter is OK — SLiM parses the callback at script load
-// and only fires it once the named subpop exists.
-fitnessEffect(p1) { return 1.0; }
-fitnessEffect(p2) { return 1.0; }
-fitnessEffect(p3) { return 1.0; }
+// applies to p0 (the ingroup): m1 is neutralised in every other subpop.
+mutationEffect(m1) {
+    if (subpop.id != 0)
+        return 1.0;
+    return effect;
+}
 
 // ---- Sample at the end of the run (gen T_END). All living individuals
 // are samples in the tree sequence; the downstream recap+mutate script

@@ -10,8 +10,9 @@ Writes:
 - a ``.trees`` file (Ancestree's ARG-mode kernel reads this directly)
 - a ``.vcf`` file (fastDFE consumes via cyvcf2)
 - a ``.fasta`` file (fastDFE needs it for ``n_target_sites`` calibration —
-  every position carries the simulated ancestral state at polymorphic
-  positions and a uniformly random base at monomorphic positions)
+  FASTA base ``p`` (1-based) is the base at VCF ``POS`` ``p``: the simulated
+  ancestral state at variant sites, and a base drawn from the mutation
+  model's equilibrium frequencies elsewhere)
 - a ``meta.json`` carrying the ingroup + outgroup sample ids
   (outgroup_names is closest-first by ascending split-time)
 
@@ -71,6 +72,7 @@ if sim_model == "HKY":
     kappa_sim = float(sim_spec["kappa"])
     mutation_model = msprime.HKY(kappa=kappa_sim)
     sim_model_meta = {"model": "HKY", "kappa": kappa_sim}
+    pi_fasta = None  # msprime's HKY default, uniform
 elif sim_model == "GTR":
     rates_sim = [float(r) for r in sim_spec["rates"]]
     pi_sim = [float(p) for p in sim_spec["pi"]]
@@ -82,6 +84,7 @@ elif sim_model == "GTR":
         relative_rates=rates_sim, equilibrium_frequencies=pi_sim,
     )
     sim_model_meta = {"model": "GTR", "rates": rates_sim, "pi": pi_sim}
+    pi_fasta = pi_sim
 else:
     raise ValueError(f"unknown sim model {sim_model!r}")
 
@@ -164,9 +167,10 @@ with open(out_vcf, "w", encoding="utf-8") as f:
     ts.write_vcf(f)
 
 rng = np.random.default_rng(seed)
-seq = rng.choice(list("ACGT"), size=int(ts.sequence_length)).astype("U1")
+seq = rng.choice(list("ACGT"), size=int(ts.sequence_length), p=pi_fasta).astype("U1")
+# ts.write_vcf writes the site position as POS, the 1-based FASTA coordinate.
 for site in ts.sites():
-    idx = int(site.position)
+    idx = int(site.position) - 1
     if 0 <= idx < len(seq) and site.ancestral_state in STATES:
         seq[idx] = site.ancestral_state
 with open(out_fasta, "w", encoding="utf-8") as f:

@@ -21,9 +21,7 @@
 //
 // Selection (the gamma DFE on m1) acts ONLY in p0: a single
 // ``mutationEffect(m1)`` callback neutralises m1 in every non-p0 subpop, so
-// the outgroup branches drift neutrally regardless of how many there are
-// (this replaces the per-pop ``fitnessEffect(pX)`` callbacks of the
-// 3-outgroup recipe, which could not scale to a variable N).
+// the outgroup branches drift neutrally regardless of how many there are.
 //
 // Parameters injected from snakemake via -d on the SLiM command line:
 //   SEED        — random seed (integer)
@@ -82,7 +80,7 @@ initialize() {
 // ticks T_END - SPLITS[k-1]. SLiM 5 requires an explicit end tick on the
 // range, so we cap at T_END.
 2:T_END early() {
-    for (k in 1:(NOUT - 1)) {
+    for (k in seqLen(NOUT - 1) + 1) {
         if (community.tick == (T_END - asInteger(SPLITS[k - 1])))
             sim.addSubpopSplit("p" + k, asInteger(N_E_OUT), p0);
     }

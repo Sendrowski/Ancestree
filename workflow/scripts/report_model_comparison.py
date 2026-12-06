@@ -228,16 +228,22 @@ baseline_para = (
 
 # ---------- Truth-vs-fitted outgroup divergences (subs/site).
 #
-# ``fitted_outgroup_divergence`` is the genetic divergence (in subs/site)
-# between the ingroup and each outgroup, i.e. the sum of the two branches
-# descending from their most-recent common ancestor. For outgroup ``k`` that
-# ancestor is the split at time ``T_k`` (generations), along which each
-# lineage accrues ``mu * T_k`` mutation events, of which a fraction ``rho``
-# change the state, so the pairwise divergence is ``2 * mu * T_k * rho``
-# substitutions per site — the units the fitted branch rates carry.
+# ``fitted_outgroup_divergence`` is the ladder path length (in subs/site)
+# from the ingroup MRCA ``I`` to outgroup ``k``. In the true genealogy that
+# path climbs from ``I`` (age ``t_I``) to the node joining outgroup ``k``
+# (age ``T_k + W_k``, with ``W_k`` the coalescence wait in the ancestral
+# population after the split at ``T_k`` generations) and back down to the
+# outgroup tip, so it spans ``2 (T_k + W_k) - t_I`` generations. With haploid
+# samples, ``E[W_k] = 2 N`` for ancestral diploid size ``N`` and
+# ``E[t_I] = 4 N_in (1 - 1/n)`` for ``n`` ingroup haplotypes in a population
+# of diploid size ``N_in``. Each generation carries ``mu`` mutation events per
+# site, of which a fraction ``rho`` change the state.
 
 _split_times = sim_config.get("outgroup_split_times")
 _mu_sim = sim_config.get("mu")
+_pop_size = sim_config.get("pop_size")
+_ingroup_pop_size = sim_config.get("ingroup_pop_size", _pop_size)
+_n_ingroup = sim_config.get("n_ingroup")
 _kappa_sim_cfg = sim_config.get("kappa")
 _pi_sim_cfg = sim_config.get("equilibrium_frequencies")
 _rho_sim = None
@@ -245,6 +251,7 @@ _truth_divergence = None
 if (
     _split_times is not None and _mu_sim is not None
     and _kappa_sim_cfg is not None and _pi_sim_cfg is not None
+    and _pop_size is not None and _n_ingroup is not None
     and len(_split_times) >= 3
 ):
     T1, T2, T3 = (float(x) for x in _split_times[:3])
@@ -253,10 +260,10 @@ if (
         kappa=float(_kappa_sim_cfg),
         equilibrium_frequencies=[float(x) for x in _pi_sim_cfg],
     ))
-    _truth_divergence = (
-        2 * T1 * mu * _rho_sim,  # I → O_1
-        2 * T2 * mu * _rho_sim,  # I → O_2
-        2 * T3 * mu * _rho_sim,  # I → O_3
+    _wait = 4.0 * float(_pop_size)
+    _t_I = 4.0 * float(_ingroup_pop_size) * (1.0 - 1.0 / int(_n_ingroup))
+    _truth_divergence = tuple(
+        (2.0 * T + _wait - _t_I) * mu * _rho_sim for T in (T1, T2, T3)
     )
 
 
@@ -264,13 +271,18 @@ truth_table = ""
 if _truth_divergence is not None:
     truth_table = "## Fitted vs truth outgroup divergences (subs/site)\n\n"
     truth_table += (
-        "Truth is the ingroup-to-outgroup genetic divergence, the sum of the\n"
-        "two branches from their split: ``2 * mu * T_k * rho`` subs/site,\n"
-        "where ``rho`` is the expected number of substitutions per mutation\n"
+        "Truth is the expected path length from the ingroup MRCA to outgroup\n"
+        "``k``, ``(2 T_k + 4 N - 4 N_in (1 - 1/n)) * mu * rho`` subs/site:\n"
+        "the split time ``T_k`` plus the ancestral coalescence wait ``2 N``,\n"
+        "counted on both sides of the join, less the ingroup MRCA age\n"
+        "``4 N_in (1 - 1/n)`` for ``n`` ingroup haplotypes. ``rho`` is the\n"
+        "expected number of substitutions per mutation\n"
         "event under the simulating model. ``msprime`` scales its transition\n"
         "matrix by the largest row sum, so a mutation event leaves the state\n"
         "unchanged with probability ``P_ii`` and ``rho <= 1``. For our sim\n"
         f"``(T_1, T_2, T_3) = ({T1:.3g}, {T2:.3g}, {T3:.3g})`` gen,\n"
+        f"``N = {float(_pop_size):.3g}``, ``N_in = {float(_ingroup_pop_size):.3g}``, "
+        f"``n = {int(_n_ingroup)}``,\n"
         f"``μ = {mu:.3g}`` per gen and ``rho = {_rho_sim:.4f}`` → divergences\n"
         f"``[{_truth_divergence[0]:.4f}, {_truth_divergence[1]:.4f}, "
         f"{_truth_divergence[2]:.4f}]`` subs/site.\n\n"
