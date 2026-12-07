@@ -1781,7 +1781,7 @@ def test_a_list_source_is_written_from_the_sites(tmp_path):
 
     tree = OutgroupLadderTree(["i0"], ["o1", "o2"])
     site = Site(chrom="1", pos=1, alleles=("A",),
-                tip_alleles={"x": "A", "o1": "A", "o2": "A"})
+                tip_alleles={"x": "A", "o1": "A", "o2": "A", "i0": "A"})
     inf = FixedTreeInference(
         [site], JC69(), _no_counts(), tree=tree, fit_required=False,
     )

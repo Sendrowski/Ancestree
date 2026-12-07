@@ -3166,7 +3166,8 @@ class FixedTreeInference(Inference):
 
         An outgroup id or a tip of a tree used as given matches a tip id
         exactly. An ingroup id also matches the individual a tip belongs to,
-        and an ingroup the panel carries none of is the outgroup-only mode. An
+        and an ingroup the panel carries none of is the outgroup-only mode when
+        every haplotype of the panel belongs to an outgroup individual. An
         empty panel is not checked.
 
         :param ingroup_samples: Named ingroup ids, or ``None``.
@@ -3180,9 +3181,12 @@ class FixedTreeInference(Inference):
         named_in_panel = _by_individual(panel)
         ingroup = list(ingroup_samples or ())
         missing_in = [s for s in ingroup if s not in named_in_panel]
+        outgroups = _by_individual(outgroup_samples or ())
+        outgroup_only = len(missing_in) == len(ingroup) and all(
+            _named(t, outgroups) for t in panel)
         missing = {
             "outgroup": [s for s in outgroup_samples or () if s not in panel],
-            "ingroup": [] if len(missing_in) == len(ingroup) else missing_in,
+            "ingroup": [] if outgroup_only else missing_in,
             "tree tip": sorted(t for t in tips if t not in panel),
         }
         clauses = [f"{kind} {ids[:6]}{' ...' if len(ids) > 6 else ''}"

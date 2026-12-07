@@ -97,3 +97,25 @@ def test_an_ingroup_the_panel_never_carries_is_accepted():
         outgroup_samples=["o0", "o1"], n_target_sites=1000,
         fit_required=False, progress=False)
     assert inf.tree.ingroup_samples == ("i0", "i1")
+
+
+def test_an_ingroup_naming_no_sample_of_a_wider_panel_is_rejected():
+    """An ingroup naming none of the panel's other haplotypes is a mistake.
+
+    A wrong-case ``["I0", "I1"]`` against ``i0_h0`` .. ``i1_h1`` ran with an
+    empty ingroup, its posteriors 0.786 from the intended run on the demo
+    panel. The other haplotype of an outgroup individual is not ingroup, so
+    a panel of outgroup individuals alone stays the outgroup-only mode.
+    """
+    tips = ["o0_h0", "o0_h1", "o1_h0", "o1_h1", "i0_h0", "i0_h1", "i1_h0",
+            "i1_h1"]
+
+    def run(panel):
+        return anc.FixedTreeInference(
+            _sites(panel), anc.JC69(), ingroup_samples=["I0", "I1"],
+            outgroup_samples=["o0_h0", "o1_h0"], n_target_sites=1000,
+            fit_required=False, progress=False)
+
+    with pytest.raises(ValueError, match=r"ingroup \['I0', 'I1'\]"):
+        run(tips)
+    assert run(tips[:4]).tree.ingroup_samples == ("I0", "I1")
