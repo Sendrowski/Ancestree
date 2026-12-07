@@ -135,3 +135,25 @@ def test_a_tree_sequence_truth_is_keyed_on_the_vcf_position():
                if not line.startswith("#")]
     assert list(Grade._truth_mapping(ts)) == vcf_pos
     assert sorted(Grade.truth_at_focal(ts)) == vcf_pos
+
+
+def test_a_truth_with_sites_rounding_to_one_position_is_refused():
+    """Two sites rounding to one position cannot both be keyed by it, so the
+    truth refuses them rather than keep only the later site's allele."""
+    import tskit
+
+    from ancestree.posterior import Grade
+
+    tables = tskit.TableCollection(sequence_length=10)
+    tables.nodes.add_row(flags=tskit.NODE_IS_SAMPLE, time=0)
+    tables.nodes.add_row(flags=tskit.NODE_IS_SAMPLE, time=0)
+    tables.nodes.add_row(time=1)
+    tables.edges.add_row(0, 10, 2, 0)
+    tables.edges.add_row(0, 10, 2, 1)
+    tables.sites.add_row(position=3.2, ancestral_state="A")
+    tables.sites.add_row(position=3.4, ancestral_state="C")
+    ts = tables.tree_sequence()
+    with pytest.raises(ValueError, match="round to the position"):
+        Grade._truth_mapping(ts)
+    with pytest.raises(ValueError, match="round to the position"):
+        Grade.truth_at_focal(ts)

@@ -240,14 +240,16 @@ class Grade:
             the alleles at the ARG root.
         :return: The mapping, positions as integers, a tree sequence's
             rounded to the nearest integer.
+        :raises ValueError: If two sites of a tree sequence round to one
+            position.
         """
         import tskit
 
         from ancestree.sites import Site
 
         if isinstance(truth, tskit.TreeSequence):
-            return {Site._tskit_pos(s.position, truth.sequence_length):
-                    s.ancestral_state for s in truth.sites()}
+            return Grade._by_position(truth, [
+                (s.position, s.ancestral_state) for s in truth.sites()])
         if isinstance(truth, Mapping):
             return {int(k): v for k, v in truth.items()}
         return {int(k): v for k, v in truth}
@@ -284,8 +286,8 @@ class Grade:
             of ``ts`` and not in that of any inference. ``None`` reads the
             individual names of ``ts``.
         :return: ``{position: allele}`` over every site of ``ts``.
-        :raises ValueError: If a named sample matches no sample of ``ts``, or
-            is named in both lists.
+        :raises ValueError: If a named sample matches no sample of ``ts``, is
+            named in both lists, or two sites round to one position.
         """
         from ancestree.focal import FocalNode
         from ancestree.sites import Site, _by_individual, _named, _resolve_panel
@@ -311,7 +313,7 @@ class Grade:
             ts, {s: sample_map[s] for s in panel})
         nodes = tuple(int(sample_map[s]) for s in ingroup)
 
-        out: dict[int, str] = {}
+        out: list[tuple[float, str]] = []
         for tree in ts.trees():
             sites = list(tree.sites())
             if not sites:
@@ -325,7 +327,27 @@ class Grade:
                     allele = Grade._allele_at(tree, site, int(tree.root), 0.0)
                 else:
                     allele = site.ancestral_state
-                out[Site._tskit_pos(site.position, ts.sequence_length)] = allele
+                out.append((site.position, allele))
+        return Grade._by_position(ts, out)
+
+    @staticmethod
+    def _by_position(ts: "tskit.TreeSequence",
+                     alleles: "list[tuple[float, str]]") -> dict[int, str]:
+        """``{position: allele}`` at the rounded site positions of ``ts``.
+
+        :param ts: The tree sequence the positions come from.
+        :param alleles: ``(site position, allele)`` pairs.
+        :return: The mapping.
+        :raises ValueError: If two sites round to one position.
+        """
+        from ancestree.sites import Site
+
+        out = {Site._tskit_pos(p, ts.sequence_length): a for p, a in alleles}
+        if len(out) < len(alleles):
+            raise ValueError(
+                f"{len(alleles) - len(out)} site(s) of the truth round to the "
+                f"position of another, so their truths cannot be told apart. "
+                f"Simulate with msprime's discrete_genome=True.")
         return out
 
     @staticmethod
