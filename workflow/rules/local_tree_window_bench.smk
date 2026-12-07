@@ -257,15 +257,13 @@ rule plot_local_tree_appendix_figs:
 
 
 # =========================================================================
-# Appendix outgroup comparison. The same three local-tree benchmarks, run with
-# an outgroup ladder for n_out in {1, 3}, showing that a single outgroup already
-# makes ancestral-allele recovery robust (ingroup-only, n_out=0, is the worst
-# case shown in the main text). One shared deep 3-outgroup ladder sim is subset
-# to n_out outgroups per cell (demography as in simulate_baseline), and the
-# Brier is scored over the ingroup-polymorphic sites, matching the n_out=0
-# figures. Data generation (per-n_out aggregation JSONs) is kept separate from
-# the three side-by-side comparison plots.
-LT_OG_NOUTS = ["1", "3"]
+# Appendix outgroup comparison. The same local-tree benchmarks, run on one
+# shared 3-outgroup ladder sim subset to n_out in {0, 1, 3} outgroups per cell
+# (demography as in simulate_baseline), so the outgroup effect is measured
+# within one simulation. The Brier is scored over the ingroup-polymorphic
+# sites for every n_out. Data generation (per-n_out aggregation JSONs) is kept
+# separate from the side-by-side comparison plots.
+LT_OG_NOUTS = ["0", "1", "3"]
 LT_OG_SPLIT_TIMES = [3e5, 9e5, 1.5e6]
 # Pinned to 20 Mb: the appendix outgroup benchmark stays smaller than the
 # 100 Mb main-text sim, since a deeper sim would be dominated by
@@ -302,7 +300,7 @@ rule infer_local_tree_window_og_cell:
         switch = "0.0",
         n_out = lambda wc: wc.n_out,
     wildcard_constraints:
-        n_out = r"[13]",
+        n_out = r"[013]",
         window = r"\d+snp",
         rec = r"[0-9.]+",
     threads: 8
@@ -331,7 +329,7 @@ rule infer_local_tree_window_og_mu_cell:
         switch = "0.0",
         n_out = lambda wc: wc.n_out,
     wildcard_constraints:
-        n_out = r"[13]",
+        n_out = r"[013]",
         mu = r"[0-9.]+",
     threads: 8
     resources:
@@ -359,7 +357,7 @@ rule infer_local_tree_window_og_switch_cell:
         switch = lambda wc: wc.switch,
         n_out = lambda wc: wc.n_out,
     wildcard_constraints:
-        n_out = r"[13]",
+        n_out = r"[013]",
         switch = r"[0-9.]+",
     threads: 8
     resources:
@@ -387,7 +385,7 @@ rule infer_local_tree_window_og_ceiling:
         switch = "0.0",
         n_out = lambda wc: wc.n_out,
     wildcard_constraints:
-        n_out = r"[13]",
+        n_out = r"[013]",
     threads: 8
     resources:
         # The ensemble's scratch is bounded by _ensemble.MAX_SCRATCH_BYTES, so
@@ -433,7 +431,7 @@ rule report_local_tree_window_og:
         switch_specs = LT_WINDOW_SWITCH_SPECS,
         default_window = LT_WINDOW_DEFAULT_WINDOW,
     wildcard_constraints:
-        n_out = r"[13]",
+        n_out = r"[013]",
     conda:
         "../envs/bench.yml"
     script:
@@ -452,7 +450,7 @@ rule report_local_tree_genealogy_og_shard:
         n_out = lambda wc: int(wc.n_out),
         shard = lambda wc: wc.shard,
     wildcard_constraints:
-        n_out = r"[13]",
+        n_out = r"[013]",
         shard = r"[0-9]+|tsinfer",
     threads: 4
     resources:
@@ -479,7 +477,7 @@ rule report_local_tree_genealogy_og:
     params:
         n_out = lambda wc: int(wc.n_out),
     wildcard_constraints:
-        n_out = r"[13]",
+        n_out = r"[013]",
     conda:
         "../envs/tsinfer.yml"
     script:
@@ -503,7 +501,7 @@ rule plot_local_tree_scans_comparison:
 
 
 rule plot_local_tree_genealogy_comparison:
-    """Fig: genealogy recovery, n_out=1 | n_out=3, shared y, legend below."""
+    """Fig: genealogy recovery, one panel per n_out, shared y, legend below."""
     input:
         window = expand(REPORTS + "/local_tree_window_og{n_out}.json", n_out=LT_OG_NOUTS),
         genealogy = expand(REPORTS + "/local_tree_genealogy_og{n_out}.json", n_out=LT_OG_NOUTS),

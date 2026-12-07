@@ -35,6 +35,7 @@ from ancestree.local_tree_inference import (LocalTreeBuilder,
                                             LocalTreeInference)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _robustness_common import _evenly_spread_outgroups  # noqa: E402
 from _truth import site_truths  # noqa: E402
 
 #: Members drawn per window for the ensemble Brier. Matches the
@@ -81,29 +82,23 @@ node_for_name = {v: k for k, v in name_for_node.items()}
 truth_states = {pos: t.at_ingroup_mrca for pos, t in site_truths(
     ts, [node_for_name[n] for n in ingroup_names]).items()}
 
-# Outgroup ladder: n_out=0 keeps the ingroup-only panel. N_out>0 adds the
-# evenly-spread outgroups to both the inferred and the (simplified) true
-# tree, so sample indices align. TMRCA pairs are always drawn among the
-# ingroup (indices 0..n_ing-1, since keep_names lists the ingroup first).
-if n_out > 0:
-    from _robustness_common import _evenly_spread_outgroups  # noqa: E402
-    _ordered = sorted(meta["outgroups_by_pop"].keys(), key=lambda s: int(s.split("_")[1]))
-    _all_og = [nm for p in _ordered for nm in meta["outgroups_by_pop"][p]]
-    keep_names = ingroup_names + _evenly_spread_outgroups(_all_og, n_out)
-    truth_ts = ts.simplify(samples=[node_for_name[x] for x in keep_names],
-                           filter_sites=False)
-else:
-    keep_names = ingroup_names
-    truth_ts = ts
+# The kept panel is the ingroup plus n_out evenly-spread outgroups (none for
+# n_out=0), in both the inferred and the simplified true tree, so sample
+# indices align. TMRCA pairs are always drawn among the ingroup (indices
+# 0..n_ing-1, since keep_names lists the ingroup first).
+_ordered = sorted(meta["outgroups_by_pop"].keys(), key=lambda s: int(s.split("_")[1]))
+_all_og = [nm for p in _ordered for nm in meta["outgroups_by_pop"][p]]
+keep_names = ingroup_names + _evenly_spread_outgroups(_all_og, n_out)
+truth_ts = ts.simplify(samples=[node_for_name[x] for x in keep_names],
+                       filter_sites=False)
 keep_set = set(keep_names)
 ingroup_set = set(ingroup_names)
 n_keep = len(keep_names)
 
-# Build the (perfectly phased, well-specified) Site stream once. With outgroups
-# the genealogy Brier is scored over the ingroup-polymorphic sites (same target
-# as the n_out=0 figures), and sites monomorphic among the kept panel are
-# dropped (they carry no genealogy signal and would bloat the builder).
-ingroup_poly: "set[int] | None" = None if n_out <= 0 else set()
+# Build the (perfectly phased, well-specified) Site stream once. The genealogy
+# Brier is scored over the ingroup-polymorphic sites, and sites monomorphic
+# among the kept panel are dropped (they carry no genealogy signal).
+ingroup_poly: "set[int]" = set()
 sites: list[Site] = []
 for v in ts.variants():
     pos = int(v.site.position)
@@ -112,11 +107,10 @@ for v in ts.variants():
     tip_alleles = {name_for_node[int(node)]: v.alleles[v.genotypes[j]]
                    for j, node in enumerate(ts.samples())
                    if name_for_node[int(node)] in keep_set}
-    if n_out > 0:
-        if len({tip_alleles[nm] for nm in ingroup_names}) > 1:
-            ingroup_poly.add(pos)
-        if len(set(tip_alleles.values())) < 2:
-            continue  # monomorphic among the kept panel
+    if len({tip_alleles[nm] for nm in ingroup_names}) > 1:
+        ingroup_poly.add(pos)
+    if len(set(tip_alleles.values())) < 2:
+        continue  # monomorphic among the kept panel
     sites.append(Site(chrom="1", pos=pos, alleles=tuple(v.alleles),
                       tip_alleles=tip_alleles))
 print(f"genealogy bench: {len(sites):,} sites, n_keep={n_keep} (n_out={n_out})", flush=True)
@@ -198,12 +192,11 @@ def _metrics_vs_truth(inf_ts) -> dict:
 
 def _brier_of_posteriors(stream) -> float:
     """Mean genealogy Brier over a ``(Site, Posterior)`` stream, scored against
-    the true ancestral state on the same target sites as the figures (ingroup-
-    polymorphic when ``n_out>0``)."""
+    the true ancestral state on the ingroup-polymorphic sites."""
     s = n = 0
     for site, post in stream:
         pos = int(site.pos)
-        if ingroup_poly is not None and pos not in ingroup_poly:
+        if pos not in ingroup_poly:
             continue
         t = truth_states.get(pos)
         if t not in STATES:
@@ -258,9 +251,8 @@ def _tsinfer_recovery() -> dict:
     fixed. A site whose state there is neither of its two alleles cannot be
     oriented and is left out of tsinfer's input."""
     import tsinfer
-    # Build from the kept panel (truth_ts is the ingroup, plus the n_out
-    # outgroups when n_out>0. It equals ts for n_out=0), so the tsinfer samples
-    # align with the local-tree builder's and with truth_ts for the metrics.
+    # Build from the kept panel (truth_ts), so the tsinfer samples align with
+    # the local-tree builder's and with truth_ts for the metrics.
     orient = {pos: t.graded for pos, t in site_truths(
         ts, [node_for_name[n] for n in ingroup_names],
         [node_for_name[n] for n in keep_names]).items()}

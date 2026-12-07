@@ -52,55 +52,38 @@ except NameError:
     n_outgroup_pops = 0
     outgroup_split_times = []
 
-outgroups_by_pop: "dict[str, list[str]]" = {}
-if n_outgroup_pops <= 0:
-    # Single neutral panmictic population, one haploid sample per individual
-    # (ploidy=1 → tskit ind ↔ haplotype 1:1, matching the other sims).
-    ts = msprime.sim_ancestry(
-        samples=n_ingroup,
-        sequence_length=length,
-        recombination_rate=rec_rate,
-        population_size=pop_size,
-        ploidy=1,
-        random_seed=seed,
-    )
-    ts = msprime.sim_mutations(ts, rate=mu, model=msprime.JC69(), random_seed=seed)
-    ingroup_names = [f"tsk_{ind.id}" for ind in ts.individuals()]
-else:
-    # Ingroup plus an outgroup ladder: outgroup_k diverges from the ancestor
-    # of (ingroup + outgroups 1..k-1) at outgroup_split_times[k-1], one
-    # haploid sample per outgroup population (mirrors simulate_baseline).
-    assert len(outgroup_split_times) == n_outgroup_pops
-    assert outgroup_split_times == sorted(outgroup_split_times)
-    dem = msprime.Demography()
-    dem.add_population(name="ingroup", initial_size=pop_size)
-    for k in range(1, n_outgroup_pops + 1):
-        dem.add_population(name=f"outgroup_{k}", initial_size=pop_size)
-    dem.add_population(name="anc_root", initial_size=pop_size)
-    chain = ["ingroup"]
-    for k in range(1, n_outgroup_pops + 1):
-        anc = "anc_root" if k == n_outgroup_pops else f"anc_{k}"
-        if anc != "anc_root":
-            dem.add_population(name=anc, initial_size=pop_size)
-        dem.add_population_split(time=outgroup_split_times[k - 1], ancestral=anc,
-                                 derived=[chain[-1], f"outgroup_{k}"])
-        chain.append(anc)
-    samples = [msprime.SampleSet(n_ingroup, population="ingroup", ploidy=1)]
-    for k in range(1, n_outgroup_pops + 1):
-        samples.append(msprime.SampleSet(1, population=f"outgroup_{k}", ploidy=1))
-    ts = msprime.sim_ancestry(samples=samples, demography=dem,
-                              sequence_length=length, recombination_rate=rec_rate,
-                              random_seed=seed)
-    ts = msprime.sim_mutations(ts, rate=mu, model=msprime.JC69(), random_seed=seed)
-    pop_name = {p.id: p.metadata.get("name", f"pop_{p.id}") for p in ts.populations()}
-    ingroup_names = []
-    outgroups_by_pop = {f"outgroup_{k}": [] for k in range(1, n_outgroup_pops + 1)}
-    for ind in ts.individuals():
-        nm = pop_name[ts.node(int(ind.nodes[0])).population]
-        if nm == "ingroup":
-            ingroup_names.append(f"tsk_{ind.id}")
-        elif nm.startswith("outgroup_"):
-            outgroups_by_pop[nm].append(f"tsk_{ind.id}")
+# Ingroup plus an outgroup ladder: outgroup_k diverges from the ancestor of
+# (ingroup + outgroups 1..k-1) at outgroup_split_times[k-1] generations. Every
+# population has pop_size haploid genomes and every sample is one haploid
+# individual (ploidy=1 in both the samples and the coalescent time scale), so
+# the ingroup's diversity is 2 * pop_size * mu with or without outgroups.
+assert len(outgroup_split_times) == n_outgroup_pops
+assert outgroup_split_times == sorted(outgroup_split_times)
+dem = msprime.Demography()
+dem.add_population(name="ingroup", initial_size=pop_size)
+for k in range(1, n_outgroup_pops + 1):
+    dem.add_population(name=f"outgroup_{k}", initial_size=pop_size)
+chain = ["ingroup"]
+for k in range(1, n_outgroup_pops + 1):
+    anc = "anc_root" if k == n_outgroup_pops else f"anc_{k}"
+    dem.add_population(name=anc, initial_size=pop_size)
+    dem.add_population_split(time=outgroup_split_times[k - 1], ancestral=anc,
+                             derived=[chain[-1], f"outgroup_{k}"])
+    chain.append(anc)
+samples = {"ingroup": n_ingroup, **{f"outgroup_{k}": 1 for k in range(1, n_outgroup_pops + 1)}}
+ts = msprime.sim_ancestry(samples=samples, demography=dem, ploidy=1,
+                          sequence_length=length, recombination_rate=rec_rate,
+                          random_seed=seed)
+ts = msprime.sim_mutations(ts, rate=mu, model=msprime.JC69(), random_seed=seed)
+pop_name = {p.id: p.metadata["name"] for p in ts.populations()}
+ingroup_names = []
+outgroups_by_pop = {f"outgroup_{k}": [] for k in range(1, n_outgroup_pops + 1)}
+for ind in ts.individuals():
+    nm = pop_name[ts.node(int(ind.nodes[0])).population]
+    if nm == "ingroup":
+        ingroup_names.append(f"tsk_{ind.id}")
+    else:
+        outgroups_by_pop[nm].append(f"tsk_{ind.id}")
 
 meta = {
     "ingroup_names": ingroup_names,

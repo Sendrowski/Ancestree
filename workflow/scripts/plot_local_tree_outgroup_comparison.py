@@ -1,8 +1,7 @@
 """One local-tree appendix comparison figure: the same benchmark plot drawn
-side by side for n_out = 1 (left) and n_out = 3 (right) with a shared y-axis,
-showing how a single outgroup already makes ancestral-allele recovery robust.
+side by side, one panel per outgroup count n_out, with a shared y-axis.
 
-``which`` selects the plot, mirroring the n_out = 0 main-text figures:
+``which`` selects the plot, mirroring the ingroup-only main-text figures:
 
 - ``scans``      -- window size and the rate / phasing misspecification scans
                     on one axes per outgroup count, laid out as in the
@@ -12,8 +11,8 @@ showing how a single outgroup already makes ancestral-allele recovery robust.
 - ``genealogy``  -- genealogy-recovery metrics vs. window size. The legend is
                     placed below the panels.
 
-The Brier score is computed over the ingroup-polymorphic sites (the same
-target as the n_out = 0 figures), so the panels are directly comparable.
+The Brier score is computed over the ingroup-polymorphic sites of one shared
+simulation for every n_out, so the panels are directly comparable.
 
 Reads the per-n_out aggregation JSONs (``window_jsons`` and, for ``genealogy``,
 ``gen_jsons``), built by the report rules. Runs no inference.
@@ -38,11 +37,9 @@ try:
     out_pdf = str(snakemake.output.pdf)  # type: ignore[name-defined]
 except NameError:
     which = "accuracy"
-    n_outs = [1, 3]
-    window_jsons = ["results/data/local_tree_window_og1.json",
-                    "results/data/local_tree_window_og3.json"]
-    gen_jsons = ["results/data/local_tree_genealogy_og1.json",
-                 "results/data/local_tree_genealogy_og3.json"]
+    n_outs = [0, 1, 3]
+    window_jsons = [f"results/reports/local_tree_window_og{n}.json" for n in n_outs]
+    gen_jsons = [f"results/reports/local_tree_genealogy_og{n}.json" for n in n_outs]
     out_pdf = f"reports/manuscripts/latex/figures/bench_local_tree_{which}_outgroups.pdf"
 
 
@@ -133,7 +130,7 @@ def _genealogy(axL, gen, wb):
 
 
 if which == "scans":
-    fig, axes = plt.subplots(1, 2, figsize=(11.4, 3.4), sharey=True)
+    fig, axes = plt.subplots(1, len(n_outs), figsize=(5.0 * len(n_outs), 3.4), sharey=True)
     fig.subplots_adjust(top=0.76, bottom=0.30, wspace=0.10)
     handles = labels = None
     for col, (ax, wb, n_out) in enumerate(zip(axes, wbs, n_outs)):
@@ -150,7 +147,7 @@ if which == "scans":
     fig.savefig(out_pdf, bbox_inches="tight")
     print(f"wrote {out_pdf}")
 elif which == "rate":
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 2.7), sharey=True)
+    fig, axes = plt.subplots(1, len(n_outs), figsize=(4.8 * len(n_outs), 2.7), sharey=True)
     handles = None
     for col, (ax, wb, n_out) in enumerate(zip(axes, wbs, n_outs)):
         axt = _rate(ax, wb)
@@ -164,7 +161,7 @@ elif which == "rate":
     fig.tight_layout(rect=(0, 0.10, 1, 1))
 
 elif which == "accuracy":
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.2), sharey=True)
+    fig, axes = plt.subplots(1, len(n_outs), figsize=(4.8 * len(n_outs), 3.2), sharey=True)
     axRs, handles = [], None
     for col, (ax, wb, n_out) in enumerate(zip(axes, wbs, n_outs)):
         axR, hs = _accuracy(ax, wb)
@@ -173,20 +170,21 @@ elif which == "accuracy":
         if col == 0:
             ax.set_ylabel("accuracy (higher = better)")
             handles = hs
-        else:
+        elif col == len(n_outs) - 1:
             axR.set_ylabel("mean Brier score (lower = better)")
     axes[0].set_ylim(top=1.0)  # accuracy cannot exceed 1
     rlo = min(min(a.get_ylim()) for a in axRs)
     rhi = max(max(a.get_ylim()) for a in axRs)
     for a in axRs:
         a.set_ylim(rlo, rhi)
-    axRs[0].set_yticklabels([])
+    for a in axRs[:-1]:
+        a.set_yticklabels([])
     fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=8,
                framealpha=0.9, bbox_to_anchor=(0.5, -0.04))
     fig.tight_layout(rect=(0, 0.04, 1, 1))
 
 else:  # genealogy
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.2), sharey=True)
+    fig, axes = plt.subplots(1, len(n_outs), figsize=(4.4 * len(n_outs), 4.2), sharey=True)
     axRs, handles = [], None
     for col, (ax, gen, wb, n_out) in enumerate(zip(axes, gens, wbs, n_outs)):
         axR, hs = _genealogy(ax, gen, wb)
@@ -195,13 +193,14 @@ else:  # genealogy
         if col == 0:
             ax.set_ylabel("metric value")
             handles = hs
-        else:
+        elif col == len(n_outs) - 1:
             axR.set_ylabel(r"Kendall-Colijn ($\times 10^5$ gen.)")
     rlo = min(min(a.get_ylim()) for a in axRs)
     rhi = max(max(a.get_ylim()) for a in axRs)
     for a in axRs:
         a.set_ylim(rlo, rhi)
-    axRs[0].set_yticklabels([])
+    for a in axRs[:-1]:
+        a.set_yticklabels([])
     fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=8,
                framealpha=0.95, bbox_to_anchor=(0.5, -0.11), columnspacing=1.1,
                handlelength=1.6, handletextpad=0.5)

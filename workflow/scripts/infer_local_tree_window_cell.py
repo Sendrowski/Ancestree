@@ -85,25 +85,20 @@ node_for_name = {v: k for k, v in name_for_node.items()}
 truth_by_pos = {pos: t.at_ingroup_mrca for pos, t in site_truths(
     ts, [node_for_name[n] for n in ingroup_names]).items()}
 
-# Outgroup ladder (n_out=0 keeps the ingroup-only behaviour: keep_names is the
-# whole panel and every truth-bearing site is scored). With n_out>0 the kept
-# panel is the ingroup plus the n_out evenly-spread outgroups, and only the
-# ingroup-polymorphic sites are scored, so the target matches the n_out=0 run.
+# The kept panel is the ingroup plus n_out outgroups evenly spread over the
+# simulated ladder (none for n_out=0), and the scored sites are the ingroup-
+# polymorphic ones, so every n_out answers the same question on the same sites.
 ingroup_set = set(ingroup_names)
-if n_out > 0:
-    ordered = sorted(meta["outgroups_by_pop"].keys(), key=lambda s: int(s.split("_")[1]))
-    all_outgroup_names = [nm for p in ordered for nm in meta["outgroups_by_pop"][p]]
-    keep_names = ingroup_names + _evenly_spread_outgroups(all_outgroup_names, n_out)
-    score_pos: "set[int] | None" = set()
-    for v in ts.variants():
-        ing = {v.alleles[v.genotypes[j]] for j, nd in enumerate(ts.samples())
-               if name_for_node[int(nd)] in ingroup_set}
-        if len(ing) > 1:
-            score_pos.add(int(v.site.position))
-else:
-    keep_names = ingroup_names
-    score_pos = None
+ordered = sorted(meta["outgroups_by_pop"].keys(), key=lambda s: int(s.split("_")[1]))
+all_outgroup_names = [nm for p in ordered for nm in meta["outgroups_by_pop"][p]]
+keep_names = ingroup_names + _evenly_spread_outgroups(all_outgroup_names, n_out)
 keep_set = set(keep_names)
+score_pos: "set[int]" = set()
+for v in ts.variants():
+    ing = {v.alleles[v.genotypes[j]] for j, nd in enumerate(ts.samples())
+           if name_for_node[int(nd)] in ingroup_set}
+    if len(ing) > 1:
+        score_pos.add(int(v.site.position))
 
 
 def _score(infer_iter) -> list[tuple[int, float, float]]:
@@ -116,7 +111,7 @@ def _score(infer_iter) -> list[tuple[int, float, float]]:
     recs: list[tuple[int, float, float]] = []
     for site, post in infer_iter:
         pos = int(site.pos)
-        if score_pos is not None and pos not in score_pos:
+        if pos not in score_pos:
             continue
         t = truth_by_pos.get(pos)
         if t is None or t not in STATES:
@@ -134,13 +129,9 @@ t0 = time.perf_counter()
 if rec_rate_spec == "true_arg":
     # True-ARG ceiling: score the genuine simulated genealogy directly
     # (always with the correct mu — this is the reference, not a cell).
-    if n_out > 0:
-        keep_nodes = [node_for_name[n] for n in keep_names]
-        ts_ceil = ts.simplify(samples=keep_nodes, filter_sites=False)
-        sample_map = {n: i for i, n in enumerate(keep_names)}
-    else:
-        ts_ceil = ts
-        sample_map = {f"tsk_{ind.id}": int(ind.nodes[0]) for ind in ts.individuals()}
+    ts_ceil = ts.simplify(samples=[node_for_name[n] for n in keep_names],
+                          filter_sites=False)
+    sample_map = {n: i for i, n in enumerate(keep_names)}
     inf = ARGBasedInference(
         ts_ceil, JC69(), mu=mu_true, sample_map=sample_map,
         # Named for the same reason the local-tree branch names them: the
@@ -172,7 +163,7 @@ else:
         tip_alleles = {name_for_node[int(node)]: v.alleles[v.genotypes[j]]
                        for j, node in enumerate(ts.samples())
                        if name_for_node[int(node)] in keep_set}
-        if n_out > 0 and len(set(tip_alleles.values())) < 2:
+        if len(set(tip_alleles.values())) < 2:
             continue  # monomorphic among the kept panel: carries no signal
         if switch_rate > 0.0:
             for pi, (a, b) in enumerate(dip_pairs):
