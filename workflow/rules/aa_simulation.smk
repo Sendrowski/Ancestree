@@ -186,7 +186,7 @@ rule report_aa_simulation:
     input:
         replicates = expand(f"{DATA}/aa_simulation_summary_seed{{seed}}.json",
                             seed=EPO_SIMULATION_SEEDS),
-        pilot = ancient(f"{REPORTS}/aa_pilot.json"),
+        pilot = f"{REPORTS}/aa_pilot.json",
     output:
         json = f"{REPORTS}/aa_simulation.json",
         md = f"{REPORTS}/aa_simulation.md",
