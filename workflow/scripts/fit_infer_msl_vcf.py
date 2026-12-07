@@ -93,6 +93,41 @@ print(
 )
 
 
+def write_outputs(post_positions: list[int], post_values: list[list[float]], meta: dict):
+    """Write the MAP allele per site, the per-site posteriors and the meta."""
+    for path in (out_anc, out_posteriors, out_meta):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(out_anc, "w", encoding="utf-8") as f:
+        for pos_int, values in zip(post_positions, post_values):
+            f.write(f"{pos_int}\t{int(np.argmax(values))}\n")
+    np.savez_compressed(
+        out_posteriors,
+        pos=np.asarray(post_positions, dtype=np.int32),
+        posterior=np.asarray(post_values, dtype=np.float32).reshape(-1, len(STATES)),
+        alleles=np.asarray(list(STATES)),
+    )
+    with open(out_meta, "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2)
+    print(f"fit_infer_msl_vcf: wrote {len(post_positions):,} sites to {out_anc}, {out_posteriors}, {out_meta}", flush=True)
+
+
+# A chunk without polymorphic sites (the chr1 centromere) has nothing to fit or
+# score, and its outputs are empty.
+if n_total == 0:
+    write_outputs([], [], {
+        "region": region,
+        "n_subsample": n_subsample_w,
+        "seed": seed,
+        "infer_scope": infer_scope,
+        "n_sites_polymorphic_total": 0,
+        "n_sites_in_infer": 0,
+        "n_sites_written": 0,
+        "timings_seconds": {"total": time.perf_counter() - t0},
+        "in_npz": str(in_npz),
+    })
+    sys.exit(0)
+
+
 # The fit sees the same random fraction of every class of site: of the
 # ingroup-polymorphic sites, of the ingroup-fixed variant sites, and through
 # n_target_sites of the invariant ones.
@@ -199,41 +234,25 @@ inference.sites = full_sites
 
 
 t_infer0 = time.perf_counter()
-Path(out_anc).parent.mkdir(parents=True, exist_ok=True)
-n_written = n_skipped = 0
-# Also accumulate the full per-state posterior for every called site so
-# the 3-way report can compute soft agreement (e.g. mean P(reference's
-# MAP allele)) in addition to hard MAP-vs-MAP rates.
+n_skipped = 0
+# The full per-state posterior of every site with a canonical MAP allele, for
+# soft agreement in the 3-way report.
 post_positions: list[int] = []
 post_values: list[list[float]] = []
-with open(out_anc, "w", encoding="utf-8") as f:
-    for site, posterior in inference.infer():
-        allele = posterior.map_allele
-        if allele not in STATE_INDEX:
-            n_skipped += 1
-            continue
-        pos_int = int(site.pos)
-        f.write(f"{pos_int}\t{STATE_INDEX[allele]}\n")
-        post_positions.append(pos_int)
-        # Posterior.values is the length-4 array over the model's states
-        # (A, C, G, T) — already normalised to sum to 1.
-        post_values.append([float(v) for v in posterior.values])
-        n_written += 1
+for site, posterior in inference.infer():
+    if posterior.map_allele not in STATE_INDEX:
+        n_skipped += 1
+        continue
+    post_positions.append(int(site.pos))
+    # Posterior.values is the normalised length-4 array over (A, C, G, T).
+    post_values.append([float(v) for v in posterior.values])
+n_written = len(post_positions)
 t_infer = time.perf_counter() - t_infer0
 print(
-    f"fit_infer_msl_vcf: wrote {n_written:,} per-site calls to {out_anc} "
+    f"fit_infer_msl_vcf: inferred {n_written:,} sites "
     f"(skipped {n_skipped} non-canonical) in {t_infer:.1f}s",
     flush=True,
 )
-
-Path(out_posteriors).parent.mkdir(parents=True, exist_ok=True)
-np.savez_compressed(
-    out_posteriors,
-    pos=np.asarray(post_positions, dtype=np.int32),
-    posterior=np.asarray(post_values, dtype=np.float32),
-    alleles=np.asarray(list(STATES)),
-)
-print(f"fit_infer_msl_vcf: wrote per-site posteriors to {out_posteriors}", flush=True)
 
 
 # -------------------------------------------------------- meta
@@ -274,7 +293,4 @@ meta = {
     },
     "in_npz": str(in_npz),
 }
-Path(out_meta).parent.mkdir(parents=True, exist_ok=True)
-with open(out_meta, "w", encoding="utf-8") as f:
-    json.dump(meta, f, indent=2)
-print(f"fit_infer_msl_vcf: wrote {out_meta} ({meta['timings_seconds']['total']:.1f}s total)", flush=True)
+write_outputs(post_positions, post_values, meta)
