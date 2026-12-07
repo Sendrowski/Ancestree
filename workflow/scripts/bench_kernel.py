@@ -2,7 +2,7 @@
 
 Each inference mode runs on ONE shared dataset (17 ingroup + 3 outgroups
 via a nested-split demography, 100 Mb, JC69) and polarise the SAME site set,
-so wall-clock seconds and peak RSS compare directly across the per-mode
+so wall-clock seconds and peak memory compare directly across the per-mode
 reports that ``merge_kernel_bench.py`` joins:
 
 - **ARG mode** (:class:`~ancestree.inference.ARGBasedInference`): reads
@@ -18,9 +18,9 @@ reports that ``merge_kernel_bench.py`` joins:
   build that dominates it, so the thread count is the axis its runtime turns on.
 
 Each configuration runs in its OWN subprocess (one config per process), so one
-mode's pool cannot deadlock a later one. Peak memory is sampled across the whole
-process group while the config runs: ``getrusage`` covers the caller alone, and
-a pooled configuration holds most of its memory in the children.
+mode's pool cannot deadlock a later one. Peak memory is the largest proportional
+set size summed over the worker and its descendants, sampled while the config
+runs, since a pooled configuration holds most of its memory in the children.
 
 The dataset is reproducible from ``msprime`` with hard-coded seeds. It is
 re-simulated in every worker and excluded from the per-config wall, which costs
@@ -29,13 +29,14 @@ real-data dependency.
 """
 import json
 import os
-import resource
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
 import msprime
+import psutil
 import tskit
 
 # The manuscript's ensemble size lives in the sibling module, so every
@@ -278,42 +279,32 @@ def _local_tree_sites(ts) -> tuple[list, list[str]]:
     return sites, names
 
 
-def _rss_scale() -> float:
-    """Divisor taking ``ru_maxrss`` to MB (macOS reports bytes, Linux KB)."""
-    return 1024 * 1024 if sys.platform == "darwin" else 1024
+def _tree_pss_mb(root: psutil.Process) -> float:
+    """Proportional set size of a process and every live descendant, in MB.
 
+    The proportional set size divides each shared page among the processes
+    mapping it, so the sum over a fork pool counts its copy-on-write pages
+    once. Platforms without it (macOS) report the unique set size instead.
 
-def _tree_rss_mb() -> float:
-    """Resident set of this process and every live descendant, in MB.
-
-    Sampled rather than read from ``getrusage``, whose ``RUSAGE_SELF`` covers
-    the caller alone and whose ``RUSAGE_CHILDREN`` reports the largest single
-    reaped child rather than the simultaneous total. A pooled configuration
-    holds most of its memory in the children, so neither sees it.
+    :param root: The process whose tree is measured.
     """
-    import subprocess
     try:
-        out = subprocess.run(
-            ["ps", "-o", "rss=", "-g", str(os.getpgrp())],
-            capture_output=True, text=True, timeout=10, encoding="utf-8").stdout
-    except Exception:
+        procs = [root, *root.children(recursive=True)]
+    except psutil.NoSuchProcess:
         return 0.0
-    return sum(int(v) for v in out.split() if v.isdigit()) / 1024
-
-
-def _peak_rss_mb() -> float:
-    """High-water-mark RSS in MB, this process only.
-
-    Kept for the single-process configurations. Pooled ones report
-    :func:`_tree_rss_mb` sampled during the run instead, since this misses
-    every child.
-    """
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / _rss_scale()
+    total = 0
+    for proc in procs:
+        try:
+            info = proc.memory_full_info()
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+        total += getattr(info, "pss", info.uss)
+    return total / 2**20
 
 
 # -------------------------------------------------------- worker branch
 # Each config runs in its own subprocess (one config per process), so the
-# reported peak RSS is that config's alone and the fork-pool / executor of
+# reported peak memory is that config's alone and the fork-pool / executor of
 # one mode can't deadlock a later one. Re-simulating per worker is cheap
 # (<1 s) and deterministic (fixed seed).
 if len(sys.argv) == 7 and sys.argv[1] == "--worker":
@@ -326,21 +317,6 @@ if len(sys.argv) == 7 and sys.argv[1] == "--worker":
         numba.set_num_threads(int(w_threads))
     w_use_numba = (w_numba == "1")
     w_n_workers = int(w_nw)
-    # Poll the whole process group while the config runs: a fork pool holds
-    # its memory in children that a post-hoc reading would already have lost.
-    import threading
-    _peak_tree = [0.0]
-    _stop = threading.Event()
-
-    def _sample():
-        # 0.05 s: the shortest configurations run for about a second, and a
-        # coarser interval missed their peak entirely (a 4-worker cell once
-        # read below the 2-worker one, which cannot happen).
-        while not _stop.wait(0.05):
-            _peak_tree[0] = max(_peak_tree[0], _tree_rss_mb())
-
-    _sampler = threading.Thread(target=_sample, daemon=True)
-    _sampler.start()
     _ts, _ingroup, _outgroup = _build_shared()
     if w_mode == "arg":
         _r = _run_arg_config(_ts, use_numba=w_use_numba,
@@ -357,12 +333,7 @@ if len(sys.argv) == 7 and sys.argv[1] == "--worker":
         )
     else:
         raise SystemExit(f"unknown worker mode: {w_mode}")
-    _stop.set()
-    _sampler.join(timeout=2)
     _r["n_threads"] = w_threads
-    # The sampler sees the children; getrusage sees this process's true
-    # high-water mark between polls. Neither dominates, so take both.
-    _r["peak_rss_mb"] = max(_peak_rss_mb(), _peak_tree[0])
     print("RESULT_JSON " + json.dumps(_r), flush=True)
     sys.exit(0)
 
@@ -376,19 +347,39 @@ def _run_subprocess(mode: str, use_numba: bool, n_workers: int,
     cmd = [sys.executable, os.path.abspath(__file__), "--worker", mode,
            "1" if use_numba else "0", str(n_workers), chunk or "none",
            str(threads)]
+    # The parent polls the worker's process tree while it runs, so the
+    # sampling costs the measured process nothing, and a fork pool's children
+    # are seen while they hold their memory. 0.05 s: the shortest
+    # configurations run for about a second.
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True, encoding="utf-8")
+    root = psutil.Process(proc.pid)
+    peak = [0.0]
+    stop = threading.Event()
+
+    def _sample():
+        while not stop.wait(0.05):
+            peak[0] = max(peak[0], _tree_pss_mb(root))
+
+    sampler = threading.Thread(target=_sample, daemon=True)
+    sampler.start()
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True,
-                              timeout=SUBPROC_TIMEOUT, encoding="utf-8")
+        stdout, stderr = proc.communicate(timeout=SUBPROC_TIMEOUT)
     except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.communicate()
         return {"mode": mode, "use_numba": use_numba, "n_workers": n_workers,
                 "chunk_size": chunk, "n_threads": str(threads),
                 "skipped": f">{SUBPROC_TIMEOUT}s"}
-    for line in proc.stdout.splitlines():
+    finally:
+        stop.set()
+        sampler.join()
+    for line in stdout.splitlines():
         if line.startswith("RESULT_JSON "):
-            return json.loads(line[len("RESULT_JSON "):])
+            return dict(json.loads(line[len("RESULT_JSON "):]), peak_mem_mb=peak[0])
     raise RuntimeError(
         f"no RESULT_JSON from {mode}/numba={use_numba}/{n_workers}w\n"
-        f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+        f"STDOUT:\n{stdout}\nSTDERR:\n{stderr}"
     )
 
 
@@ -434,7 +425,7 @@ for mode, use_numba, n_w, chunk, threads in config_grid:
         continue
     results.append(r)
     print(f"  {r['total_sites']:,} sites in {r['total_wall_seconds']:.1f}s, "
-          f"peak {r['peak_rss_mb']:.0f} MB", flush=True)
+          f"peak {r['peak_mem_mb']:.0f} MB", flush=True)
 
 
 # -------------------------------------------------------- write reports

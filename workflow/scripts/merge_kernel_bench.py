@@ -47,8 +47,8 @@ def _wall(c: dict) -> str:
 
 
 def _mem(c: dict) -> str:
-    """Peak resident memory in GB."""
-    return f"{c['peak_rss_mb'] / 1024:.1f}" if "peak_rss_mb" in c else "—"
+    """Peak proportional set size in GB."""
+    return f"{c['peak_mem_mb'] / 1024:.1f}" if "peak_mem_mb" in c else "—"
 
 
 lines = [
@@ -59,7 +59,7 @@ lines = [
     f"{sim['outgroup_split_times']} gens), length={sim['length']:,} bp, "
     f"mu={sim['mu']:g}, Ne={sim['pop_size']:,}, JC69 — {sim['n_sites']:,} "
     f"sites, {sim['n_trees']:,} trees. Every config runs in its own "
-    f"subprocess (one config per process), so peak RSS is that config's "
+    f"subprocess (one config per process), so peak memory is that config's "
     f"alone; the parent sim wall is excluded.",
     "",
     "| configuration | runtime (s) | peak mem (GB) |",
