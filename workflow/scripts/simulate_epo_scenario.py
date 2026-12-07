@@ -1,8 +1,9 @@
 """Simulate one replicate of the scenario matched to the EPO comparison.
 
 A sample of ingroup haplotypes and one further ingroup haplotype as the
-reference, with nine outgroups on the topology and depths of the Ensembl
-10-primate tree. Substitutions follow the Ortheus default model, HKY at 40% GC
+reference, with nine outgroups on the topology of the Ensembl 10-primate
+tree and split times fitted to the outgroup divergence of real chr1
+(``calibrate_epo_simulation_splits.py``). Substitutions follow the Ortheus default model, HKY at 40% GC
 with an expected transition/transversion ratio of 2, and every ``period``-th
 site mutates ``fast_ratio`` times faster.
 """
@@ -24,8 +25,8 @@ except NameError:
     cfg = dict(
         length=2_000_000, n_haplotypes=20, mu=1.25e-8, rec_rate=1e-8, fast_ratio=10.0, period=20,
         kappa=25.0 / 6.0, pi=[0.3, 0.2, 0.2, 0.3],
-        splits=dict(CB=220_000, HCB=528_000, HCBG=676_000, GA=1_355_000, APE=1_568_000,
-                    MF=226_000, MFV=937_000, CAT=2_444_000, ROOT=6_080_000),
+        splits=dict(CB=65_000, HCB=274_000, HCBG=434_000, GA=965_000, APE=1_168_000,
+                    MF=79_000, MFV=639_000, CAT=2_013_000, ROOT=8_677_000),
         ingroup_size=20_000, ancestral_size=30_000, human_pan_ancestral_size=60_000)
 
 #: Population of each outgroup, in the order of ``_epo_common.SPECIES``.

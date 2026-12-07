@@ -51,16 +51,19 @@ AA_SIM_N_REPRESENTATIVES = 16
 # EPO_SIMULATION with two further splits, in generations.
 # OP (Sumatran/Bornean orangutan): matched to the T2T-apes chr1 divergence
 # d(abelii, pygmaeus) = 0.003355 against d(chimpanzee, bonobo) = 0.004043,
-# so OP + 2 * 30,000 = 0.830 * (CB + 2 * 30,000), giving 172,000. Published
+# so OP + 2 * 30,000 = 0.830 * (CB + 2 * 30,000), giving 44,000. Published
 # estimates bracket it: about 400 ka under isolation with migration (Locke et
-# al. 2011, Nature 469:529), 32,000 generations on this scale (HCB = 528,000
+# al. 2011, Nature 469:529), 17,000 generations on this scale (HCB = 274,000
 # for about 6.5 Ma), and 3.38 Ma for the deepest Pongo split (Nater et al.
-# 2017, Curr Biol 27:3487), 274,000 generations.
+# 2017, Curr Biol 27:3487), 142,000 generations.
 # NS (Nomascus/Symphalangus): the near-simultaneous gibbon genus radiation at
-# about 5 Ma (Carbone et al. 2014, Nature 513:195), 406,000 generations. No
+# about 5 Ma (Carbone et al. 2014, Nature 513:195), 211,000 generations. No
 # scenario reads both tips, and the T2T-apes divergence of human from siamang
 # (0.0381) matches the EPO divergence of human from gibbon (0.0377).
-AA_SIMULATION = dict(EPO_SIMULATION, splits=dict(EPO_SIMULATION["splits"], OP=172_000, NS=406_000))
+_EPO_SPLITS = EPO_SIMULATION["splits"]
+AA_SIMULATION = dict(EPO_SIMULATION, splits=dict(
+    _EPO_SPLITS, OP=int(round(0.830 * (_EPO_SPLITS["CB"] + 60_000) - 60_000, -3)),
+    NS=int(round(5.0 / 6.5 * _EPO_SPLITS["HCB"], -3))))
 
 wildcard_constraints:
     aa_sim_seed = r"\d+",

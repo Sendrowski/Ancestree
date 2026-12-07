@@ -2007,12 +2007,14 @@ EPO_SIMULATION_SEEDS = list(range(1, len(EPO_SIMULATION_REGIONS) + 1))
 # Split times in generations on the topology of the EPO species tree, an
 # ingroup of 20,000 and ancestral sizes of 30,000 (60,000 in the
 # human-Pan ancestor), with every 20th site mutating ten times faster.
+# The split times are fitted to the outgroup divergence of real chr1 by rule
+# calibrate_epo_simulation_splits (results/reports/epo_simulation_splits.json).
 EPO_SIMULATION = dict(
     length=2_000_000, n_haplotypes=EPO_N_HAPLOTYPES, mu=EPO_MU, rec_rate=1e-8,
     fast_ratio=10.0, period=20, kappa=25.0 / 6.0, pi=[0.3, 0.2, 0.2, 0.3],
-    splits=dict(CB=220_000, HCB=528_000, HCBG=676_000, GA=1_355_000,
-                APE=1_568_000, MF=226_000, MFV=937_000, CAT=2_444_000,
-                ROOT=6_080_000),
+    splits=dict(CB=65_000, HCB=274_000, HCBG=434_000, GA=965_000,
+                APE=1_168_000, MF=79_000, MFV=639_000, CAT=2_013_000,
+                ROOT=8_677_000),
     ingroup_size=20_000, ancestral_size=30_000,
     human_pan_ancestral_size=60_000,
 )
@@ -2267,6 +2269,24 @@ rule simulate_epo_scenario:
         "envs/bench.yml"
     script:
         "scripts/simulate_epo_scenario.py"
+
+
+rule calibrate_epo_simulation_splits:
+    """Split times of the matched simulation fitted to the outgroup divergence
+    of real chr1 on the positions and gaps of the replicates."""
+    input:
+        panels = expand(f"{DATA}/epo_panel_{{region}}.npz", region=EPO_SIMULATION_REGIONS),
+        gaps = expand(f"{DATA}/epo_simulation_gaps_seed{{seed}}.npz", seed=EPO_SIMULATION_SEEDS),
+    output:
+        json = f"{REPORTS}/epo_simulation_splits.json",
+    params:
+        config = EPO_SIMULATION,
+    resources:
+        runtime = 30,
+    conda:
+        "envs/bench.yml"
+    script:
+        "scripts/calibrate_epo_simulation_splits.py"
 
 
 rule extract_epo_simulation_gaps:

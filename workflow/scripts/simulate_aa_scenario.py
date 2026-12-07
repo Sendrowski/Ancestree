@@ -25,9 +25,9 @@ except NameError:
     cfg = dict(
         length=2_000_000, n_haplotypes=20, mu=1.25e-8, rec_rate=1e-8, fast_ratio=10.0, period=20,
         kappa=25.0 / 6.0, pi=[0.3, 0.2, 0.2, 0.3],
-        splits=dict(CB=220_000, HCB=528_000, HCBG=676_000, GA=1_355_000, APE=1_568_000,
-                    MF=226_000, MFV=937_000, CAT=2_444_000, ROOT=6_080_000,
-                    OP=172_000, NS=406_000),
+        splits=dict(CB=65_000, HCB=274_000, HCBG=434_000, GA=965_000, APE=1_168_000,
+                    MF=79_000, MFV=639_000, CAT=2_013_000, ROOT=8_677_000,
+                    OP=44_000, NS=211_000),
         ingroup_size=20_000, ancestral_size=30_000, human_pan_ancestral_size=60_000)
     outgroups = [
         "pan_troglodytes", "pan_paniscus", "gorilla_gorilla", "pongo_abelii",
