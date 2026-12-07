@@ -1,5 +1,5 @@
-"""SLiM-outgroup-bias benchmark: recapitate the SLiM ts, overlay neutral
-mutations, write a final tree sequence + VCF + meta.
+"""SLiM-outgroup-bias benchmark: recapitate the SLiM ts, add neutral
+mutations above the SLiM era, write a final tree sequence + VCF + meta.
 
 The upstream SLiM script simulates the ingroup p0 + N outgroups p1..pN
 (nested closest-first ladder) in a single forward-time run. N is read from
@@ -12,9 +12,10 @@ clean-up pass:
 2. :func:`pyslim.recapitate` extends the SLiM trees back through the
    deep coalescent above the deepest split (T3) so every lineage has an
    ancestor at the root — required before mutation overlay.
-3. :func:`msprime.sim_mutations` adds neutral JC69 mutations across the
-   whole ARG with ``keep=False`` (drops SLiM's integer-coded selection
-   mutations) so every site lives in a clean A/C/G/T alphabet.
+3. SLiM's own mutations are kept, so ingroup mutations carry the selection
+   SLiM applied to them. :func:`msprime.sim_mutations` adds neutral mutations
+   at the same rate on the recapitated history above the SLiM era, and
+   :func:`_label_jc69` gives every mutation a nucleotide under JC69.
 4. Identify ingroup vs outgroup samples by their tskit population
    metadata. Pick one haploid per outgroup pop (closest first by split
    time → p1, p2, p3) and subsample p0 to ``n_ingroup_haps``.
@@ -82,6 +83,27 @@ seed = base_seed + chunk_idx
 STATES = ("A", "C", "G", "T")
 _STATE_INDEX = {s: i for i, s in enumerate(STATES)}
 
+
+def _label_jc69(ts: tskit.TreeSequence, rng: np.random.Generator) -> tskit.TreeSequence:
+    """Relabel every site and mutation with a nucleotide under JC69.
+
+    Each site draws a uniform ancestral base and each mutation a uniform base
+    other than the one it inherits, keeping the mutation events of ``ts``.
+    """
+    tables = ts.dump_tables()
+    tables.compute_mutation_parents()
+    site, parent = tables.mutations.site, tables.mutations.parent
+    state = rng.integers(4, size=tables.sites.num_rows)
+    shift = rng.integers(1, 4, size=tables.mutations.num_rows)
+    derived = np.empty(tables.mutations.num_rows, dtype=np.int64)
+    for j in range(tables.mutations.num_rows):
+        inherited = state[site[j]] if parent[j] < 0 else derived[parent[j]]
+        derived[j] = (inherited + shift[j]) % 4
+    tables.sites.packset_ancestral_state([STATES[i] for i in state])
+    tables.mutations.packset_derived_state([STATES[i] for i in derived])
+    return tables.tree_sequence()
+
+
 # Number of outgroups is the length of the split-times list (closest-first),
 # so this script handles 3 (B14) or 10 (robustness) identically. SLiM names
 # the outgroup subpops p1..pN. The manuscript display names are out_T1..out_TN.
@@ -125,18 +147,20 @@ print(
 
 # --------------------------------------------------------------- Mutate
 t0 = time.perf_counter()
-# msprime.sim_mutations with keep=False strips SLiM's selection mutations
-# (integer-coded states, not A/C/G/T) and overlays clean JC69 mutations
-# across the whole ARG (ingroup + outgroup branches). The mutation rate
-# at the SLiM scale is ``mu_slim`` = mu_target × time_scaling so
-# theta = 4·Ne·μ at every Ne is invariant.
+# SLiM's mutations cover the SLiM era, the deleterious ones under selection in
+# the ingroup p0. The recapitated history above it gets neutral mutations at
+# the same SLiM-scale rate ``mu_slim`` = mu_target × time_scaling, so
+# theta = 4·Ne·μ is invariant at every Ne.
+slim_tick = slim_ts.metadata["SLiM"]["tick"]
 mut_ts = msprime.sim_mutations(
-    recap_ts, rate=mu_slim, model=msprime.JC69(),
-    random_seed=seed, keep=False,
-    discrete_genome=True,
+    recap_ts, rate=mu_slim,
+    model=msprime.SLiMMutationModel(type=0, next_id=pyslim.next_slim_mutation_id(recap_ts)),
+    start_time=slim_tick, random_seed=seed, keep=True, discrete_genome=True
 )
+mut_ts = _label_jc69(mut_ts, np.random.default_rng([seed, 1]))
 print(
-    f"  Mutated (JC69 overlay, keep=False, rate={mu_slim:g}): "
+    f"  Mutated ({slim_ts.num_mutations} SLiM mutations kept, neutral above "
+    f"tick {slim_tick} at rate={mu_slim:g}): "
     f"{mut_ts.num_sites} sites ({time.perf_counter() - t0:.2f}s)",
     flush=True,
 )

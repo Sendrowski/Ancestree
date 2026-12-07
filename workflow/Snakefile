@@ -2919,12 +2919,13 @@ rule simulate_slim_outgroup_bias:
 
 
 rule recap_and_mutate_slim_outgroup_bias:
-    """Recapitate the 4-pop SLiM ts, overlay JC69 mutations, write
-    VCF + meta. One cell per ``(chunk_idx, f_del)``.
+    """Recapitate the 4-pop SLiM ts, add neutral mutations above the SLiM era,
+    label all mutations under JC69, write VCF + meta. One cell per
+    ``(chunk_idx, f_del)``.
 
     The SLiM stage produces the full demography with nested outgroup
-    splits, so this step is purely the deep-coalescent extension + JC69
-    overlay + sample selection.
+    splits and the selected mutations, so this step is the deep-coalescent
+    extension, its neutral mutations and sample selection.
 
     Runs under ``workflow/envs/slim.yml`` (pyslim + msprime).
     """
@@ -3096,7 +3097,7 @@ rule simulate_slim_outgroup_bias10:
 
 
 rule recap_and_mutate_slim_outgroup_bias10:
-    """Recapitate + JC69-overlay the 10-outgroup SLiM ts → trees + VCF + meta."""
+    """Recapitate + mutate the 10-outgroup SLiM ts → trees + VCF + meta."""
     input:
         slim_trees = rules.simulate_slim_outgroup_bias10.output.trees,
     output:
