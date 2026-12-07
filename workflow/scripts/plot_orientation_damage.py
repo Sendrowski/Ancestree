@@ -1,7 +1,8 @@
 """Appendix figure: genealogy recovery under mis-orientation, one panel per ARG
 method. Solid is the oracle ancestral allele and dashed the mis-oriented arm,
 with the shaded gap the cost. The three dimensionless metrics share the left
-axis in natural units; Kendall-Colijn takes a twin right axis.
+axis in natural units; Kendall-Colijn takes a twin right axis, one scale shared
+by all panels and labelled on the last.
 """
 import json
 from pathlib import Path
@@ -58,12 +59,16 @@ payload = json.loads(Path(in_json).read_text(encoding="utf-8"))
 tools = [t for t in payload["tools"] if t in TOOL_LABELS]
 
 fig, axes = plt.subplots(1, len(tools), figsize=(9.8, 4.0), sharey=True)
+kc_axes = []
 for ax, tool in zip(np.atleast_1d(axes), tools):
     cov = payload["comparisons"][tool][scheme]["by_distance_bp"]
     labels = cov["bin_labels"]
     bins = cov["bins"][:len(labels)]
     x = np.arange(len(bins))
     axR = ax.twinx()
+    if kc_axes:
+        axR.sharey(kc_axes[0])
+    kc_axes.append(axR)
     for block, fa, fb, colour, marker, _ in LEFT:
         a = [b[block][fa] for b in bins]
         d = [b[block][fb] for b in bins]
@@ -89,7 +94,7 @@ for ax, tool in zip(np.atleast_1d(axes), tools):
     if tool == tools[-1]:
         axR.set_ylabel(r"Kendall–Colijn ($\times 10^5$ gen., $\downarrow$)")
     else:
-        axR.set_yticklabels([])
+        axR.tick_params(labelright=False)
 
 handles = [mlines.Line2D([], [], color=c, lw=1.8, marker=m, ms=4.5, label=lab)
            for _, _, _, c, m, lab in LEFT]
