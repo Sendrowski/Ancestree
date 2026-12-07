@@ -414,6 +414,25 @@ class TestSpeciesTreeAsGiven:
             self._posterior(outgroup_samples=["g"]), named)
         assert np.abs(named - self._posterior()).max() > 1e-4
 
+    def test_individual_names_its_haplotype_tips(self):
+        """An ingroup individual names its haplotype tips, as on the ladder
+        path. It used to raise that the individual is not a tip."""
+        newick = "((h:0.01,((c_h0:0.01,c_h1:0.01):0.01,b:0.02):0.03):0.02,g:0.07);"
+        site = Site(chrom="1", pos=1, alleles=("A", "C"), tip_alleles={
+            "h": "A", "c_h0": "A", "c_h1": "C", "b": "C", "g": "A"})
+
+        def run(ingroup):
+            inf = FixedTreeInference(
+                [site], JC69(), tree=anc.FixedTree.from_newick(newick),
+                ingroup_samples=ingroup, progress=False)
+            return inf._resolved_ingroup, next(iter(inf.infer()))[1].values
+
+        for individual, haplotypes in ((["c"], ["c_h0", "c_h1"]),
+                                       (["c", "b"], ["c_h0", "c_h1", "b"])):
+            ingroup, values = run(individual)
+            assert ingroup == tuple(haplotypes)
+            np.testing.assert_array_equal(values, run(haplotypes)[1])
+
     def test_label_off_the_tree_raises(self):
         """A sample present in the data but absent from the tree cannot set
         the reporting node."""

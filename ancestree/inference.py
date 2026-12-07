@@ -2630,6 +2630,15 @@ class FixedTreeInference(Inference):
                     if not tree.children(node))
                 if name is not None
             )
+            if ingroup_samples:
+                # An ingroup id names a tip, or every tip of an individual.
+                haplotypes: dict[str, list[str]] = {}
+                for tip in tips:
+                    haplotypes.setdefault(_individual_of(tip), []).append(tip)
+                ingroup_samples = list(dict.fromkeys(
+                    tip for name in _as_tips(ingroup_samples, tips)
+                    for tip in ([name] if name in tips
+                                else haplotypes.get(name, [name]))))
         self._refuse_absent(ingroup_samples, outgroup_samples, tips)
         _refuse_overlap(ingroup_samples or (), outgroup_samples or ())
         if self._given_tree:
