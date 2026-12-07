@@ -53,6 +53,7 @@ fields = dict(
     check_chrom=check["chrom"],
     check_annotated=f"{check['n_annotated']:,}",
     check_records=f"{check['n_records']:,}",
+    check_snv=f"{check['n_snv']:,}",
     check_mismatch=check["n_aa_mismatch"],
     check_ref_mismatch=check["n_ref_mismatch"],
     check_diff=f"{100 * check['max_relative_difference']:.2f}%",

@@ -71,18 +71,20 @@ from.
 
 The script below adds the INFO fields `AA` (MAP base), `AA_prob` (its
 posterior) and `AA_post` (posterior over A, C, G, T) to a GRCh38 VCF, the
-fields that sfsutils and fastDFE read. It annotates SNV records by position.
+fields that sfsutils and fastDFE read. It annotates SNV records by position
+and passes every other record through unannotated.
 
 ```bash
 {recipe}
 ```
 
 The release workflow tests the script on the {check_chrom} 1000 Genomes VCF,
-restricted to the sampled individuals, biallelic SNVs and the strict mask. It
-annotates {check_annotated} of {check_records} records, of which
+restricted to the sampled individuals. It returns all {check_records} records
+and annotates {check_annotated} of the {check_snv} SNV records, of which
 {check_mismatch} differ from the table in `AA` and {check_ref_mismatch} in `REF`. The
-site frequency spectrum sfsutils computes from the annotated VCF agrees with
-the release's own to within {check_diff} in every polymorphic class.
+site frequency spectrum sfsutils computes from the annotated biallelic SNVs in
+the strict mask agrees with the release's own to within {check_diff} in every
+polymorphic class.
 
 ## Validation
 
