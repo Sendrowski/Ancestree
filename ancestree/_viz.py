@@ -196,8 +196,8 @@ class TreeRenderer:
         :param site: Optional site supplying the tip-allele overlay.
         :param posterior: Optional posterior supplying the root overlay.
         :param focal_at: ``(node, tau)`` in the input tree's own ids and units.
-            A non-zero ``tau`` splices a unary node at that height so the mark
-            sits on the branch itself.
+            A non-zero ``tau`` splices a unary node at the same fraction of the
+            drawn branch, so the mark sits on the branch itself.
         :return: ``(tskit.Tree, {node: label}, focal node id or None)``, node
             ids being the copy's.
         """
@@ -260,7 +260,8 @@ class TreeRenderer:
             else:
                 # Strictly between the two, so tskit accepts both edges.
                 lo, hi = height_of[node], height_of[parent]
-                at = min(max(lo + tau, lo + floor / 2), hi - floor / 2)
+                at = lo + cls.branch_fraction(tree, node, tau) * (hi - lo)
+                at = min(max(at, lo + floor / 2), hi - floor / 2)
                 focal_id = tables.nodes.add_row(flags=0, time=at)
                 labels[focal_id] = ""
                 spliced = (node, parent, focal_id)
@@ -278,6 +279,22 @@ class TreeRenderer:
                                  child=mid)
         tables.sort()
         return tables.tree_sequence().first(), labels, focal_id
+
+    @staticmethod
+    def branch_fraction(tree: "Tree", node: int, tau: float) -> float:
+        """Where a point ``tau`` above ``node`` lies on the branch into it.
+
+        Every renderer draws the point at this fraction of the drawn branch,
+        whose length need not be the true one.
+
+        :param tree: The tree holding the branch.
+        :param node: The node below the point.
+        :param tau: Distance above ``node``, in the tree's own branch units.
+        :return: :math:`\\min(\\tau / L, 1)`, with :math:`L` the true length
+            of the branch into ``node``, or ``0`` for a branch of zero length.
+        """
+        length = float(tree.branch_length(node))
+        return min(tau / length, 1.0) if length > 0.0 else 0.0
 
     @staticmethod
     def _svg_name(name: str) -> str:

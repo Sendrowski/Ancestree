@@ -137,8 +137,7 @@ class FocalTreePlot:
             return px, py
         parent = self._parent[node]
         qx, qy = self._position[parent]
-        length = float(self.canvas.branch_length(node)) or 1.0
-        step = min(tau / length, 1.0)
+        step = TreeRenderer.branch_fraction(self.canvas, node, tau)
         return px + step * (qx - px), py + step * (qy - py)
 
     def _anchor(self) -> int:

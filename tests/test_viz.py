@@ -106,6 +106,32 @@ def test_generic_draw_svg_marks_the_focal_position():
     assert mid.count("class=\"") > on_node.count("class=\"")
 
 
+@pytest.mark.parametrize("ingroup, fraction, want", [
+    (["a", "b"], 0.5, 0.5), (["c", "d"], 0.5, 0.5), (["a"], 0.75, 0.5)])
+def test_svg_and_matplotlib_mark_the_same_fraction_of_a_branch(
+        ingroup, fraction, want):
+    """Regression: on a non-ultrametric tree the SVG spliced the marker at
+    ``tau`` above the node in drawn heights, which stretch branches to the
+    deepest tip, so it sat at 0.125 of the branch where draw() showed 0.5."""
+    from ancestree._viz import TreeRenderer
+    from ancestree.trees import FixedTree
+
+    tree = FixedTree.from_newick("((a:1,b:2):1,(c:0.5,d:3):2,e:6);")
+    plot = FocalTreePlot(tree, FocalNode("ingroup_mrca", fraction=fraction),
+                         ingroup_samples=ingroup)
+    node, tau = plot._resolve()
+    ts_tree, _, focal = TreeRenderer._as_tskit_tree(plot.canvas,
+                                                    focal_at=(node, tau))
+    below = ts_tree.time(ts_tree.children(focal)[0])
+    svg = ((ts_tree.time(focal) - below)
+           / (ts_tree.time(ts_tree.parent(focal)) - below))
+    y = plot._position[node][1]
+    drawn = ((plot._focal_point()[1] - y)
+             / (plot._position[plot._parent[node]][1] - y))
+    assert svg == pytest.approx(want)
+    assert drawn == pytest.approx(want)
+
+
 class TestRendererLabels:
     def test_a_tip_the_site_did_not_observe_is_marked_unknown(self):
         ts, ids = panel_ts()
