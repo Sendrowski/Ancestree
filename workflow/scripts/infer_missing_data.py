@@ -25,6 +25,7 @@ Or via snakemake::
     snakemake -j 1 results/data/missing_data_f0.25_seed100.json
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -39,6 +40,9 @@ from ancestree import (
     Site,
     TskitSource,
 )
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _truth import site_truths  # noqa: E402
 
 
 try:
@@ -151,8 +155,12 @@ fitted_outgroup_divergence = (
 )
 
 
+# Ingroup-polymorphic sites are graded at the ingroup MRCA, the rest at the
+# root of the full panel.
 truth_by_pos: dict[int, str] = {
-    int(site.position): site.ancestral_state for site in ts.sites()
+    pos: t.graded for pos, t in site_truths(
+        ts, [sample_map[s] for s in ingroup_names],
+        [sample_map[s] for s in (*ingroup_names, *outgroup_names)]).items()
 }
 
 ingroup_name_set = set(ingroup_names)
