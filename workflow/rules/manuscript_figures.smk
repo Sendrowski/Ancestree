@@ -113,11 +113,11 @@ rule scenario_nout_fracsfs_figure:
 
 rule divergence_counts_figure:
     """MAP vs posterior-weighted vs true divergence counts across scenarios x
-    n_out x inference mode, reconstructed from the per-cell robustness
-    summaries (no inference re-run)."""
+    n_out x inference mode, reconstructed from the intersection-scored cell
+    summaries (no inference re-run), so the modes share one site set."""
     input:
         cells = expand(
-            f"{DATA}/robustness_cell_{{scenario}}_{{method}}_n{{n_out}}_summary.json",
+            f"{DATA}/robustness_cell_intersect_{{scenario}}_{{method}}_n{{n_out}}_summary.json",
             scenario=["baseline", "cpg_hypermut", "strong_ils",
                       "outgroup_clade", "slim"],
             method=["anc_arg", "local_tree_unphased", "anc_ft"],

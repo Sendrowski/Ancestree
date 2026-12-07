@@ -2,20 +2,22 @@
 simulated truth, across the robustness scenarios, outgroup counts and the three
 inference modes.
 
-Built from the per-cell robustness summaries
-(``robustness_cell_<scenario>_<method>_n<k>_summary.json``, the
-``infer_robustness_cell`` outputs). For each ingroup-monomorphic bin at true
-derived count ``b`` the summary stores
-``[count, pv_n, map_sum, ptrue_sum, sumsq_sum]``, graded at the root of the
-full outgroup panel. The number of sites the ingroup has fixed for a derived
-allele follows as
+Built from the intersection-scored cell summaries
+(``robustness_cell_intersect_<scenario>_<method>_n<k>_summary.json``, the
+``robustness_intersect_cell`` outputs), which grade every mode on one common
+site set. For each biallelic ingroup-monomorphic bin at true derived count
+``b`` the summary stores ``[count, pv_n, map_sum, ptrue_sum, sumsq_sum]``,
+graded at the root of the full outgroup panel. The number of sites the ingroup
+has fixed for a derived allele follows as
 
     true:     count at b = n
     MAP:      map_sum at b = n, plus (count - map_sum) at b = 0
     expected: ptrue_sum at b = n, plus (pv_n - ptrue_sum) at b = 0
 
 so no inference is re-run here. At ``b = n`` the posterior mass on a third
-allele is not counted, which makes both estimates lower bounds there.
+allele is not counted, which makes both estimates lower bounds there. That
+mass is large where a third allele is observed, so the ``polyallelic_mono``
+sites are left out.
 """
 import json
 from pathlib import Path
@@ -42,8 +44,8 @@ try:
 except NameError:
     DATA = Path("results/data")
     CELLS = {
-        f"robustness_cell_{key}_{mode}_n{n_out}_summary.json":
-            DATA / f"robustness_cell_{key}_{mode}_n{n_out}_summary.json"
+        f"robustness_cell_intersect_{key}_{mode}_n{n_out}_summary.json":
+            DATA / f"robustness_cell_intersect_{key}_{mode}_n{n_out}_summary.json"
         for key, _ in SCEN for mode, _ in MODES for n_out in N_OUTS
     }
     FIG = Path("results/reports/bench_divergence_counts.pdf")
@@ -53,7 +55,7 @@ except NameError:
 def _counts(summary):
     """True, MAP and posterior-weighted fixed-derived counts of one cell.
 
-    :param summary: one per-cell robustness summary, as loaded from JSON.
+    :param summary: one cell summary, as loaded from JSON.
     :return: ``(true, map, expected)`` site counts.
     """
     n = summary["n_ingroup"]
@@ -61,7 +63,7 @@ def _counts(summary):
     for key, g in summary["stats"].items():
         klass, b, _rec = key.split("|")
         b = int(b)
-        if not klass.endswith("_mono"):  # ingroup-fixed sites only
+        if klass != "biallelic_mono":
             continue
         count, pv_n, map_sum, ptrue_sum = g[0], g[1], g[2], g[3]
         if b == n:
@@ -78,7 +80,7 @@ table = {}
 for key, _ in SCEN:
     for mode, _ in MODES:
         for n_out in N_OUTS:
-            f = CELLS[f"robustness_cell_{key}_{mode}_n{n_out}_summary.json"]
+            f = CELLS[f"robustness_cell_intersect_{key}_{mode}_n{n_out}_summary.json"]
             t, m, e = _counts(json.loads(Path(f).read_text(encoding="utf-8")))
             table[f"{key}|{mode}|{n_out}"] = dict(
                 true=t, map=m, expected=e,
