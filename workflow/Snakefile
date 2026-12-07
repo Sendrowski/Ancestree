@@ -3728,51 +3728,41 @@ rule simulate_pop_decline:
         "scripts/simulate_baseline.py"
 
 
-def _robustness_intersect_chunk_inputs(wc):
-    """Inputs for ONE chunk of an intersection cell.
+def _intersect_mask_inputs(scenario, n_out, chunk_idx):
+    """The persisted ARGs ``intersect_mask_for_chunk`` forms one chunk's common
+    covered set from: tsinfer, Relate and the averaged SINGER chains, whatever
+    method the mask then grades. A chunk SINGER cannot infer at any seed
+    contributes no SINGER chain."""
+    s, n, c = scenario, int(n_out), int(chunk_idx)
+    deps = [f"{DATA}/robustness_arg_tsinfer_{s}_n{n}_chunk{c}/meta.json",
+            f"{DATA}/robustness_arg_relate_{s}_relate_arg_panel_ft_n{n}"
+            f"_chunk{c}_w0_s0/meta.json"]
+    if c in _singer_seeds_module().scored_chunks(
+            s, "singer_arg_panel", n, n_chunks=c + 1):
+        deps += [
+            f"{DATA}/robustness_arg_singer_{s}_singer_arg_panel_n{n}_chunk{c}"
+            f"_w0_s{seed}/meta.json"
+            for seed in _singer_runnable_seeds(s, "singer_arg_panel", n, c,
+                                               SINGER_N_CHAINS)]
+    return deps
 
-    The same set :func:`_robustness_intersect_inputs` names, restricted to this
-    chunk, so the ten chunks fan out instead of one job re-scoring all of them
-    serially.
-    """
-    chunks = [int(wc.chunk_idx)]
+
+def _robustness_intersect_chunk_inputs(wc):
+    """Inputs for ONE chunk of an intersection cell: the chunk simulation, the
+    ARGs its mask is formed from (:func:`_intersect_mask_inputs`), and for a
+    SINGER method its own chains."""
+    c = int(wc.chunk_idx)
     s, method, n = wc.scenario, wc.method, int(wc.n_out)
     if s == "slim":
-        sims = expand(f"{DATA}/slim_outgroup_bias10_fdel1.0_chunk{{c}}_meta.json",
-                      c=chunks)
+        deps = [f"{DATA}/slim_outgroup_bias10_fdel1.0_chunk{c}_meta.json"]
     else:
-        sims = expand(f"{DATA}/{MSP_STEM[s]}_chunk{{c}}_meta.json", c=chunks)
-    # Every method, not only the ARG-based ones. The common covered set is the
-    # intersection over tsinfer, Relate and the averaged SINGER chains, so
-    # ``intersect_mask_for_chunk`` reads all three whatever is being scored:
-    # re-inferring any one of them narrows the mask, and a cell that did not
-    # depend on it would stay graded on a wider site set than its comparators.
-    deps = list(sims)
-    deps += expand(
-        f"{DATA}/robustness_arg_tsinfer_{s}_n{n}_chunk{{c}}/meta.json",
-        c=chunks)
-    deps += [
-        f"{DATA}/robustness_arg_relate_{s}_relate_arg_panel_ft_n{n}"
-        f"_chunk{c}_w0_s0/meta.json"
-        for c in chunks]
-    # The mask reads where each method's ARG reaches, so a chunk SINGER cannot
-    # infer at any seed contributes nothing and must not be demanded.
-    singer_chunks = [c for c in chunks if c in set(
-        _singer_seeds_module().scored_chunks(
-            s, "singer_arg_panel", n, n_chunks=max(chunks) + 1))]
-    deps += [
-        f"{DATA}/robustness_arg_singer_{s}_singer_arg_panel_n{n}_chunk{c}"
-        f"_w0_s{seed}/meta.json"
-        for c in singer_chunks
-        for seed in _singer_runnable_seeds(s, "singer_arg_panel", n, c,
-                                           SINGER_N_CHAINS)]
-    if method in SINGER_METHODS:
-        own = set(_singer_seeds_module().scored_chunks(
-            s, method, n, n_chunks=max(chunks) + 1))
+        deps = [f"{DATA}/{MSP_STEM[s]}_chunk{c}_meta.json"]
+    deps += _intersect_mask_inputs(s, n, c)
+    if method in SINGER_METHODS and c in _singer_seeds_module().scored_chunks(
+            s, method, n, n_chunks=c + 1):
         deps += [
             f"{DATA}/robustness_arg_singer_{s}_{method}_n{n}_chunk{c}"
             f"_w0_s{seed}/meta.json"
-            for c in chunks if c in own
             for seed in _singer_runnable_seeds(s, method, n, c,
                                                SINGER_N_CHAINS)]
     return sorted(set(deps))
@@ -4083,17 +4073,19 @@ def samplecurve_chunks(scenario: str) -> list:
 
 
 def _samplecurve_inputs(wc):
-    """The chunk simulation one sample-curve point is computed from.
+    """The chunk simulation one sample-curve point scores and the ARGs its
+    site mask is formed from (:func:`_intersect_mask_inputs`).
 
-    The script reaches its data through ``rc._chunk_scenario``, so without this
-    the point sits in the DAG with no edge to the simulation it scores.
+    The script reaches both through ``rc._chunk_scenario`` and
+    ``rc.intersect_mask_for_chunk``, so without these the point sits in the
+    DAG with no edge to them.
     """
     if wc.scenario == "slim":
         base = f"{DATA}/slim_outgroup_bias10_fdel1.0_chunk{wc.chunk}"
-        return [f"{base}.trees", f"{base}_meta.json"]
-    stem = MSP_STEM[wc.scenario]
-    return [f"{DATA}/{stem}_chunk{wc.chunk}.trees",
-            f"{DATA}/{stem}_chunk{wc.chunk}_meta.json"]
+    else:
+        base = f"{DATA}/{MSP_STEM[wc.scenario]}_chunk{wc.chunk}"
+    return ([f"{base}.trees", f"{base}_meta.json"]
+            + _intersect_mask_inputs(wc.scenario, wc.n_out, wc.chunk))
 
 
 rule local_tree_samplecurve_point:
