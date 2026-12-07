@@ -156,15 +156,18 @@ AA_AUTOSOME_SAMPLES = ["HG03052", "HG03054", "HG03055", "HG03057", "HG03058",
 #: The first ten female MSL samples of those 87, diploid along chrX.
 AA_X_SAMPLES = ["HG03052", "HG03055", "HG03058", "HG03061", "HG03064",
                 "HG03073", "HG03079", "HG03082", "HG03085", "HG03086"]
-AA_MSL_PANEL = "external/polarbear/data/real_data/ancestral_state/MSL.panel"
 
 
-def aa_y_samples() -> list[str]:
+def aa_y_samples(ped: str, panel: str) -> list[str]:
     """The first twenty male samples of the MSL panel, one chrY haplotype
-    each."""
-    with open(f"{AA_ROOT}/1kg_samples_ped_population.txt", encoding="utf-8") as f:
+    each.
+
+    :param ped: The 1000 Genomes sample table, sex in its fifth column.
+    :param panel: The MSL panel, one sample id per line.
+    """
+    with open(ped, encoding="utf-8") as f:
         male = {r.split()[1] for r in f if r.split()[4:5] == ["1"]}
-    with open(AA_MSL_PANEL, encoding="utf-8") as f:
+    with open(panel, encoding="utf-8") as f:
         return [s for s in (line.split()[0] for line in f if line.strip()) if s in male][:20]
 
 
@@ -172,14 +175,19 @@ rule extract_1kg_haplotypes:
     """The sampled MSL haplotypes of one chromosome: their non-reference and
     missing bases."""
     input:
+        # The tables chrY's samples are chosen from.
+        unpack(lambda w: dict(ped=rules.download_1kg_ped.output.ped,
+                              panel=MSL_REAL_DATA_FILES["msl_panel"])
+               if w.chrom == "chrY" else {}),
         vcf = rules.download_1kg_phased.output.vcf,
         tbi = rules.download_1kg_phased.output.tbi,
     output:
         npz = f"{DATA}/aa_1kg_haplotypes_{{chrom}}.npz",
         meta = f"{DATA}/aa_1kg_haplotypes_{{chrom}}_meta.json",
     params:
-        samples = lambda w: dict(chrX=AA_X_SAMPLES).get(w.chrom) or (
-            aa_y_samples() if w.chrom == "chrY" else AA_AUTOSOME_SAMPLES),
+        samples = lambda w, input: dict(chrX=AA_X_SAMPLES).get(w.chrom) or (
+            aa_y_samples(input.ped, input.panel) if w.chrom == "chrY"
+            else AA_AUTOSOME_SAMPLES),
         ploidy = lambda w: 1 if w.chrom == "chrY" else 2,
     resources:
         runtime = 120,
