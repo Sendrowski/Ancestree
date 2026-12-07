@@ -1134,8 +1134,9 @@ def _run_fixed_tree(args: argparse.Namespace) -> int:
     from ancestree.inference import FixedTreeInference
     from ancestree.trees import FixedTree, Tree
 
+    # A given tree takes a missing ingroup from its own tips.
     ingroup = args.ingroup
-    if ingroup is None and args.outgroups:
+    if ingroup is None and not st:
         ingroup = FixedTreeInference.default_ingroup(
             source, args.outgroups, sample_filter=sample_filter)
 

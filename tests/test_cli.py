@@ -572,6 +572,36 @@ class TestFixedTreeHandler:
             rdr.close()
         np.testing.assert_allclose(written, expected, atol=1e-3)
 
+    def test_tree_with_outgroups_ignores_samples_off_the_tree(
+            self, ladder_panel, tmp_path):
+        """With ``--tree`` and ``--outgroups`` but no ``--ingroup``, the
+        ingroup is the tree's other tips and a panel sample the tree lacks is
+        ignored, as in the Python API. Deriving the ingroup from the whole
+        panel named o2, which is not a tip, and the run raised."""
+        import cyvcf2
+        import ancestree as anc
+
+        vcf, _vcz, _nwk, _alleles, _gt = ladder_panel
+        nwk = "((i0:0.05,i1:0.05):0.05,o1:0.10);"
+        tree_file = tmp_path / "no_o2.nwk"
+        tree_file.write_text(nwk, encoding="utf-8")
+        out = tmp_path / "annot.vcf"
+        assert run([
+            "fixed-tree", "--vcf", str(vcf), "--tree", str(tree_file),
+            "--outgroups", "o1", "--out", str(out),
+        ]) == 0
+        inf = anc.FixedTreeInference(
+            str(vcf), tree=anc.FixedTree.from_newick(nwk),
+            outgroup_samples=["o1"], progress=False)
+        expected = [post.max_prob for _, post in inf.infer()]
+        rdr = cyvcf2.VCF(str(out))
+        try:
+            written = [float(rec.INFO.get("AA_prob")) for rec in rdr]
+        finally:
+            rdr.close()
+        np.testing.assert_allclose(written, expected, atol=1e-3)
+        assert Reader(out).provenance()["parameters"]["ingroup_samples"] == ["i0", "i1"]
+
     def test_tree_with_samples_needs_no_labels(self, ladder_panel, tmp_path):
         """``--samples`` restricts the read on a given tree without any
         sample being labelled ingroup or outgroup."""
