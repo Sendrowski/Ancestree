@@ -1829,7 +1829,32 @@ class SiteSource(ReprMixin, ABC, Iterable[Site]):
         return [f"{s}_h{h}" for s in sample_names for h in range(ploidy)]
 
 
-class _PanelSites(SiteSource):
+class _WrappedSource(SiteSource):
+    """A site source over another, reporting the wrapped input's coordinate
+    base, files and declared contig lengths."""
+
+    #: The wrapped sites, ``None`` while unbound.
+    _source: "Iterable[Site] | None" = None
+
+    @property
+    def position_base(self) -> int:
+        """The wrapped source's :attr:`SiteSource.position_base`."""
+        return getattr(self._source, "position_base", 0)
+
+    @property
+    def files(self) -> "tuple[str, ...]":
+        """The wrapped source's :attr:`SiteSource.files`."""
+        return getattr(self._source, "files", ())
+
+    def contig_lengths(self) -> dict[str, int]:
+        """The wrapped source's :meth:`SiteSource.contig_lengths`, empty for
+        sites held in memory."""
+        if isinstance(self._source, SiteSource):
+            return self._source.contig_lengths()
+        return {}
+
+
+class _PanelSites(_WrappedSource):
     """The sites of a source, each restricted to a panel.
 
     :param source: The sites, re-iterable.
@@ -1856,18 +1881,8 @@ class _PanelSites(SiteSource):
         """The panel, in panel order."""
         return list(self._panel)
 
-    @property
-    def position_base(self) -> int:
-        """The wrapped source's :attr:`SiteSource.position_base`."""
-        return getattr(self._source, "position_base", 0)
 
-    @property
-    def files(self) -> "tuple[str, ...]":
-        """The wrapped source's :attr:`SiteSource.files`."""
-        return getattr(self._source, "files", ())
-
-
-class PolymorphicSiteFilter(SiteSource):
+class PolymorphicSiteFilter(_WrappedSource):
     """Filter a site stream down to positions segregating within a sample set.
 
     Wraps any iterable of :class:`~ancestree.sites.Site` and yields the subset
@@ -1966,16 +1981,6 @@ class PolymorphicSiteFilter(SiteSource):
         for site in self._source:
             if self.accepts(site):
                 yield site
-
-    @property
-    def position_base(self) -> int:
-        """The wrapped source's :attr:`SiteSource.position_base`."""
-        return getattr(self._source, "position_base", 0)
-
-    @property
-    def files(self) -> "tuple[str, ...]":
-        """The wrapped source's :attr:`SiteSource.files`."""
-        return getattr(self._source, "files", ())
 
     def samples(self) -> list[str]:
         """Sample identifiers of the wrapped source, in its canonical order.

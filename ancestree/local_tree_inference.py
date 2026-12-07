@@ -1492,7 +1492,7 @@ class LocalTreeInference(Inference):
                 self._length_source = {
                     "trees": "the tree sequence", "vcf": "the VCF header",
                     "vcz": "the VCF Zarr store",
-                    "fasta": "the alignment"}[source.format]
+                    "fasta": "the alignment"}.get(source.format, "the input")
         # A partial base is a whole one, on both paths.
         self._declared_length = (
             {c: math.ceil(v) for c, v in sequence_length.items()}

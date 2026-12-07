@@ -1174,6 +1174,44 @@ def test_a_relabel_keeps_the_contig_length_of_a_single_contig(tmp_path):
     assert "##contig=<ID=X,length=50000>" in open(out, encoding="utf-8").read()
 
 
+def _fasta_lengths(path) -> dict[str, int]:
+    """Each FASTA record's sequence length, by record name."""
+    records = open(path, encoding="utf-8").read().split(">")[1:]
+    return {r.split("\n")[0]: len("".join(r.split("\n")[1:])) for r in records}
+
+
+def _quickstart_vcf(path, contigs: str) -> str:
+    """The quickstart panel as a VCF whose header declares ``contigs``."""
+    ts = tskit.load(QUICKSTART_TREES)
+    with open(path, "w", encoding="utf-8") as fh:
+        ts.write_vcf(fh, position_transform="legacy",
+                     individual_names=ING + ["i4", "i5"] + OUT + ["o1"])
+    text = open(path, encoding="utf-8").read()
+    open(path, "w", encoding="utf-8").write(
+        text.replace("##contig=<ID=1,length=50000>", contigs))
+    return str(path)
+
+
+def test_a_filtered_source_writes_its_contigs_over_their_declared_lengths(
+        tmp_path):
+    """A PolymorphicSiteFilter reports the lengths of the source it wraps, so
+    the FASTA record runs past the last site to the declared end."""
+    vcf = _quickstart_vcf(tmp_path / "in.vcf", "##contig=<ID=1,length=60000>")
+    source = anc.PolymorphicSiteFilter(samples=ING)(anc.CyVCF2Source(vcf))
+    inference = anc.FixedTreeInference(
+        source, anc.JC69(), ingroup_samples=ING, outgroup_samples=OUT,
+        fit_required=False, progress=False)
+    out = str(tmp_path / "out.fa")
+    inference.to_fasta(out)
+    assert _fasta_lengths(out) == {"1": 60000}
+    local = LocalTreeInference(source, mu=5e-8, rec_rate=1e-8,
+                               ingroup_samples=ING, outgroup_samples=OUT,
+                               chunk_size=None, n_ensemble=None,
+                               progress=False)
+    local.to_fasta(out)
+    assert _fasta_lengths(out) == {"1": 60000}
+
+
 def test_a_relabel_refuses_a_source_spanning_several_contigs():
     """Every site would land on one contig, positions repeating."""
     from tests._helpers import toy_chunked_inference, toy_sites
