@@ -2150,13 +2150,15 @@ class LocalTreeInference(Inference):
         self.pairwise_tmrcas().write(path)
 
     def _contig_lengths(self) -> dict[str, int]:
-        """The contig lengths the input declares, the only one keyed under
-        ``chrom`` when set."""
+        """The contig lengths the input declares, with ``chrom`` set the one of
+        the contig holding the sites, keyed under ``chrom``."""
         lengths = super()._contig_lengths()
         if self.chrom is None:
             return lengths
-        return ({self.chrom: next(iter(lengths.values()))}
-                if len(lengths) == 1 else {})
+        contigs = self.segmentation.contigs
+        if len(contigs) != 1 or contigs[0] not in lengths:
+            return {}
+        return {self.chrom: lengths[contigs[0]]}
 
     def _emitted(self, pairs):
         """``pairs`` without a source tree handle, and on contig ``chrom``

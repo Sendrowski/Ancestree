@@ -1212,6 +1212,20 @@ def test_a_filtered_source_writes_its_contigs_over_their_declared_lengths(
     assert _fasta_lengths(out) == {"1": 60000}
 
 
+def test_a_relabel_keeps_the_length_of_the_contig_of_its_sites(tmp_path):
+    """With further contigs declared, the relabelled record takes the length
+    of the contig holding the sites."""
+    vcf = _quickstart_vcf(
+        tmp_path / "in.vcf",
+        "##contig=<ID=1,length=60000>\n##contig=<ID=2,length=70000>")
+    inference = LocalTreeInference(vcf, mu=5e-8, rec_rate=1e-8, chrom="X",
+                                   chunk_size=None, n_ensemble=None,
+                                   progress=False)
+    out = str(tmp_path / "out.fa")
+    inference.to_fasta(out)
+    assert _fasta_lengths(out) == {"X": 60000}
+
+
 def test_a_relabel_refuses_a_source_spanning_several_contigs():
     """Every site would land on one contig, positions repeating."""
     from tests._helpers import toy_chunked_inference, toy_sites
