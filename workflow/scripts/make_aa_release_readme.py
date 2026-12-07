@@ -73,6 +73,7 @@ for cls in ("normal", "hypermutable"):
     r = sim[f"t2t|common|{cls}"]
     fields[f"sim_div_{cls}"] = f"{r['divergence_weighted']['percent_deviation']:+.1f}%"
     fields[f"sim_highest_{cls}"] = f"{r['highest_weighted']['percent_deviation']:+.1f}%"
+    fields[f"sim_highest_{cls}_map"] = f"{r['highest_map']['percent_deviation']:+.1f}%"
 
 text = Path(in_template).read_text(encoding="utf-8").format(**fields)
 Path(out_md).write_text(text, encoding="utf-8")
