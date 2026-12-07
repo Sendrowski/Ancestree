@@ -15,6 +15,7 @@ import pytest
 
 import ancestree as anc
 from ancestree import LocalTreeInference
+from ancestree._geometry import BuildGeometry
 from ancestree._maps import site_rates
 from tests._helpers import toy_inference, toy_sites
 
@@ -87,6 +88,20 @@ def test_a_masked_recombination_interval_is_not_perfect_linkage():
     assert np.all(masked > 0.5), (
         f"steps across the masked interval are {masked}; a near-zero step is "
         "perfect linkage across the gap")
+
+
+@pytest.mark.parametrize("map_end", [20_000_000, 120_000_000])
+def test_steps_past_the_end_of_a_recombination_map_take_the_reference_rate(
+        map_end):
+    """Past 2**24 bp, ``L - 1e-9`` rounds to the map end ``L``, so probing the
+    blocks beyond the map's end at it raised out of bounds."""
+    rm = msprime.RateMap(position=[0.0, map_end], rate=[2e-8])
+    geometry = BuildGeometry(map_end + 10_000_000, block=100_000,
+                             window=100_000, recombination_map=rm)
+    step, _mask, _scale = geometry.hmm_inputs(1e-8, 1.25e-8, log=None)
+    inside = int(map_end // 100_000) - 1
+    np.testing.assert_allclose(step[:inside], 2.0)
+    np.testing.assert_array_equal(step[inside:], 1.0)
 
 
 def test_map_provenance_reports_map_paths_and_summaries():

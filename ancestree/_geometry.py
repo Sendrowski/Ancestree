@@ -444,10 +444,9 @@ class BuildGeometry(ReprMixin):
             # A block is in the map when it has extent there and the map
             # reports a rate (a missing interval reports NaN).
             in_map = hi > lo
+            probe = np.full(n_blocks, np.nan)
             with np.errstate(invalid="ignore"):
-                probe = np.asarray(
-                    rm.get_rate(np.clip(0.5 * (lo + hi), 0.0, L - 1e-9)),
-                    dtype=np.float64)
+                probe[in_map] = rm.get_rate(0.5 * (lo + hi)[in_map])
             in_map &= ~np.isnan(probe)
             mids = np.where(in_map, 0.5 * (lo + hi), lo)
             cum = np.asarray(rm.get_cumulative_mass(np.clip(mids, 0.0, L)),
