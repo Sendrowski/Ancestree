@@ -201,15 +201,20 @@ def _groups(inference):
 
 
 def _data_stretch(path, window_bp):
-    """The windows from the first site's to the last site's, as one interval.
+    """The windows holding the sites' stretch, as one interval.
 
-    The grid tiles contig 1 with ``n = round(HEADER / w)`` windows of the
-    resolved width ``w``, the last ending at the axis end ``HEADER + 1``.
+    The stretch pads ``[p_1, p_n + 1)`` by ``S / (n - 1)`` each side, for
+    ``n`` sites from ``p_1`` to ``p_n`` spanning ``S = p_n + 1 - p_1`` bp. The
+    grid tiles contig 1 with ``round(HEADER / w)`` windows of the resolved
+    width ``w``, the last ending at the axis end ``HEADER + 1``.
     """
     positions = _positions(path)
+    pad = (positions[-1] + 1 - positions[0]) / (len(positions) - 1)
+    lo = max(0, int(np.floor(positions[0] - pad)))
+    hi = min(HEADER + 1, int(np.ceil(positions[-1] + 1 + pad)))
     n = max(1, int(round(HEADER / window_bp)))
-    first = min(positions[0] // window_bp, n - 1)
-    last = min(positions[-1] // window_bp, n - 1)
+    first = min(lo // window_bp, n - 1)
+    last = min((hi - 1) // window_bp, n - 1)
     right = HEADER + 1.0 if last == n - 1 else (last + 1) * window_bp
     return [(first * window_bp, right)]
 
@@ -471,20 +476,20 @@ class TestPinnedPosteriors:
     #: ``(dataset, chunk_size, n_ensemble, maps) -> {pos: posterior}``.
     PINNED = {
         ("regional", None, None, None): {
-            251657: [0.351927587377, 4.79426354946e-05, 4.79426354946e-05,
-                     0.647976527352],
-            292122: [0.000398711905953, 0.473104786138, 0.000398711905953,
-                     0.526097790051],
-            329591: [0.999999983814, 4.06366528291e-09, 8.05838950987e-09,
-                     4.06366528291e-09],
+            251657: [0.375141212783, 3.77081309665e-05, 3.77081309665e-05,
+                     0.624783370955],
+            292122: [0.000385655281948, 0.471739647657, 0.000385655281948,
+                     0.527489041779],
+            329591: [0.999999987434, 3.16821593317e-09, 6.22951505285e-09,
+                     3.16821593317e-09],
         },
         ("regional", None, N_ENSEMBLE, "past"): {
-            251657: [0.441815409619, 0.000134064431061, 0.000134064431061,
-                     0.557916461519],
-            292122: [0.000387162155311, 0.480134926397, 0.000387162155311,
-                     0.519090749292],
-            329591: [0.999982300594, 2.15544240562e-08, 1.76562970344e-05,
-                     2.15544240562e-08],
+            251657: [0.420434721953, 4.97440453803e-05, 4.97440453803e-05,
+                     0.579465789956],
+            292122: [0.00039194892505, 0.480509733813, 0.00039194892505,
+                     0.518706368337],
+            329591: [0.999999919225, 2.1329905235e-08, 3.8115124562e-08,
+                     2.1329905235e-08],
         },
         ("gapped", CHUNK, None, "short"): {
             251657: [0.000163361860912, 5.84213168329e-08, 5.84213168329e-08,
@@ -495,12 +500,12 @@ class TestPinnedPosteriors:
                      1.3356845995e-06],
         },
         ("gapped", CHUNK, N_ENSEMBLE, None): {
-            251657: [0.108963477727, 2.81024702873e-05, 2.81024702873e-05,
-                     0.890980317332],
+            251657: [0.0607432933911, 1.2383764e-05, 1.2383764e-05,
+                     0.939231939081],
             311098: [0.000281253916853, 0.000281253916853, 0.572089834131,
                      0.427347658035],
-            329591: [0.872319225727, 3.63966449799e-05, 0.127607980983,
-                     3.63966449799e-05],
+            329591: [0.877003425043, 2.94142113296e-05, 0.122937746534,
+                     2.94142113296e-05],
         },
     }
 
@@ -689,6 +694,50 @@ class TestDataStretch:
             covered = _merged(iv for _, members in groups
                               for iv in members[k])
             _assert_same_intervals(covered, expected)
+
+
+class TestShortContigs:
+    """Posterior pairwise TMRCAs on contigs holding a handful of sites."""
+
+    #: 40 replicate 10 kb contigs of 20 haplotypes, about 9 sites each.
+    SHORT = Path(__file__).parent / "fixtures" / "simulated" / "short_contigs.npz"
+    NAMES = [f"h{i}" for i in range(20)]
+
+    def _tmrca(self, sites, length, chunk_size=None):
+        """Mean posterior pairwise TMRCA over every block and pair."""
+        return float(np.mean(LocalTreeInference(
+            sites, mu=1.25e-8, rec_rate=REC, sample_names=self.NAMES,
+            sequence_length=length, n_ensemble=None, chunk_size=chunk_size,
+            progress=False).pairwise_tmrcas().tmrca))
+
+    @pytest.mark.parametrize("chunk_size", [None, 2_500])
+    def test_the_pooled_tmrca_ratio_is_not_inflated(self, chunk_size):
+        """The HMM ran over the first-to-last-site stretch only, which ``n``
+        uniform sites make ``(n - 1)/(n + 1)`` of the region on average, so it
+        read the sites' differences off too few bp. On these contigs that put
+        the pooled posterior over the true mean pair TMRCA at 1.6 (1.27 with
+        the padded stretch)."""
+        data = np.load(self.SHORT)
+        start = data["start"]
+        estimates = []
+        for r in range(len(start) - 1):
+            rows = slice(start[r], start[r + 1])
+            sites = [Site(chrom="1", pos=int(p), alleles=("A", "C"),
+                          tip_alleles={n: "AC"[g] for n, g in
+                                       zip(self.NAMES, genotypes)})
+                     for p, genotypes in zip(data["position"][rows],
+                                             data["genotypes"][rows])]
+            estimates.append(self._tmrca(sites, 10_000, chunk_size))
+        ratio = np.mean(estimates) / np.mean(data["tmrca"])
+        assert 0.8 < ratio < 1.43
+
+    def test_one_site_models_the_whole_contig(self):
+        """One site spanned a single base pair, whose differences put every
+        pair's TMRCA at about 1e7 generations instead of the order 1e4."""
+        sites = [Site(chrom="1", pos=1200, alleles=("A", "C"),
+                      tip_alleles={n: "AC"[i % 2]
+                                   for i, n in enumerate(self.NAMES)})]
+        assert self._tmrca(sites, 2_000) < 1e5
 
 
 class TestWindowBlocks:

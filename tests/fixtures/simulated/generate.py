@@ -16,6 +16,11 @@ them.
 - ``continuous_genome.trees``: a continuous-genome JC69 tree sequence of 5
   diploids over 10 kb, read by ``tests/test_posterior.py`` and
   ``tests/test_writers.py``.
+- ``short_contigs.npz``: 40 replicate 10 kb contigs of 20 haplotypes, drawn
+  on x86-64 Linux, read by ``tests/test_local_tree_geometry.py``. Replicate
+  ``r`` holds the sites ``start[r]:start[r + 1]`` of ``position`` and the
+  ``(n_sites, 20)`` 0/1 ``genotypes``, and ``tmrca[r]`` is its true mean
+  pairwise TMRCA in generations, averaged over the contig.
 
 Run from the repository root::
 
@@ -59,6 +64,31 @@ def continuous_genome():
     ts.dump(OUT / "continuous_genome.trees")
 
 
+def short_contigs():
+    """Write ``short_contigs.npz``."""
+    n, length = 20, 10_000
+    pairs = [(a, b) for a in range(n) for b in range(a + 1, n)]
+    position, genotypes, start, tmrca = [], [], [0], []
+    for seed in range(1, 41):
+        ts = msprime.sim_ancestry(
+            n, ploidy=1, sequence_length=length, recombination_rate=1e-8,
+            population_size=1e4, random_seed=seed)
+        ts = msprime.sim_mutations(ts, rate=1.25e-8, random_seed=seed,
+                                   model=msprime.JC69())
+        for variant in ts.variants():
+            if len(variant.alleles) == 2:
+                position.append(int(variant.site.position))
+                genotypes.append(variant.genotypes)
+        start.append(len(position))
+        tmrca.append(sum(np.mean([t.tmrca(a, b) for a, b in pairs]) * t.span
+                         for t in ts.trees()) / length)
+    np.savez_compressed(
+        OUT / "short_contigs.npz", position=np.asarray(position, np.int64),
+        genotypes=np.asarray(genotypes, np.int8),
+        start=np.asarray(start, np.int64), tmrca=np.asarray(tmrca))
+
+
 if __name__ == "__main__":
     geometry_rows()
     continuous_genome()
+    short_contigs()

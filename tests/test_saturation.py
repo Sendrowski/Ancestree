@@ -81,5 +81,5 @@ def test_far_outgroup_pair_is_dated_at_its_truth():
     mids = (np.arange(estimate.size) + 0.5) * 2000
     truth = np.mean([ts.at(x).tmrca(0, 4) for x in mids])
     assert truth == pytest.approx(2001761.451398918, rel=1e-9)
-    assert estimate.mean() == pytest.approx(1999202.4847438864, rel=1e-6)
+    assert estimate.mean() == pytest.approx(1999107.7434923935, rel=1e-6)
     assert estimate.mean() / truth == pytest.approx(1.0, abs=0.01)

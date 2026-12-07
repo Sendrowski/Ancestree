@@ -40,7 +40,7 @@ from tqdm import tqdm
 
 from ancestree._geometry import (
     _ACCESS_FRAC_FLOOR, _EMIT_SCALE_FLOOR, BuildGeometry, ContigGeometry,
-    Segmentation, _check_on_axis, _filled, _parse_bp,
+    Segmentation, _check_on_axis, _data_extent, _filled, _parse_bp,
 )
 from ancestree._smc_kernel import em_priors, pair_posterior_mean_tmrcas
 from ancestree._upgma import build_windowed_tree_sequence
@@ -951,7 +951,9 @@ class LocalTreeBuilder(ReprMixin):
                 position_base=position_base,
                 recombination_map=recombination_map,
                 accessibility=accessibility, mutation_map=mutation_map,
-                data=(float(pos[0]), float(pos[-1] + 1)) if len(pos) else None)
+                data=(_data_extent(pos[0], pos[-1], len(pos),
+                                   sequence_length + position_base)
+                      if len(pos) else None))
         #: The axis, blocks, windows and maps this build reads.
         self.geometry = geometry
         self.sequence_length, self.position_base = (geometry.length,

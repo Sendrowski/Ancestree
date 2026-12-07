@@ -317,7 +317,8 @@ def test_every_member_tiles_the_data_stretch(chunk_size, n_ensemble):
     Sites at 0 to 900 and 4100 to 4400 over 5000 bp, a 1000 bp chunk and a
     500 bp halo, give the cores ``[1000, 2000)`` and ``[3000, 4000)`` only halo
     sites and ``[2000, 3000)`` a segment without any, all inside the stretch
-    from the window holding the first site to the one holding the last. The
+    from the window holding the sites' padded stretch start to the one holding
+    its end. The
     ensemble drew only the windows carrying a site, so its members left those
     cores without a tree while the plug-in tree tiled them, and a core whose
     segment held no site was left edgeless. A segment without sites built with
@@ -329,8 +330,11 @@ def test_every_member_tiles_the_data_stretch(chunk_size, n_ensemble):
                                 chunk_size=chunk_size, sequence_length=5000)
     groups = [(iv, list(members)) for iv, members in inf.tree_sequences()]
     windows = inf.segmentation.contig(head[0].chrom).windows
-    end = float(windows[np.searchsorted(windows[:, 1], 4400, side="right"), 1])
-    assert 4400 < end < 5000
+    # The 14 sites' stretch [0, 4401) padded by 4401 / 13 bp each side.
+    stretch_end = int(np.ceil(4401 + 4401 / 13))
+    end = float(windows[np.searchsorted(windows[:, 1], stretch_end - 1,
+                                        side="right"), 1])
+    assert 4740 <= end < 5000
     expected = ([(float(a), float(a + 1000)) for a in range(0, 5000, 1000)
                  if a < end] if chunk_size else [(0.0, 5000.0)])
     assert [iv for iv, _ in groups] == expected

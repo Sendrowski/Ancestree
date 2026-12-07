@@ -5,7 +5,8 @@ A contig of region length ``L`` bp whose first base sits at position ``b``
 Blocks of width ``B`` bp tile the axis from 0, as do ``n = max(1, round(L / w))``
 windows of width ``w`` bp, a whole number of blocks, the last block and window
 ending at the axis end. Trees cover the data stretch, the whole windows from
-the one holding the first site to the one holding the last.
+the one holding the start of the sites' stretch (:func:`_data_extent`) to the
+one holding its end.
 
 :class:`Segmentation` resolves a run's widths, chunk and halo and holds a
 :class:`ContigGeometry` per contig, which lays out its windows, cores and
@@ -13,6 +14,7 @@ segments. :class:`BuildGeometry` is one segment shifted to a local 0.
 """
 from __future__ import annotations
 
+from collections import Counter
 from functools import cached_property
 
 import numpy as np
@@ -177,6 +179,27 @@ def _check_on_axis(positions, axis: float) -> None:
             f"sites to the region.")
 
 
+def _data_extent(first: int, last: int, n_sites: int,
+                 axis: float) -> tuple[float, float]:
+    """The stretch of a contig its sites model, ``[p_1 - d, p_n + 1 + d)``
+    clipped to ``[0, axis)``, for ``n`` sites from ``p_1`` to ``p_n`` and
+    ``d = S / (n - 1)`` with ``S = p_n + 1 - p_1``, rounded out to whole bp.
+    Its length ``S·(n + 1)/(n - 1)`` is the region length ``n`` uniformly
+    placed sites spanning ``S`` bp estimate without bias. One site gives the
+    whole axis.
+
+    :param first: Position ``p_1`` of the first site.
+    :param last: Position ``p_n`` of the last site.
+    :param n_sites: Number of sites ``n``, at least one.
+    :param axis: End of the contig's axis.
+    :return: ``(lo, hi)`` stretch.
+    """
+    span = float(last + 1 - first)
+    pad = span / (n_sites - 1) if n_sites > 1 else np.inf
+    return (max(0.0, float(np.floor(first - pad))),
+            min(float(axis), float(np.ceil(last + 1 + pad))))
+
+
 def _tile(lo: float, hi: float, width: int) -> np.ndarray:
     """``[lo, hi)`` cut into windows of ``width`` bp from ``lo``, the whole
     number nearest to ``hi - lo`` over ``width``, at least one.
@@ -240,13 +263,13 @@ class BuildGeometry(ReprMixin):
     :param mutation_map: :class:`msprime.RateMap` on the frame, or ``None``.
     :param core: ``(lo, hi)`` stretch of the frame the build reports trees and
         blocks for, or ``None`` for the whole axis.
-    :param data: ``(lo, hi)`` extent of the contig's sites on the frame, first
-        site to one past the last, or ``None`` without sites. A window gets a
+    :param data: ``(lo, hi)`` stretch of the contig's sites on the frame, from
+        :func:`_data_extent`, or ``None`` without sites. A window gets a
         tree only if it holds a position of it, and the HMM reads the frame
         outside it as not callable.
     :param stretch: ``(lo, hi)`` data stretch on the frame, from the window
-        holding the first site to the one holding the last, or ``None`` to take
-        it from ``windows`` and ``data``.
+        holding the start of ``data`` to the one holding its end, or ``None``
+        to take it from ``windows`` and ``data``.
     :param origin: Genome coordinate of the frame's 0.
     :param contig: Contig the frame lies on.
     """
@@ -606,15 +629,15 @@ class ContigGeometry(ReprMixin):
         block, as an unchunked build of it refuses.
 
         :param mu: Reference mutation rate per bp per generation.
-        :param data: ``(lo, hi)`` genome extent of the contig's sites, to
-            infinity while the last is unread.
+        :param data: ``(lo, hi)`` genome stretch of the contig's sites, from
+            :func:`_data_extent`.
         :raises ValueError: If no block of the contig is callable.
         """
         if self.accessibility is None and self.mutation_map is None:
             return
         # The blocks overlapping the data stretch, in a frame of their own.
         origin = (int(data[0]) // self.block) * self.block
-        end = min(float(data[1]), float(self.axis_end))
+        end = float(data[1])
         span = int(np.ceil((end - origin) / self.block)) * self.block
         axis = min(span, self.axis_end - origin)
         BuildGeometry(
@@ -638,9 +661,8 @@ class ContigGeometry(ReprMixin):
 
         :param core_lo: Left edge of the core.
         :param core_hi: Right edge of the core.
-        :param data: ``(lo, hi)`` genome extent of the contig's sites, from the
-            first to one past the last, or to infinity while the last is
-            unread.
+        :param data: ``(lo, hi)`` genome stretch of the contig's sites, from
+            :func:`_data_extent`.
         :return: The segment's :class:`BuildGeometry`.
         """
         bs = self.block
@@ -783,7 +805,6 @@ class Segmentation(ReprMixin):
     def __init__(self, sites, *, sample_names, window, block_size, chunk,
                  halo, declared, length_source, position_base: int, maps,
                  mu: float, rec_rate: float, ingroup, log) -> None:
-        from collections import Counter
         from collections.abc import Mapping
 
         self.sites = sites
@@ -796,6 +817,8 @@ class Segmentation(ReprMixin):
         self._contigs: dict = {}
         #: Last site of each contig read so far, in input order.
         self.last_sites: dict[str, int] = {}
+        #: Sites of each contig read so far.
+        self.site_counts: Counter = Counter()
         self._read_all = False
         need_halo = chunk is not None and halo == "auto"
         per_contig = declared is None or isinstance(declared, Mapping)
@@ -814,6 +837,7 @@ class Segmentation(ReprMixin):
                         span += last - p0 + 1
                     cur, p0 = s.chrom, s.pos
                 last = s.pos
+                self.site_counts[str(cur)] += 1
                 if last > self.last_sites.get(str(cur), -1):
                     self.last_sites[str(cur)] = last
                 if need_halo:
@@ -929,8 +953,10 @@ class Segmentation(ReprMixin):
         return list(self.last_sites)
 
     def _read_last_sites(self) -> None:
-        """Read every contig's last site into :attr:`last_sites`."""
+        """Read every contig's last site into :attr:`last_sites` and its site
+        count into :attr:`site_counts`."""
         for s in self.sites:
+            self.site_counts[str(s.chrom)] += 1
             if s.pos > self.last_sites.get(str(s.chrom), -1):
                 self.last_sites[str(s.chrom)] = s.pos
         self._read_all = True
@@ -966,6 +992,8 @@ class Segmentation(ReprMixin):
         from ancestree.sites import _SiteBuffer
 
         halo = self.halo
+        if not self._read_all:
+            self._read_last_sites()
 
         def unit(contig, buf, core_lo, core_hi, data):
             """One work unit: the core plus its halo, from the segment's
@@ -973,11 +1001,11 @@ class Segmentation(ReprMixin):
             geometry = contig.segment(core_lo, core_hi, data)
             return buf.table(geometry.origin, core_hi + halo), geometry
 
-        cur = contig = None
+        cur = contig = data = None
         done: set = set()
         buf = _SiteBuffer(self.sample_names)
         core_lo = 0
-        first = last = -1
+        last = -1
         for s in self.sites:
             if contig is None or s.chrom != cur:
                 if s.chrom in done:
@@ -988,13 +1016,14 @@ class Segmentation(ReprMixin):
                 if contig is not None:
                     done.add(cur)
                     for lo, hi in contig.cores(core_lo):
-                        yield unit(contig, buf, lo, hi, (first, last + 1))
-                cur, core_lo, first = s.chrom, 0, s.pos
+                        yield unit(contig, buf, lo, hi, data)
+                cur, core_lo, last = s.chrom, 0, s.pos
                 buf = _SiteBuffer(self.sample_names)
-                last = s.pos
                 contig = self.contig(cur)
-                contig.check_callable(self.mu, (
-                    first, self.last_sites.get(str(cur), np.inf - 1) + 1))
+                data = _data_extent(s.pos, self.last_sites[str(cur)],
+                                    self.site_counts[str(cur)],
+                                    contig.axis_end)
+                contig.check_callable(self.mu, data)
             if not 0 <= s.pos < contig.axis_end:
                 self._refuse_off_axis(s, contig.axis_end)
                 _check_on_axis(np.array([s.pos]), contig.axis_end)
@@ -1012,11 +1041,10 @@ class Segmentation(ReprMixin):
             buf.append(s)
             cs = contig.chunk
             while s.pos >= core_lo + cs + halo:  # right halo fully buffered
-                yield unit(contig, buf, core_lo, core_lo + cs,
-                           (first, np.inf))
+                yield unit(contig, buf, core_lo, core_lo + cs, data)
                 core_lo += cs
                 # Drop sites before the next segment's origin.
                 buf.drop_before(contig.origin(core_lo))
         if contig is not None:
             for lo, hi in contig.cores(core_lo):
-                yield unit(contig, buf, lo, hi, (first, last + 1))
+                yield unit(contig, buf, lo, hi, data)
