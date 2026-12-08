@@ -5,7 +5,7 @@ Changelog
 ^^^^^^^^^^^^^^^^^^^^
 - Added support for aligned FASTA input through :class:`~ancestree.sources.AlignmentSource` and ``--alignment`` on ``fixed-tree`` and ``local-tree`` in place of ``--vcf``, every sequence a haploid sample and every column a site.
 - Added :class:`~ancestree.writers.FastaWriter` and :class:`~ancestree.writers.TsvWriter`, with :meth:`Inference.to_fasta() <ancestree.inference.Inference.to_fasta>` and :meth:`Inference.to_tsv() <ancestree.inference.Inference.to_tsv>`. ``--out`` takes several paths and writes one run to each.
-- Local-tree mode fits the pairwise coalescent prior by a fixed number of EM steps, clusters by average linkage, corrects the pair emission for multiple hits (:class:`~ancestree.local_tree_inference.SaturationCurve`) and tiles windows on the block grid, so its posteriors change. The default ``chunk_size`` is ``"auto"``.
+- Local-tree mode fits the pair prior by EM, corrects the pair emission for multiple hits (:class:`~ancestree.local_tree_inference.SaturationCurve`) and tiles windows on the block grid, so its posteriors change. ``chunk_size`` defaults to ``"auto"``.
 - Tree-sequence output keeps the input ``ancestral_state`` at sites below ``min_confidence`` and flags them ``"confident": false``, and ``TskitWriter.AA_UNKNOWN`` is removed.
 - ``n_target_sites`` and all-sites sources override a composition's site count.
 - Assorted fixes to I/O, documentation and error messages.
