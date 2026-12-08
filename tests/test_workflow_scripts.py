@@ -294,3 +294,51 @@ def test_intersect_mask_takes_singer_edge_over_the_merged_chains(
     monkeypatch.setattr(rc, "_cache_fresh", lambda *args, **kwargs: False)
 
     assert rc.intersect_mask_for_chunk("toy", 0, 1) == [(0, 800)]
+
+
+def _snakefile_function(name: str, constants: list[str], **namespace):
+    """One top-level function of ``workflow/Snakefile``, with the named
+    one-line constants as the Snakefile defines them and the given stubs in
+    its namespace."""
+    import re
+
+    text = (REPO / "workflow" / "Snakefile").read_text(encoding="utf-8")
+    for constant in constants:
+        exec(re.search(rf"^{constant} = .*$", text, re.M).group(0), namespace)
+    block = re.search(rf"^def {name}\(.*?(?=^\S)", text, re.M | re.S).group(0)
+    exec(compile(block, "Snakefile", "exec"), namespace)
+    return namespace[name]
+
+
+@pytest.mark.parametrize("method", ["singer_arg_panel", "singer_arg_panel_ft",
+                                    "relate_arg_panel_ft", "tsinfer_arg"])
+@pytest.mark.parametrize("n_out", [0, 1, 10])
+def test_slim_cell_requests_the_chunks_its_merge_sums(method, n_out,
+                                                      monkeypatch):
+    """A SLiM persisted-ARG cell depends on exactly the chunk summaries
+    ``chunk_aggregate_summary`` sums. At n_out = 0 the SINGER cell asked for
+    chunk 1, which SINGER cannot infer at any seed, so the cell never built."""
+    import re
+    from types import SimpleNamespace
+
+    import _robustness_common as rc
+
+    inputs = _snakefile_function(
+        "_robustness_cell_inputs",
+        ["SINGER_METHODS", "RELATE_METHODS", "SLIM10_N_CHUNKS",
+         "ROBUSTNESS_MSP_N_CHUNKS"], DATA="data", CHUNKED_MSP_SCENARIOS=[],
+        MSP_STEM={}, ROBUSTNESS_SLIM_CHUNKS=list(range(100)),
+        expand=lambda pattern, c: [pattern.format(c=x) for x in c],
+        _singer_seeds_module=lambda: seeds)
+    paths = inputs(SimpleNamespace(scenario="slim", method=method, n_out=n_out))
+    requested = [int(m.group(1)) for p in paths for m in [re.search(
+        rf"robustness_chunk_slim_{method}_n{n_out}_chunk(\d+)_summary", p)]
+        if m]
+
+    summed = []
+    monkeypatch.setattr(rc, "chunk_summary_path",
+                        lambda *args: summed.append(args[-1]) or Path("/absent"))
+    with pytest.raises(FileNotFoundError):
+        rc.chunk_aggregate_summary("slim", method, n_out)
+
+    assert requested == summed

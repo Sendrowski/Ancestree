@@ -3833,52 +3833,26 @@ def _robustness_cell_inputs(wc):
     s = wc.scenario
     method = getattr(wc, "method", "tsinfer_arg")
     if s in CHUNKED_MSP_SCENARIOS:
-        # Chunked msprime: the cell concatenates per-chunk inference JSONs
-        # (one parallel job per chunk, every method), so depend on those plus
-        # the chunk metas (chunk0 meta gives n_ingroup / n_outgroups).
-        stem = MSP_STEM[s]
-        n = int(wc.n_out)
-        metas = expand(f"{DATA}/{stem}_chunk{{c}}_meta.json",
-                       c=ROBUSTNESS_MSP_CHUNKS)
-        return metas + expand(
-            f"{DATA}/robustness_chunk_{s}_{method}_n{n}_chunk{{c}}_summary.json",
-            c=ROBUSTNESS_MSP_CHUNKS,
-        )
-    if s == "slim":
+        stem, n_chunks = MSP_STEM[s], ROBUSTNESS_MSP_N_CHUNKS
+    elif s == "slim":
         # 10-outgroup SLiM sim (separate from the 3-outgroup one).
-        metas = expand(
-            f"{DATA}/slim_outgroup_bias10_fdel1.0_chunk{{c}}_meta.json",
-            c=ROBUSTNESS_SLIM_CHUNKS,
-        )
-        n = int(wc.n_out)
-        # ARG mode and the parsimony / majority baselines are computed live from
-        # the chunk trees (which co-build with the metas), so they need no
-        # per-chunk dependency. Local-tree mode is not built on this all-sites
-        # path at all. Every figure row for it comes from the intersection
-        # cells (rule robustness_intersect_cell).
-        if method in SINGER_METHODS:
-            # SINGER cell = concat of the per-chunk SINGER summaries (built by
-            # score_robustness_singer_chunk from the budget-window shards).
-            return metas + expand(
-                f"{DATA}/robustness_chunk_slim_{method}_n{n}_chunk{{c}}_summary.json",
-                c=ROBUSTNESS_SLIM_CHUNKS,
-            )
-        if method in RELATE_METHODS:
-            # Relate cell = concat of the per-chunk Relate summaries (built by
-            # score_robustness_relate_chunk from the budget-window shards).
-            return metas + expand(
-                f"{DATA}/robustness_chunk_slim_{method}_n{n}_chunk{{c}}_summary.json",
-                c=ROBUSTNESS_SLIM_CHUNKS,
-            )
-        if method == "tsinfer_arg":
-            # tsinfer cell = concat of the per-chunk tsinfer summaries (built by
-            # score_robustness_tsinfer_chunk from the persisted per-chunk ARGs).
-            return metas + expand(
-                f"{DATA}/robustness_chunk_slim_tsinfer_arg_n{n}_chunk{{c}}_summary.json",
-                c=ROBUSTNESS_SLIM_CHUNKS,
-            )
+        stem, n_chunks = "slim_outgroup_bias10_fdel1.0", SLIM10_N_CHUNKS
+    else:
+        return []
+    # The chunk metas give n_ingroup / n_outgroups.
+    metas = expand(f"{DATA}/{stem}_chunk{{c}}_meta.json", c=range(n_chunks))
+    if s == "slim" and method not in SINGER_METHODS + RELATE_METHODS + ["tsinfer_arg"]:
+        # SLiM's true-ARG, parsimony, majority and fixed-tree rows are computed
+        # live from the chunk trees (which co-build with the metas). Local-tree
+        # mode is not built on this all-sites path at all. Every figure row for
+        # it comes from the intersection cells (rule robustness_intersect_cell).
         return metas
-    return []
+    # The cell concatenates the per-chunk summaries over the chunks the merge
+    # (chunk_aggregate_summary) sums, which leave out those SINGER cannot infer.
+    n = int(wc.n_out)
+    return metas + expand(
+        f"{DATA}/robustness_chunk_{s}_{method}_n{n}_chunk{{c}}_summary.json",
+        c=_singer_seeds_module().scored_chunks(s, method, n, n_chunks=n_chunks))
 
 
 def _robustness_cell_mem(wildcards, attempt):
