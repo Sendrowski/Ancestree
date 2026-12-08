@@ -29,30 +29,19 @@ ABORTING_FILE = Path(__file__).resolve().parent.parent / "singer_aborting_seeds.
 #: every method in that column, not only from SINGER's own cell: a cell summed
 #: over a different chunk set than the row it is compared against is scored on
 #: a different site set, which is the one invariant intersection scoring
-#: exists to enforce. These slim chunks abort on every seed tried at the
-#: production chain length while the same seeds run at 20 iterations, so the
-#: instability is SINGER's chain length rather than the panel or its rates.
+#: exists to enforce. Each listed chunk has fewer than 13 seeds below 400 on
+#: which the SINGER binary runs without crashing.
 UNINFERABLE_COLUMN_CHUNKS = {
-    ("slim", 0, 17), ("slim", 0, 70), ("slim", 0, 88), ("slim", 0, 93),
-    ("slim", 1, 17), ("slim", 1, 52), ("slim", 1, 70), ("slim", 1, 90),
-    ("slim", 1, 94),
-    ("slim", 1, 0), ("slim", 1, 1), ("slim", 1, 2), ("slim", 1, 3),
-    ("slim", 1, 4), ("slim", 1, 5), ("slim", 1, 6), ("slim", 1, 7),
-    ("slim", 1, 9), ("slim", 1, 10), ("slim", 1, 11), ("slim", 1, 13),
-    ("slim", 1, 14), ("slim", 1, 15), ("slim", 1, 18), ("slim", 1, 19),
-    ("slim", 1, 21), ("slim", 1, 23), ("slim", 1, 24), ("slim", 1, 26),
-    ("slim", 1, 28), ("slim", 1, 29), ("slim", 1, 32), ("slim", 1, 33),
-    ("slim", 1, 34), ("slim", 1, 35), ("slim", 1, 36), ("slim", 1, 42),
-    ("slim", 1, 44), ("slim", 1, 45), ("slim", 1, 47), ("slim", 1, 50),
-    ("slim", 1, 51), ("slim", 1, 53), ("slim", 1, 54), ("slim", 1, 55),
-    ("slim", 1, 57), ("slim", 1, 59), ("slim", 1, 62), ("slim", 1, 63),
-    ("slim", 1, 65), ("slim", 1, 67), ("slim", 1, 68), ("slim", 1, 69),
-    ("slim", 1, 72), ("slim", 1, 73), ("slim", 1, 74), ("slim", 1, 75),
-    ("slim", 1, 77), ("slim", 1, 78), ("slim", 1, 81), ("slim", 1, 82),
-    ("slim", 1, 83), ("slim", 1, 84), ("slim", 1, 85), ("slim", 1, 86),
-    ("slim", 1, 88), ("slim", 1, 89), ("slim", 1, 91), ("slim", 1, 92),
-    ("slim", 1, 93), ("slim", 1, 95), ("slim", 1, 96), ("slim", 1, 97),
-    ("slim", 1, 98), ("slim", 1, 99),
+    ("slim", 0, 1), ("slim", 0, 2), ("slim", 0, 4), ("slim", 0, 6),
+    ("slim", 0, 14), ("slim", 0, 17), ("slim", 0, 18), ("slim", 0, 20),
+    ("slim", 0, 24), ("slim", 0, 25), ("slim", 0, 29), ("slim", 0, 31),
+    ("slim", 0, 33), ("slim", 0, 37), ("slim", 0, 38), ("slim", 0, 44),
+    ("slim", 0, 46), ("slim", 0, 48), ("slim", 0, 51), ("slim", 0, 54),
+    ("slim", 0, 55), ("slim", 0, 56), ("slim", 0, 64), ("slim", 0, 68),
+    ("slim", 0, 70), ("slim", 0, 73), ("slim", 0, 74), ("slim", 0, 75),
+    ("slim", 0, 76), ("slim", 0, 81), ("slim", 0, 82), ("slim", 0, 84),
+    ("slim", 0, 86), ("slim", 0, 88), ("slim", 0, 90), ("slim", 0, 93),
+    ("slim", 0, 94), ("slim", 1, 14), ("slim", 1, 44), ("slim", 1, 59),
 }
 
 #: Chunks per scenario, mirroring ``_robustness_common._n_chunks``.
