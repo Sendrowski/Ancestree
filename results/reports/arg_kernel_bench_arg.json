@@ -28,10 +28,10 @@
       "use_numba": true,
       "n_workers": 1,
       "total_sites": 778467,
-      "total_wall_seconds": 72.36445456300862,
-      "sites_per_second": 10757.588165363413,
+      "total_wall_seconds": 67.44569436402526,
+      "sites_per_second": 11542.130410851329,
       "n_threads": "max",
-      "peak_rss_mb": 602.8125
+      "peak_mem_mb": 611.884765625
     },
     {
       "mode": "arg",
@@ -39,10 +39,10 @@
       "use_numba": true,
       "n_workers": 2,
       "total_sites": 778467,
-      "total_wall_seconds": 41.68936610897072,
-      "sites_per_second": 18673.03518036676,
+      "total_wall_seconds": 41.34249844995793,
+      "sites_per_second": 18829.703796017006,
       "n_threads": "max",
-      "peak_rss_mb": 728.37109375
+      "peak_mem_mb": 1084.1513671875
     },
     {
       "mode": "arg",
@@ -50,10 +50,10 @@
       "use_numba": true,
       "n_workers": 4,
       "total_sites": 778467,
-      "total_wall_seconds": 23.117442426038906,
-      "sites_per_second": 33674.44311759827,
+      "total_wall_seconds": 22.414738503983244,
+      "sites_per_second": 34730.139718634746,
       "n_threads": "max",
-      "peak_rss_mb": 659.46484375
+      "peak_mem_mb": 1201.783203125
     },
     {
       "mode": "arg",
@@ -61,10 +61,10 @@
       "use_numba": true,
       "n_workers": 8,
       "total_sites": 778467,
-      "total_wall_seconds": 14.427650749043096,
-      "sites_per_second": 53956.60135809922,
+      "total_wall_seconds": 13.5175950260018,
+      "sites_per_second": 57589.16423391721,
       "n_threads": "max",
-      "peak_rss_mb": 649.33984375
+      "peak_mem_mb": 1423.9599609375
     }
   ]
 }

@@ -28,10 +28,10 @@
       "use_numba": true,
       "n_workers": 1,
       "total_sites": 778467,
-      "total_wall_seconds": 21.814942692988552,
-      "sites_per_second": 35685.03529693909,
+      "total_wall_seconds": 21.008105618006084,
+      "sites_per_second": 37055.55437291664,
       "n_threads": "max",
-      "peak_rss_mb": 616.234375
+      "peak_mem_mb": 617.9814453125
     },
     {
       "mode": "vcf",
@@ -39,10 +39,10 @@
       "use_numba": true,
       "n_workers": 2,
       "total_sites": 778467,
-      "total_wall_seconds": 24.190417414996773,
-      "sites_per_second": 32180.800630475762,
+      "total_wall_seconds": 22.652463107020594,
+      "sites_per_second": 34365.66682934946,
       "n_threads": "max",
-      "peak_rss_mb": 625.140625
+      "peak_mem_mb": 728.630859375
     }
   ]
 }

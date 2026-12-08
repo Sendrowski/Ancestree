@@ -4,81 +4,82 @@
       "missing_frac": 0.0,
       "n_seeds": 3,
       "n_sites_mean": 288304.0,
+      "n_sites_scored_mean": 26795.0,
       "empirical_mask_rate_mean": 0.0,
-      "accuracy_mean": 0.689796187357789,
+      "accuracy_mean": 0.9967531255831312,
       "accuracy_std": 0.0,
-      "mean_max_prob_mean": 0.9997715751318254,
+      "mean_max_prob_mean": 0.9975422427899956,
       "mean_max_prob_std": 0.0,
-      "mean_entropy_bits_mean": 0.001361812744929352,
+      "mean_entropy_bits_mean": 0.01465251958738577,
       "mean_entropy_bits_std": 0.0,
       "per_bin": {
         "1": {
-          "accuracy_mean": 0.9826283987915407,
+          "accuracy_mean": 0.9983635448136958,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9985497730911308,
+          "mean_max_prob_mean": 0.9985497824778815,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 7944
         },
         "2": {
-          "accuracy_mean": 0.977767265846736,
+          "accuracy_mean": 0.9973982970671712,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9983607282097976,
+          "mean_max_prob_mean": 0.9983607359789634,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 4228
         },
         "3": {
-          "accuracy_mean": 0.9804181878526386,
+          "accuracy_mean": 0.997676734152008,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9977609207669779,
+          "mean_max_prob_mean": 0.9977609322735752,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 3013
         },
         "4": {
-          "accuracy_mean": 0.9761904761904762,
+          "accuracy_mean": 0.9943722943722944,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9968080871050367,
+          "mean_max_prob_mean": 0.9968080936719401,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 2310
         },
         "5": {
-          "accuracy_mean": 0.9790709545686574,
+          "accuracy_mean": 0.9943848902501277,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9968121522984791,
+          "mean_max_prob_mean": 0.9968121575364111,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 1959
         },
         "6": {
-          "accuracy_mean": 0.9803370786516854,
+          "accuracy_mean": 0.998314606741573,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9960129353447841,
+          "mean_max_prob_mean": 0.99601294406238,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 1780
         },
         "7": {
-          "accuracy_mean": 0.9863091842555619,
+          "accuracy_mean": 0.9948659440958357,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9959067184947938,
+          "mean_max_prob_mean": 0.9959067295000745,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 1753
         },
         "8": {
-          "accuracy_mean": 0.9829005699810006,
+          "accuracy_mean": 0.9943001899936669,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9963056239082915,
+          "mean_max_prob_mean": 0.9963056204112005,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 1579
         },
         "9": {
-          "accuracy_mean": 0.9800266311584553,
+          "accuracy_mean": 0.9940079893475366,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9964673396894612,
+          "mean_max_prob_mean": 0.9964673379913961,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 1502
         },
         "10": {
-          "accuracy_mean": 0.9834938101788171,
+          "accuracy_mean": 0.9972489683631361,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.997761034173426,
+          "mean_max_prob_mean": 0.9977610403863832,
           "mean_max_prob_std": 0.0,
           "n_sites_mean": 727
         }
@@ -88,82 +89,83 @@
       "missing_frac": 0.05,
       "n_seeds": 3,
       "n_sites_mean": 288304.0,
+      "n_sites_scored_mean": 26795.0,
       "empirical_mask_rate_mean": 0.049971557800099896,
-      "accuracy_mean": 0.6897880940488743,
-      "accuracy_std": 1.2181185777128103e-05,
-      "mean_max_prob_mean": 0.9997473420269468,
-      "mean_max_prob_std": 1.812105419315655e-05,
-      "mean_entropy_bits_mean": 0.0015003401256289037,
-      "mean_entropy_bits_std": 4.794922523096873e-05,
+      "accuracy_mean": 0.9965540834732849,
+      "accuracy_std": 7.768859859923494e-05,
+      "mean_max_prob_mean": 0.9972815033039628,
+      "mean_max_prob_std": 0.00019498012074768318,
+      "mean_entropy_bits_mean": 0.01614304197887601,
+      "mean_entropy_bits_std": 0.000515948997278816,
       "per_bin": {
         "1": {
-          "accuracy_mean": 0.9825864384021483,
+          "accuracy_mean": 0.9983215844243034,
           "accuracy_std": 7.267752633303653e-05,
-          "mean_max_prob_mean": 0.9983259179897214,
-          "mean_max_prob_std": 6.655387276885702e-05,
+          "mean_max_prob_mean": 0.9983259232648379,
+          "mean_max_prob_std": 6.655734751763051e-05,
           "n_sites_mean": 7944
         },
         "2": {
-          "accuracy_mean": 0.978240302743614,
-          "accuracy_std": 0.00023651844843897152,
-          "mean_max_prob_mean": 0.9980540286665147,
-          "mean_max_prob_std": 8.594971171807652e-05,
+          "accuracy_mean": 0.9973982970671712,
+          "accuracy_std": 0.00040966196962365846,
+          "mean_max_prob_mean": 0.9980540346663387,
+          "mean_max_prob_std": 8.59459771634245e-05,
           "n_sites_mean": 4228
         },
         "3": {
-          "accuracy_mean": 0.9798650293174024,
+          "accuracy_mean": 0.9971235756167718,
           "accuracy_std": 0.0007664789501356148,
-          "mean_max_prob_mean": 0.9971694687779955,
-          "mean_max_prob_std": 0.00032749900507649855,
+          "mean_max_prob_mean": 0.997169473291828,
+          "mean_max_prob_std": 0.00032750170183237976,
           "n_sites_mean": 3013
         },
         "4": {
-          "accuracy_mean": 0.9759018759018758,
-          "accuracy_std": 0.0002499351814673812,
-          "mean_max_prob_mean": 0.9965371781533446,
-          "mean_max_prob_std": 4.160632920096974e-05,
+          "accuracy_mean": 0.9937950937950938,
+          "accuracy_std": 0.0006612663340484296,
+          "mean_max_prob_mean": 0.9965371853603289,
+          "mean_max_prob_std": 4.160628757478208e-05,
           "n_sites_mean": 2310
         },
         "5": {
-          "accuracy_mean": 0.978730644886847,
-          "accuracy_std": 0.00029471682960162675,
-          "mean_max_prob_mean": 0.9964970646448573,
-          "mean_max_prob_std": 0.0006157956413903027,
+          "accuracy_mean": 0.9943848902501277,
+          "accuracy_std": 0.0005104645227156923,
+          "mean_max_prob_mean": 0.9964970732861125,
+          "mean_max_prob_std": 0.0006158030911839472,
           "n_sites_mean": 1959
         },
         "6": {
-          "accuracy_mean": 0.9803370786516854,
-          "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9959158341650152,
-          "mean_max_prob_std": 0.0002928040760341701,
+          "accuracy_mean": 0.9977528089887641,
+          "accuracy_std": 0.0009730622514431983,
+          "mean_max_prob_mean": 0.9959158406715578,
+          "mean_max_prob_std": 0.0002928056009849357,
           "n_sites_mean": 1780
         },
         "7": {
-          "accuracy_mean": 0.9853584331621982,
+          "accuracy_mean": 0.993915193002472,
           "accuracy_std": 0.0008713777704803152,
-          "mean_max_prob_mean": 0.9956339679095678,
-          "mean_max_prob_std": 0.0005825280328978451,
+          "mean_max_prob_mean": 0.9956339748820637,
+          "mean_max_prob_std": 0.0005825339965941502,
           "n_sites_mean": 1753
         },
         "8": {
-          "accuracy_mean": 0.9831116740553093,
+          "accuracy_mean": 0.9945112940679756,
           "accuracy_std": 0.0009674004000328658,
-          "mean_max_prob_mean": 0.9961969088851654,
-          "mean_max_prob_std": 0.00043626588760542826,
+          "mean_max_prob_mean": 0.9961969235544953,
+          "mean_max_prob_std": 0.0004362685762319992,
           "n_sites_mean": 1579
         },
         "9": {
-          "accuracy_mean": 0.9802485574789169,
-          "accuracy_std": 0.0003843876625763421,
-          "mean_max_prob_mean": 0.9965609352378663,
-          "mean_max_prob_std": 0.0002988701098978342,
+          "accuracy_mean": 0.9942299156679982,
+          "accuracy_std": 0.00038438766257627795,
+          "mean_max_prob_mean": 0.9965609477794296,
+          "mean_max_prob_std": 0.0002988761766128546,
           "n_sites_mean": 1502
         },
         "10": {
-          "accuracy_mean": 0.9834938101788171,
+          "accuracy_mean": 0.9972489683631361,
           "accuracy_std": 0.0,
-          "mean_max_prob_mean": 0.9974799931338565,
-          "mean_max_prob_std": 0.00041312059751617494,
+          "mean_max_prob_mean": 0.9974800000629562,
+          "mean_max_prob_std": 0.0004131262539252681,
           "n_sites_mean": 727
         }
       }
@@ -172,82 +174,83 @@
       "missing_frac": 0.1,
       "n_seeds": 3,
       "n_sites_mean": 288304.0,
+      "n_sites_scored_mean": 26795.0,
       "empirical_mask_rate_mean": 0.0998695050286426,
-      "accuracy_mean": 0.6897580331871913,
-      "accuracy_std": 6.007723817843429e-06,
-      "mean_max_prob_mean": 0.9996997856936004,
-      "mean_max_prob_std": 2.256972967182924e-05,
-      "mean_entropy_bits_mean": 0.0017130823422877603,
-      "mean_entropy_bits_std": 6.297613261366762e-05,
+      "accuracy_mean": 0.9959693972756111,
+      "accuracy_std": 0.000269121199885383,
+      "mean_max_prob_mean": 0.9967698085485522,
+      "mean_max_prob_std": 0.00024284447749790578,
+      "mean_entropy_bits_mean": 0.018432113761788188,
+      "mean_entropy_bits_std": 0.0006776305582616356,
       "per_bin": {
         "1": {
-          "accuracy_mean": 0.9825025176233636,
-          "accuracy_std": 0.0002180325789990455,
-          "mean_max_prob_mean": 0.9980044811624105,
-          "mean_max_prob_std": 0.00014066732882624466,
+          "accuracy_mean": 0.9979019805303794,
+          "accuracy_std": 0.00019228666058050212,
+          "mean_max_prob_mean": 0.9980044804106539,
+          "mean_max_prob_std": 0.00014067267211509573,
           "n_sites_mean": 7944
         },
         "2": {
-          "accuracy_mean": 0.978161463260801,
-          "accuracy_std": 0.00036128789774169897,
-          "mean_max_prob_mean": 0.997730376375258,
-          "mean_max_prob_std": 0.00015859589169889504,
+          "accuracy_mean": 0.9970040996531062,
+          "accuracy_std": 0.0004923524123618907,
+          "mean_max_prob_mean": 0.997730374788475,
+          "mean_max_prob_std": 0.0001585939210191277,
           "n_sites_mean": 4228
         },
         "3": {
-          "accuracy_mean": 0.9795331341962606,
-          "accuracy_std": 0.0008352510714980226,
-          "mean_max_prob_mean": 0.9966748819254722,
-          "mean_max_prob_std": 0.00012439978590113678,
+          "accuracy_mean": 0.9966810487885828,
+          "accuracy_std": 0.0009956853634251472,
+          "mean_max_prob_mean": 0.9966748799446363,
+          "mean_max_prob_std": 0.00012440585457095297,
           "n_sites_mean": 3013
         },
         "4": {
-          "accuracy_mean": 0.9761904761904762,
-          "accuracy_std": 0.0008658008658008476,
-          "mean_max_prob_mean": 0.9960207766838001,
-          "mean_max_prob_std": 0.00022710144210262348,
+          "accuracy_mean": 0.9940836940836941,
+          "accuracy_std": 0.00132253266809692,
+          "mean_max_prob_mean": 0.9960207783328042,
+          "mean_max_prob_std": 0.00022708973898895576,
           "n_sites_mean": 2310
         },
         "5": {
-          "accuracy_mean": 0.9783903352050366,
-          "accuracy_std": 0.0005894336592032535,
-          "mean_max_prob_mean": 0.9959718648814978,
-          "mean_max_prob_std": 0.0004324761730756102,
+          "accuracy_mean": 0.9943848902501277,
+          "accuracy_std": 0.0,
+          "mean_max_prob_mean": 0.9959718659707112,
+          "mean_max_prob_std": 0.00043248663771026116,
           "n_sites_mean": 1959
         },
         "6": {
-          "accuracy_mean": 0.9807116104868914,
-          "accuracy_std": 0.0017163204850021987,
-          "mean_max_prob_mean": 0.9952458866390926,
-          "mean_max_prob_std": 0.0007801007443175832,
+          "accuracy_mean": 0.996629213483146,
+          "accuracy_std": 0.0020255906041932604,
+          "mean_max_prob_mean": 0.9952458863679665,
+          "mean_max_prob_std": 0.0007801061975403573,
           "n_sites_mean": 1780
         },
         "7": {
-          "accuracy_mean": 0.9825061798821069,
-          "accuracy_std": 0.0003293498398115294,
-          "mean_max_prob_mean": 0.9950736342428774,
-          "mean_max_prob_std": 0.0006086069862801752,
+          "accuracy_mean": 0.9912530899410534,
+          "accuracy_std": 0.0006586996796230588,
+          "mean_max_prob_mean": 0.9950736381913667,
+          "mean_max_prob_std": 0.0006086082331543167,
           "n_sites_mean": 1753
         },
         "8": {
-          "accuracy_mean": 0.9824783618323834,
-          "accuracy_std": 0.0009674004000329142,
-          "mean_max_prob_mean": 0.995138851042839,
-          "mean_max_prob_std": 0.0006686115206402245,
+          "accuracy_mean": 0.9934557736964323,
+          "accuracy_std": 0.001593800809641297,
+          "mean_max_prob_mean": 0.9951388541211619,
+          "mean_max_prob_std": 0.0006685934252402045,
           "n_sites_mean": 1579
         },
         "9": {
-          "accuracy_mean": 0.9795827785175322,
-          "accuracy_std": 0.0010169941622183499,
-          "mean_max_prob_mean": 0.9957155927688923,
-          "mean_max_prob_std": 0.0005060891257293138,
+          "accuracy_mean": 0.9933422103861518,
+          "accuracy_std": 0.001153162987728898,
+          "mean_max_prob_mean": 0.9957155961915142,
+          "mean_max_prob_std": 0.0005060871896314065,
           "n_sites_mean": 1502
         },
         "10": {
-          "accuracy_mean": 0.9830353049060064,
-          "accuracy_std": 0.0007941544280462935,
-          "mean_max_prob_mean": 0.9961571706646695,
-          "mean_max_prob_std": 0.001234719806335969,
+          "accuracy_mean": 0.9967904630903255,
+          "accuracy_std": 0.0007941544280462295,
+          "mean_max_prob_mean": 0.9961571730273034,
+          "mean_max_prob_std": 0.0012347098656862775,
           "n_sites_mean": 727
         }
       }
@@ -256,82 +259,83 @@
       "missing_frac": 0.25,
       "n_seeds": 3,
       "n_sites_mean": 288304.0,
+      "n_sites_scored_mean": 26795.0,
       "empirical_mask_rate_mean": 0.249998073021687,
-      "accuracy_mean": 0.6894666740662634,
-      "accuracy_std": 4.0893730654239825e-05,
-      "mean_max_prob_mean": 0.9993360809025903,
-      "mean_max_prob_std": 3.850769071271565e-05,
-      "mean_entropy_bits_mean": 0.0031019036309884404,
-      "mean_entropy_bits_std": 9.606165763592411e-05,
+      "accuracy_mean": 0.9918765938918953,
+      "accuracy_std": 0.000383026791524341,
+      "mean_max_prob_mean": 0.992856475667725,
+      "mean_max_prob_std": 0.000414306964665634,
+      "mean_entropy_bits_mean": 0.03337536483311925,
+      "mean_entropy_bits_std": 0.001033436246471192,
       "per_bin": {
         "1": {
-          "accuracy_mean": 0.9814115474991608,
-          "accuracy_std": 0.0007587756512263191,
-          "mean_max_prob_mean": 0.9963413289824127,
-          "mean_max_prob_std": 6.0680858278044435e-05,
+          "accuracy_mean": 0.9957200402819738,
+          "accuracy_std": 0.0004360651579982192,
+          "mean_max_prob_mean": 0.9963413199513774,
+          "mean_max_prob_std": 6.064947478537698e-05,
           "n_sites_mean": 7944
         },
         "2": {
-          "accuracy_mean": 0.9766635130873541,
-          "accuracy_std": 0.0004923524123618907,
-          "mean_max_prob_mean": 0.9950903458901779,
-          "mean_max_prob_std": 0.0002763253228094195,
+          "accuracy_mean": 0.9945600756859035,
+          "accuracy_std": 0.00023651844843897152,
+          "mean_max_prob_mean": 0.9950903370521307,
+          "mean_max_prob_std": 0.0002763113784608369,
           "n_sites_mean": 4228
         },
         "3": {
-          "accuracy_mean": 0.9761035512777962,
-          "accuracy_std": 0.0011966648773527936,
-          "mean_max_prob_mean": 0.992782800631807,
-          "mean_max_prob_std": 0.0005642595296069008,
+          "accuracy_mean": 0.9922557805066933,
+          "accuracy_std": 0.0018279357939880408,
+          "mean_max_prob_mean": 0.9927827894492761,
+          "mean_max_prob_std": 0.000564246213894676,
           "n_sites_mean": 3013
         },
         "4": {
-          "accuracy_mean": 0.9717171717171718,
-          "accuracy_std": 0.0018023082246459733,
-          "mean_max_prob_mean": 0.9922420166354258,
-          "mean_max_prob_std": 0.0006629807897625156,
+          "accuracy_mean": 0.989033189033189,
+          "accuracy_std": 0.0017495462702716044,
+          "mean_max_prob_mean": 0.9922420074572269,
+          "mean_max_prob_std": 0.000663000441876459,
           "n_sites_mean": 2310
         },
         "5": {
-          "accuracy_mean": 0.9748170835460268,
-          "accuracy_std": 0.0010626166408709108,
-          "mean_max_prob_mean": 0.9905596718100483,
-          "mean_max_prob_std": 0.0010960963190575317,
+          "accuracy_mean": 0.9891100901820656,
+          "accuracy_std": 0.0024123612180973046,
+          "mean_max_prob_mean": 0.9905596672088832,
+          "mean_max_prob_std": 0.0010960928254132927,
           "n_sites_mean": 1959
         },
         "6": {
-          "accuracy_mean": 0.9758426966292135,
-          "accuracy_std": 0.0005617977528090123,
-          "mean_max_prob_mean": 0.9897278111088841,
-          "mean_max_prob_std": 0.0010114263850811412,
+          "accuracy_mean": 0.9910112359550561,
+          "accuracy_std": 0.0024488196312026137,
+          "mean_max_prob_mean": 0.9897278032618325,
+          "mean_max_prob_std": 0.00101141844068208,
           "n_sites_mean": 1780
         },
         "7": {
-          "accuracy_mean": 0.975470621791215,
-          "accuracy_std": 0.0026141333114408608,
-          "mean_max_prob_mean": 0.98813940386861,
-          "mean_max_prob_std": 0.0017364714917476002,
+          "accuracy_mean": 0.9838372314128161,
+          "accuracy_std": 0.0028712053376195898,
+          "mean_max_prob_mean": 0.9881394006941542,
+          "mean_max_prob_std": 0.0017364677209737785,
           "n_sites_mean": 1753
         },
         "8": {
-          "accuracy_mean": 0.9778340721975934,
-          "accuracy_std": 0.0016755866441194012,
-          "mean_max_prob_mean": 0.9887377101314044,
-          "mean_max_prob_std": 0.0024125573148177358,
+          "accuracy_mean": 0.9883892759130251,
+          "accuracy_std": 0.002397681378847486,
+          "mean_max_prob_mean": 0.9887377095285603,
+          "mean_max_prob_std": 0.002412562894114962,
           "n_sites_mean": 1579
         },
         "9": {
-          "accuracy_mean": 0.9742565468264536,
+          "accuracy_mean": 0.9871282734132268,
           "accuracy_std": 0.0003843876625763421,
-          "mean_max_prob_mean": 0.9884827258397226,
-          "mean_max_prob_std": 0.0007115947012590126,
+          "mean_max_prob_mean": 0.9884827191874299,
+          "mean_max_prob_std": 0.0007115854024156442,
           "n_sites_mean": 1502
         },
         "10": {
-          "accuracy_mean": 0.9761577258138469,
-          "accuracy_std": 0.002863364510957582,
-          "mean_max_prob_mean": 0.987249185163266,
-          "mean_max_prob_std": 0.0024476787004269365,
+          "accuracy_mean": 0.9880788629069234,
+          "accuracy_std": 0.005559080996323776,
+          "mean_max_prob_mean": 0.9872491858040896,
+          "mean_max_prob_std": 0.0024476715026935636,
           "n_sites_mean": 727
         }
       }
@@ -340,82 +344,83 @@
       "missing_frac": 0.5,
       "n_seeds": 3,
       "n_sites_mean": 288304.0,
+      "n_sites_scored_mean": 26795.0,
       "empirical_mask_rate_mean": 0.5004381948683797,
-      "accuracy_mean": 0.6874768762602438,
-      "accuracy_std": 4.734723354385788e-05,
-      "mean_max_prob_mean": 0.9973569904056959,
-      "mean_max_prob_std": 2.9107096950746562e-05,
-      "mean_entropy_bits_mean": 0.009701031305001152,
-      "mean_entropy_bits_std": 3.3340899576400136e-05,
+      "accuracy_mean": 0.9692106736331405,
+      "accuracy_std": 0.0005924429134684574,
+      "mean_max_prob_mean": 0.9715622361953724,
+      "mean_max_prob_std": 0.00031318849715811383,
+      "mean_entropy_bits_mean": 0.10437931459626239,
+      "mean_entropy_bits_std": 0.0003588005046066821,
       "per_bin": {
         "1": {
-          "accuracy_mean": 0.9755370929842229,
-          "accuracy_std": 0.0012609079558003112,
-          "mean_max_prob_mean": 0.990089283491342,
-          "mean_max_prob_std": 0.0001411299666866787,
+          "accuracy_mean": 0.9885867740852635,
+          "accuracy_std": 0.0005676296264882959,
+          "mean_max_prob_mean": 0.9900892966655485,
+          "mean_max_prob_std": 0.00014111934521353174,
           "n_sites_mean": 7944
         },
         "2": {
-          "accuracy_mean": 0.9662567013560391,
-          "accuracy_std": 0.00214611441009401,
-          "mean_max_prob_mean": 0.9827821481812573,
-          "mean_max_prob_std": 0.0005526030995099116,
+          "accuracy_mean": 0.9836013875748975,
+          "accuracy_std": 0.0038235117164875433,
+          "mean_max_prob_mean": 0.9827821624623083,
+          "mean_max_prob_std": 0.0005526105866318128,
           "n_sites_mean": 4228
         },
         "3": {
-          "accuracy_mean": 0.9584024781502378,
-          "accuracy_std": 0.0022098666174840335,
-          "mean_max_prob_mean": 0.9763223661579769,
-          "mean_max_prob_std": 0.0009796615054656135,
+          "accuracy_mean": 0.9728952317734263,
+          "accuracy_std": 0.003846739385045609,
+          "mean_max_prob_mean": 0.9763223800554071,
+          "mean_max_prob_std": 0.0009796548180967311,
           "n_sites_mean": 3013
         },
         "4": {
-          "accuracy_mean": 0.9492063492063492,
-          "accuracy_std": 0.0032491573590757907,
-          "mean_max_prob_mean": 0.9701289821789757,
-          "mean_max_prob_std": 0.0019090373595760416,
+          "accuracy_mean": 0.9653679653679653,
+          "accuracy_std": 0.004263574805972354,
+          "mean_max_prob_mean": 0.9701289973829711,
+          "mean_max_prob_std": 0.00190904533055587,
           "n_sites_mean": 2310
         },
         "5": {
-          "accuracy_mean": 0.9441892121830866,
-          "accuracy_std": 0.0012846408771942978,
-          "mean_max_prob_mean": 0.9622165229503454,
-          "mean_max_prob_std": 0.0032120310349514902,
+          "accuracy_mean": 0.957461289773694,
+          "accuracy_std": 0.000779747438311352,
+          "mean_max_prob_mean": 0.9622165371357951,
+          "mean_max_prob_std": 0.003212021430836188,
           "n_sites_mean": 1959
         },
         "6": {
-          "accuracy_mean": 0.9417602996254681,
-          "accuracy_std": 0.005738409530353799,
-          "mean_max_prob_mean": 0.9567675368252829,
-          "mean_max_prob_std": 0.0011876531364016713,
+          "accuracy_mean": 0.9558052434456928,
+          "accuracy_std": 0.00394593773515084,
+          "mean_max_prob_mean": 0.9567675492630333,
+          "mean_max_prob_std": 0.0011876502348114894,
           "n_sites_mean": 1780
         },
         "7": {
-          "accuracy_mean": 0.9368701274006466,
-          "accuracy_std": 0.007993097378582914,
-          "mean_max_prob_mean": 0.9513127084381175,
-          "mean_max_prob_std": 0.0022181528975387596,
+          "accuracy_mean": 0.9435253850541928,
+          "accuracy_std": 0.007283026431719153,
+          "mean_max_prob_mean": 0.9513127211843516,
+          "mean_max_prob_std": 0.0022181530217656666,
           "n_sites_mean": 1753
         },
         "8": {
-          "accuracy_mean": 0.9326578002955457,
-          "accuracy_std": 0.007502366748539962,
-          "mean_max_prob_mean": 0.9432905780268744,
-          "mean_max_prob_std": 0.0051326139736322975,
+          "accuracy_mean": 0.9408908591935824,
+          "accuracy_std": 0.007555638660828923,
+          "mean_max_prob_mean": 0.9432905903970249,
+          "mean_max_prob_std": 0.005132625288020686,
           "n_sites_mean": 1579
         },
         "9": {
-          "accuracy_mean": 0.9238792720816689,
-          "accuracy_std": 0.002690713638034266,
-          "mean_max_prob_mean": 0.9383163519265663,
-          "mean_max_prob_std": 0.003259884408047906,
+          "accuracy_mean": 0.9354194407456724,
+          "accuracy_std": 0.0017614855599630637,
+          "mean_max_prob_mean": 0.9383163658694659,
+          "mean_max_prob_std": 0.0032598831478115597,
           "n_sites_mean": 1502
         },
         "10": {
-          "accuracy_mean": 0.9179275561668959,
-          "accuracy_std": 0.004421664723059622,
-          "mean_max_prob_mean": 0.9290148391894969,
-          "mean_max_prob_std": 0.008468150743374977,
+          "accuracy_mean": 0.9284731774415406,
+          "accuracy_std": 0.0072785455600126465,
+          "mean_max_prob_mean": 0.9290148421531501,
+          "mean_max_prob_std": 0.008468160269912043,
           "n_sites_mean": 727
         }
       }
@@ -426,1086 +431,1086 @@
       "missing_frac": 0.0,
       "seed": 100,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9997715751318254,
-      "mean_entropy_bits": 0.001361812744929352,
-      "accuracy": 0.689796187357789,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9975422427899956,
+      "mean_entropy_bits": 0.01465251958738577,
+      "accuracy": 0.9967531255831312,
       "empirical_mask_rate": 0.0,
       "fitted_outgroup_divergence": [
-        0.00752581268862912,
-        0.02267245300998167,
-        0.037684553651846565
+        0.007517841270680975,
+        0.02264843916249708,
+        0.037644495922129415
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9826283987915407,
-          "mean_max_prob": 0.9985497730911308
+          "accuracy": 0.9983635448136958,
+          "mean_max_prob": 0.9985497824778815
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.977767265846736,
-          "mean_max_prob": 0.9983607282097976
+          "accuracy": 0.9973982970671712,
+          "mean_max_prob": 0.9983607359789634
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9804181878526386,
-          "mean_max_prob": 0.9977609207669779
+          "accuracy": 0.997676734152008,
+          "mean_max_prob": 0.9977609322735752
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9761904761904762,
-          "mean_max_prob": 0.9968080871050367
+          "accuracy": 0.9943722943722944,
+          "mean_max_prob": 0.9968080936719401
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9790709545686574,
-          "mean_max_prob": 0.9968121522984791
+          "accuracy": 0.9943848902501277,
+          "mean_max_prob": 0.9968121575364111
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9803370786516854,
-          "mean_max_prob": 0.9960129353447841
+          "accuracy": 0.998314606741573,
+          "mean_max_prob": 0.99601294406238
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9863091842555619,
-          "mean_max_prob": 0.9959067184947938
+          "accuracy": 0.9948659440958357,
+          "mean_max_prob": 0.9959067295000745
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9829005699810006,
-          "mean_max_prob": 0.9963056239082915
+          "accuracy": 0.9943001899936669,
+          "mean_max_prob": 0.9963056204112005
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9800266311584553,
-          "mean_max_prob": 0.9964673396894612
+          "accuracy": 0.9940079893475366,
+          "mean_max_prob": 0.9964673379913961
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9834938101788171,
-          "mean_max_prob": 0.997761034173426
+          "accuracy": 0.9972489683631361,
+          "mean_max_prob": 0.9977610403863832
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 288304
+        "3": 26795
       }
     },
     "f0.0_seed101": {
       "missing_frac": 0.0,
       "seed": 101,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9997715751318254,
-      "mean_entropy_bits": 0.001361812744929352,
-      "accuracy": 0.689796187357789,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9975422427899956,
+      "mean_entropy_bits": 0.01465251958738577,
+      "accuracy": 0.9967531255831312,
       "empirical_mask_rate": 0.0,
       "fitted_outgroup_divergence": [
-        0.00752581268862912,
-        0.02267245300998167,
-        0.037684553651846565
+        0.007517841270680975,
+        0.02264843916249708,
+        0.037644495922129415
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9826283987915407,
-          "mean_max_prob": 0.9985497730911308
+          "accuracy": 0.9983635448136958,
+          "mean_max_prob": 0.9985497824778815
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.977767265846736,
-          "mean_max_prob": 0.9983607282097976
+          "accuracy": 0.9973982970671712,
+          "mean_max_prob": 0.9983607359789634
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9804181878526386,
-          "mean_max_prob": 0.9977609207669779
+          "accuracy": 0.997676734152008,
+          "mean_max_prob": 0.9977609322735752
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9761904761904762,
-          "mean_max_prob": 0.9968080871050367
+          "accuracy": 0.9943722943722944,
+          "mean_max_prob": 0.9968080936719401
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9790709545686574,
-          "mean_max_prob": 0.9968121522984791
+          "accuracy": 0.9943848902501277,
+          "mean_max_prob": 0.9968121575364111
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9803370786516854,
-          "mean_max_prob": 0.9960129353447841
+          "accuracy": 0.998314606741573,
+          "mean_max_prob": 0.99601294406238
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9863091842555619,
-          "mean_max_prob": 0.9959067184947938
+          "accuracy": 0.9948659440958357,
+          "mean_max_prob": 0.9959067295000745
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9829005699810006,
-          "mean_max_prob": 0.9963056239082915
+          "accuracy": 0.9943001899936669,
+          "mean_max_prob": 0.9963056204112005
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9800266311584553,
-          "mean_max_prob": 0.9964673396894612
+          "accuracy": 0.9940079893475366,
+          "mean_max_prob": 0.9964673379913961
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9834938101788171,
-          "mean_max_prob": 0.997761034173426
+          "accuracy": 0.9972489683631361,
+          "mean_max_prob": 0.9977610403863832
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 288304
+        "3": 26795
       }
     },
     "f0.0_seed102": {
       "missing_frac": 0.0,
       "seed": 102,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9997715751318254,
-      "mean_entropy_bits": 0.001361812744929352,
-      "accuracy": 0.689796187357789,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9975422427899956,
+      "mean_entropy_bits": 0.01465251958738577,
+      "accuracy": 0.9967531255831312,
       "empirical_mask_rate": 0.0,
       "fitted_outgroup_divergence": [
-        0.00752581268862912,
-        0.02267245300998167,
-        0.037684553651846565
+        0.007517841270680975,
+        0.02264843916249708,
+        0.037644495922129415
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9826283987915407,
-          "mean_max_prob": 0.9985497730911308
+          "accuracy": 0.9983635448136958,
+          "mean_max_prob": 0.9985497824778815
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.977767265846736,
-          "mean_max_prob": 0.9983607282097976
+          "accuracy": 0.9973982970671712,
+          "mean_max_prob": 0.9983607359789634
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9804181878526386,
-          "mean_max_prob": 0.9977609207669779
+          "accuracy": 0.997676734152008,
+          "mean_max_prob": 0.9977609322735752
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9761904761904762,
-          "mean_max_prob": 0.9968080871050367
+          "accuracy": 0.9943722943722944,
+          "mean_max_prob": 0.9968080936719401
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9790709545686574,
-          "mean_max_prob": 0.9968121522984791
+          "accuracy": 0.9943848902501277,
+          "mean_max_prob": 0.9968121575364111
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9803370786516854,
-          "mean_max_prob": 0.9960129353447841
+          "accuracy": 0.998314606741573,
+          "mean_max_prob": 0.99601294406238
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9863091842555619,
-          "mean_max_prob": 0.9959067184947938
+          "accuracy": 0.9948659440958357,
+          "mean_max_prob": 0.9959067295000745
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9829005699810006,
-          "mean_max_prob": 0.9963056239082915
+          "accuracy": 0.9943001899936669,
+          "mean_max_prob": 0.9963056204112005
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9800266311584553,
-          "mean_max_prob": 0.9964673396894612
+          "accuracy": 0.9940079893475366,
+          "mean_max_prob": 0.9964673379913961
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9834938101788171,
-          "mean_max_prob": 0.997761034173426
+          "accuracy": 0.9972489683631361,
+          "mean_max_prob": 0.9977610403863832
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 288304
+        "3": 26795
       }
     },
     "f0.05_seed100": {
       "missing_frac": 0.05,
       "seed": 100,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9997438864096254,
-      "mean_entropy_bits": 0.0015057641010855533,
-      "accuracy": 0.6897753759920084,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9972443258733095,
+      "mean_entropy_bits": 0.01620137954450731,
+      "accuracy": 0.9964918828139578,
       "empirical_mask_rate": 0.049758819394343005,
       "fitted_outgroup_divergence": [
-        0.007304960277065299,
-        0.022110478977449076,
-        0.03637993431606513
+        0.007297144844162121,
+        0.02208702160225618,
+        0.03634126537721871
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9826283987915407,
-          "mean_max_prob": 0.9983106071309863
+          "accuracy": 0.9983635448136958,
+          "mean_max_prob": 0.9983106150392294
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.978003784295175,
-          "mean_max_prob": 0.997957936549227
+          "accuracy": 0.9976348155156102,
+          "mean_max_prob": 0.9979579456697824
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9794225024892134,
-          "mean_max_prob": 0.9971609164207629
+          "accuracy": 0.9966810487885828,
+          "mean_max_prob": 0.997160924461844
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9757575757575757,
-          "mean_max_prob": 0.9964972187366361
+          "accuracy": 0.9939393939393939,
+          "mean_max_prob": 0.9964972300315394
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9785604900459418,
-          "mean_max_prob": 0.9968827020272863
+          "accuracy": 0.9948953547728433,
+          "mean_max_prob": 0.9968827145499534
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9803370786516854,
-          "mean_max_prob": 0.9957292408429255
+          "accuracy": 0.996629213483146,
+          "mean_max_prob": 0.9957292518372044
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9851682829435254,
-          "mean_max_prob": 0.9955614594046628
+          "accuracy": 0.9937250427837993,
+          "mean_max_prob": 0.9955614680908785
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9822672577580748,
-          "mean_max_prob": 0.9958622025297269
+          "accuracy": 0.993666877770741,
+          "mean_max_prob": 0.995862225698915
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9806924101198402,
-          "mean_max_prob": 0.996429413517159
+          "accuracy": 0.9946737683089214,
+          "mean_max_prob": 0.9964294326721813
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9834938101788171,
-          "mean_max_prob": 0.9975894016569261
+          "accuracy": 0.9972489683631361,
+          "mean_max_prob": 0.9975894125808833
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 247306,
-        "2": 38995,
-        "1": 1967,
-        "0": 36
+        "3": 22978,
+        "2": 3606,
+        "1": 207,
+        "0": 4
       }
     },
     "f0.05_seed101": {
       "missing_frac": 0.05,
       "seed": 101,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9997311976047236,
-      "mean_entropy_bits": 0.0015453467251379902,
-      "accuracy": 0.6897892502358621,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9971077885443488,
+      "mean_entropy_bits": 0.016627342683099438,
+      "accuracy": 0.9965292032095541,
       "empirical_mask_rate": 0.05014729822224689,
       "fitted_outgroup_divergence": [
-        0.007308746024999684,
-        0.022080578563201194,
-        0.03635865586163993
+        0.007301000555746149,
+        0.022057180974788013,
+        0.03632012843287819
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9825025176233635,
-          "mean_max_prob": 0.9982683537810637
+          "accuracy": 0.9982376636455186,
+          "mean_max_prob": 0.9982683537302426
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.9784768211920529,
-          "mean_max_prob": 0.9981235708106347
+          "accuracy": 0.9976348155156102,
+          "mean_max_prob": 0.9981235707803349
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9794225024892134,
-          "mean_max_prob": 0.9968463297138155
+          "accuracy": 0.9966810487885828,
+          "mean_max_prob": 0.9968463296974918
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9757575757575757,
-          "mean_max_prob": 0.9965340598013513
+          "accuracy": 0.9930735930735931,
+          "mean_max_prob": 0.996534059736175
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9790709545686574,
-          "mean_max_prob": 0.995786880387616
+          "accuracy": 0.9943848902501277,
+          "mean_max_prob": 0.995786880390895
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9803370786516854,
-          "mean_max_prob": 0.9957649558354164
+          "accuracy": 0.998314606741573,
+          "mean_max_prob": 0.9957649556974273
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9863091842555619,
-          "mean_max_prob": 0.9950910885015851
+          "accuracy": 0.9948659440958357,
+          "mean_max_prob": 0.9950910884576544
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9829005699810006,
-          "mean_max_prob": 0.996038215031906
+          "accuracy": 0.9943001899936669,
+          "mean_max_prob": 0.9960382153098294
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9800266311584553,
-          "mean_max_prob": 0.9963503812952741
+          "accuracy": 0.9940079893475366,
+          "mean_max_prob": 0.996350381607379
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9834938101788171,
-          "mean_max_prob": 0.9970231807284078
+          "accuracy": 0.9972489683631361,
+          "mean_max_prob": 0.9970231806639774
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 247093,
-        "2": 39085,
-        "1": 2090,
-        "0": 36
+        "3": 22917,
+        "2": 3675,
+        "1": 197,
+        "0": 6
       }
     },
     "f0.05_seed102": {
       "missing_frac": 0.05,
       "seed": 102,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9997669420664914,
-      "mean_entropy_bits": 0.001449909550663168,
-      "accuracy": 0.6897996559187525,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9974923954942303,
+      "mean_entropy_bits": 0.015600403709021278,
+      "accuracy": 0.9966411643963426,
       "empirical_mask_rate": 0.05000855578370979,
       "fitted_outgroup_divergence": [
-        0.007304394584244856,
-        0.02211128923587499,
-        0.03636831499152305
+        0.007296594185189133,
+        0.02208784767588959,
+        0.036329740341704116
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9826283987915407,
-          "mean_max_prob": 0.998398793057114
+          "accuracy": 0.9983635448136958,
+          "mean_max_prob": 0.998398801025042
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.978240302743614,
-          "mean_max_prob": 0.9980805786396824
+          "accuracy": 0.9969252601702933,
+          "mean_max_prob": 0.998080587548899
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9807500829737803,
-          "mean_max_prob": 0.9975011601994083
+          "accuracy": 0.9980086292731497,
+          "mean_max_prob": 0.9975011657161484
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9761904761904762,
-          "mean_max_prob": 0.9965802559220464
+          "accuracy": 0.9943722943722944,
+          "mean_max_prob": 0.996580266313272
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9785604900459418,
-          "mean_max_prob": 0.9968216115196696
+          "accuracy": 0.9938744257274119,
+          "mean_max_prob": 0.9968216249174892
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9803370786516854,
-          "mean_max_prob": 0.9962533058167038
+          "accuracy": 0.998314606741573,
+          "mean_max_prob": 0.9962533144800416
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9845978322875071,
-          "mean_max_prob": 0.9962493558224557
+          "accuracy": 0.9931545921277809,
+          "mean_max_prob": 0.9962493680976584
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9841671944268524,
-          "mean_max_prob": 0.9966903090938632
+          "accuracy": 0.9955668144395187,
+          "mean_max_prob": 0.9966903296547414
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9800266311584553,
-          "mean_max_prob": 0.9969030109011657
+          "accuracy": 0.9940079893475366,
+          "mean_max_prob": 0.9969030290587286
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9834938101788171,
-          "mean_max_prob": 0.9978273970162357
+          "accuracy": 0.9972489683631361,
+          "mean_max_prob": 0.9978274069440081
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 247193,
-        "2": 39003,
-        "1": 2074,
-        "0": 34
+        "3": 22932,
+        "2": 3671,
+        "1": 191,
+        "0": 1
       }
     },
     "f0.1_seed100": {
       "missing_frac": 0.1,
       "seed": 100,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9996909464171496,
-      "mean_entropy_bits": 0.0017291396658717607,
-      "accuracy": 0.6897545646262279,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9966747152647072,
+      "mean_entropy_bits": 0.01860479409084437,
+      "accuracy": 0.9957454749020339,
       "empirical_mask_rate": 0.09975696949516251,
       "fitted_outgroup_divergence": [
-        0.007085555944454719,
-        0.021532401602482557,
-        0.03506797482680923
+        0.007078008729280527,
+        0.021509684434530964,
+        0.03503136341486207
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9823766364551864,
-          "mean_max_prob": 0.9980201581407538
+          "accuracy": 0.9981117824773413,
+          "mean_max_prob": 0.9980201645476224
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.9784768211920529,
-          "mean_max_prob": 0.9975822457576926
+          "accuracy": 0.9971617786187322,
+          "mean_max_prob": 0.9975822518939818
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9794225024892134,
-          "mean_max_prob": 0.996657235358335
+          "accuracy": 0.9966810487885828,
+          "mean_max_prob": 0.9966572425861244
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9761904761904762,
-          "mean_max_prob": 0.9958432986186203
+          "accuracy": 0.9943722943722944,
+          "mean_max_prob": 0.9958433135153327
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9780500255232262,
-          "mean_max_prob": 0.9960489838067572
+          "accuracy": 0.9943848902501277,
+          "mean_max_prob": 0.9960490020670644
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9825842696629213,
-          "mean_max_prob": 0.9958358311727626
+          "accuracy": 0.9943820224719101,
+          "mean_max_prob": 0.9958358363180997
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9823160296634341,
-          "mean_max_prob": 0.9947873691433012
+          "accuracy": 0.9908727895037079,
+          "mean_max_prob": 0.9947874106528339
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9816339455351488,
-          "mean_max_prob": 0.9944736378846775
+          "accuracy": 0.9917669411019633,
+          "mean_max_prob": 0.9944736755366588
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9786950732356857,
-          "mean_max_prob": 0.9954274999217132
+          "accuracy": 0.992676431424767,
+          "mean_max_prob": 0.9954275331732123
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9821182943603851,
-          "mean_max_prob": 0.995057081973005
+          "accuracy": 0.9958734525447043,
+          "mean_max_prob": 0.9950571088624371
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 210318,
-        "2": 69988,
-        "1": 7701,
-        "0": 297
+        "3": 19473,
+        "2": 6553,
+        "1": 735,
+        "0": 34
       }
     },
     "f0.1_seed101": {
       "missing_frac": 0.1,
       "seed": 101,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9996829734432774,
-      "mean_entropy_bits": 0.0017664752976062146,
-      "accuracy": 0.6897545646262279,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9965889008388487,
+      "mean_entropy_bits": 0.01900669666499019,
+      "accuracy": 0.9958947564844187,
       "empirical_mask_rate": 0.09993849085224855,
       "fitted_outgroup_divergence": [
-        0.0071078038111401735,
-        0.02150997452728802,
-        0.03503085980463329
+        0.007100332782634132,
+        0.02148723746953209,
+        0.03499359904787734
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.982754279959718,
-          "mean_max_prob": 0.9978566320605637
+          "accuracy": 0.9977341389728097,
+          "mean_max_prob": 0.9978566229624228
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.978240302743614,
-          "mean_max_prob": 0.9977111912311273
+          "accuracy": 0.9973982970671712,
+          "mean_max_prob": 0.9977111799336321
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.97875871224693,
-          "mean_max_prob": 0.9965602477032607
+          "accuracy": 0.9956853634251577,
+          "mean_max_prob": 0.9965602340162507
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9753246753246754,
-          "mean_max_prob": 0.9962767018919253
+          "accuracy": 0.9926406926406927,
+          "mean_max_prob": 0.9962766915672167
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9790709545686574,
-          "mean_max_prob": 0.9955060172914841
+          "accuracy": 0.9943848902501277,
+          "mean_max_prob": 0.9955060015280056
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9803370786516854,
-          "mean_max_prob": 0.9943613965551567
+          "accuracy": 0.998314606741573,
+          "mean_max_prob": 0.9943613904249147
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9828864803194524,
-          "mean_max_prob": 0.9946609415653481
+          "accuracy": 0.9920136908157444,
+          "mean_max_prob": 0.9946609108604954
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9822672577580748,
-          "mean_max_prob": 0.9951321053621814
+          "accuracy": 0.993666877770741,
+          "mean_max_prob": 0.9951320759778611
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9793608521970706,
-          "mean_max_prob": 0.9954193232982257
+          "accuracy": 0.992676431424767,
+          "mean_max_prob": 0.9954192993951656
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9834938101788171,
-          "mean_max_prob": 0.9959217936885272
+          "accuracy": 0.9972489683631361,
+          "mean_max_prob": 0.9959217736504064
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 210371,
-        "2": 69721,
-        "1": 7919,
-        "0": 293
+        "3": 19498,
+        "2": 6517,
+        "1": 754,
+        "0": 26
       }
     },
     "f0.1_seed102": {
       "missing_frac": 0.1,
       "seed": 102,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9997254372203741,
-      "mean_entropy_bits": 0.0016436320633853056,
-      "accuracy": 0.6897649703091182,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9970458095421009,
+      "mean_entropy_bits": 0.017684850529529998,
+      "accuracy": 0.9962679604403807,
       "empirical_mask_rate": 0.09991305473851675,
       "fitted_outgroup_divergence": [
-        0.007087523908990085,
-        0.021530329689500388,
-        0.03506592664387403
+        0.007080016829565959,
+        0.021507537255605925,
+        0.03502883214516426
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9823766364551864,
-          "mean_max_prob": 0.9981366532859137
+          "accuracy": 0.997860020140987,
+          "mean_max_prob": 0.9981366537219166
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.977767265846736,
-          "mean_max_prob": 0.997897692136954
+          "accuracy": 0.9964522232734153,
+          "mean_max_prob": 0.9978976925378112
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9804181878526386,
-          "mean_max_prob": 0.996807162714821
+          "accuracy": 0.997676734152008,
+          "mean_max_prob": 0.9968071632315337
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9770562770562771,
-          "mean_max_prob": 0.9959423295408547
+          "accuracy": 0.9952380952380953,
+          "mean_max_prob": 0.9959423299158634
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9780500255232262,
-          "mean_max_prob": 0.996360593546252
+          "accuracy": 0.9943848902501277,
+          "mean_max_prob": 0.9963605943170636
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9792134831460674,
-          "mean_max_prob": 0.9955404321893586
+          "accuracy": 0.9971910112359551,
+          "mean_max_prob": 0.9955404323608852
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9823160296634341,
-          "mean_max_prob": 0.995772592019983
+          "accuracy": 0.9908727895037079,
+          "mean_max_prob": 0.9957725930607708
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9835338822039266,
-          "mean_max_prob": 0.9958108098816579
+          "accuracy": 0.9949335022165928,
+          "mean_max_prob": 0.9958108108489656
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9806924101198402,
-          "mean_max_prob": 0.9962999550867381
+          "accuracy": 0.9946737683089214,
+          "mean_max_prob": 0.9962999560061647
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9834938101788171,
-          "mean_max_prob": 0.9974926363324763
+          "accuracy": 0.9972489683631361,
+          "mean_max_prob": 0.997492636569067
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 210197,
-        "2": 70088,
-        "1": 7729,
-        "0": 290
+        "3": 19442,
+        "2": 6609,
+        "1": 720,
+        "0": 24
       }
     },
     "f0.25_seed100": {
       "missing_frac": 0.25,
       "seed": 100,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9993333788644326,
-      "mean_entropy_bits": 0.003093925896834503,
-      "accuracy": 0.6895013596758977,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9928274150128858,
+      "mean_entropy_bits": 0.033289433726319366,
+      "accuracy": 0.9919761149468185,
       "empirical_mask_rate": 0.2499479715855486,
       "fitted_outgroup_divergence": [
-        0.0064350111142400124,
-        0.01977871087191542,
-        0.031025050545454118
+        0.006428206840905293,
+        0.01975765958784693,
+        0.03099204697438725
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9821248741188319,
-          "mean_max_prob": 0.9963219805739609
+          "accuracy": 0.9959718026183283,
+          "mean_max_prob": 0.9963219884372373
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.9768211920529801,
-          "mean_max_prob": 0.9947712811691765
+          "accuracy": 0.9945600756859035,
+          "mean_max_prob": 0.994771288219945
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9774311317623631,
-          "mean_max_prob": 0.993147838179577
+          "accuracy": 0.9943577829405907,
+          "mean_max_prob": 0.9931478476329348
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9722943722943723,
-          "mean_max_prob": 0.9920667784805248
+          "accuracy": 0.9900432900432901,
+          "mean_max_prob": 0.9920667842851125
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9760081674323634,
-          "mean_max_prob": 0.9915233163208562
+          "accuracy": 0.9918325676365493,
+          "mean_max_prob": 0.9915233198444703
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9764044943820225,
-          "mean_max_prob": 0.9904425523595717
+          "accuracy": 0.9882022471910112,
+          "mean_max_prob": 0.9904425575284391
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9749001711351968,
-          "mean_max_prob": 0.9888604229983274
+          "accuracy": 0.9834569309754706,
+          "mean_max_prob": 0.9888604140457948
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9765674477517416,
-          "mean_max_prob": 0.9866164966194974
+          "accuracy": 0.986700443318556,
+          "mean_max_prob": 0.9866164911167113
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.974034620505992,
-          "mean_max_prob": 0.9885234891121246
+          "accuracy": 0.9866844207723036,
+          "mean_max_prob": 0.9885234856141002
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9738651994497937,
-          "mean_max_prob": 0.9857262788856368
+          "accuracy": 0.9821182943603851,
+          "mean_max_prob": 0.9857262850764626
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 121706,
-        "2": 121539,
-        "1": 40533,
-        "0": 4526
+        "3": 11299,
+        "2": 11337,
+        "1": 3713,
+        "0": 446
       }
     },
     "f0.25_seed101": {
       "missing_frac": 0.25,
       "seed": 101,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.999298995396249,
-      "mean_entropy_bits": 0.0032017053828256974,
-      "accuracy": 0.6894215827737389,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9924574641354427,
+      "mean_entropy_bits": 0.034449083683474185,
+      "accuracy": 0.9914536294084717,
       "empirical_mask_rate": 0.24963926965980354,
       "fitted_outgroup_divergence": [
-        0.0064501459831314304,
-        0.019765474681599147,
-        0.030984224864110746
+        0.00644330741846281,
+        0.019744415794721762,
+        0.03095116854192441
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9814954682779456,
-          "mean_max_prob": 0.9962926816993534
+          "accuracy": 0.9959718026183283,
+          "mean_max_prob": 0.9962926926710199
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.9770577105014191,
-          "mean_max_prob": 0.9952478878022488
+          "accuracy": 0.9947965941343425,
+          "mean_max_prob": 0.995247896811099
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.975107865914371,
-          "mean_max_prob": 0.9921328960341204
+          "accuracy": 0.9910388317291736,
+          "mean_max_prob": 0.9921329026980441
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9696969696969697,
-          "mean_max_prob": 0.992975013291813
+          "accuracy": 0.987012987012987,
+          "mean_max_prob": 0.9929750198612988
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9739663093415007,
-          "mean_max_prob": 0.9893672377877535
+          "accuracy": 0.9872383869321082,
+          "mean_max_prob": 0.9893672427765643
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9758426966292135,
-          "mean_max_prob": 0.9885705392140935
+          "accuracy": 0.9926966292134831,
+          "mean_max_prob": 0.9885705436272032
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9731888191671421,
-          "mean_max_prob": 0.9861585758774571
+          "accuracy": 0.9811751283513976,
+          "mean_max_prob": 0.9861585777047547
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9772007599746675,
-          "mean_max_prob": 0.9882344202395715
+          "accuracy": 0.987333755541482,
+          "mean_max_prob": 0.9882344184643317
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.974034620505992,
-          "mean_max_prob": 0.9877516257039894
+          "accuracy": 0.9873501997336884,
+          "mean_max_prob": 0.9877516269205621
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9752407152682255,
-          "mean_max_prob": 0.9859486736145333
+          "accuracy": 0.9889958734525447,
+          "mean_max_prob": 0.9859486769502066
         }
       },
       "n_outgroup_observed_dist": {
-        "3": 121768,
-        "2": 121679,
-        "1": 40334,
-        "0": 4523
+        "3": 11281,
+        "2": 11338,
+        "1": 3727,
+        "0": 449
       }
     },
     "f0.25_seed102": {
       "missing_frac": 0.25,
       "seed": 102,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9993758684470893,
-      "mean_entropy_bits": 0.0030100796133051204,
-      "accuracy": 0.6894770797491536,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9932845478548464,
+      "mean_entropy_bits": 0.03238757708956421,
+      "accuracy": 0.9922000373203956,
       "empirical_mask_rate": 0.25040697781970883,
       "fitted_outgroup_divergence": [
-        0.006451211355900249,
-        0.0197505099804031,
-        0.030947669960472282
+        0.00644440880924255,
+        0.019729629787632003,
+        0.03091528668477851
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9806143001007049,
-          "mean_max_prob": 0.9964093246739236
+          "accuracy": 0.9952165156092648,
+          "mean_max_prob": 0.996409278745875
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.9761116367076632,
-          "mean_max_prob": 0.9952518686991083
+          "accuracy": 0.9943235572374646,
+          "mean_max_prob": 0.9952518261253481
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9757716561566545,
-          "mean_max_prob": 0.9930676676817237
+          "accuracy": 0.9913707268503154,
+          "mean_max_prob": 0.9930676180168494
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9731601731601731,
-          "mean_max_prob": 0.9916842581339395
+          "accuracy": 0.9900432900432901,
+          "mean_max_prob": 0.9916842182252694
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9744767738642164,
-          "mean_max_prob": 0.9907884613215354
+          "accuracy": 0.9882593159775396,
+          "mean_max_prob": 0.9907884390056152
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9752808988764045,
-          "mean_max_prob": 0.9901703417529869
+          "accuracy": 0.9921348314606742,
+          "mean_max_prob": 0.9901703086298551
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9783228750713063,
-          "mean_max_prob": 0.9893992127300454
+          "accuracy": 0.9868796349115802,
+          "mean_max_prob": 0.989399210331913
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9797340088663711,
-          "mean_max_prob": 0.9913622135351444
+          "accuracy": 0.9911336288790373,
+          "mean_max_prob": 0.991362219004638
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9747003994673769,
-          "mean_max_prob": 0.9891730627030537
+          "accuracy": 0.9873501997336884,
+          "mean_max_prob": 0.9891730450276276
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9793672627235214,
-          "mean_max_prob": 0.9900726029896278
+          "accuracy": 0.9931224209078404,
+          "mean_max_prob": 0.9900725953855994
         }
       },
       "n_outgroup_observed_dist": {
-        "2": 121808,
-        "3": 121338,
-        "1": 40702,
-        "0": 4456
+        "3": 11315,
+        "2": 11271,
+        "1": 3800,
+        "0": 409
       }
     },
     "f0.5_seed100": {
       "missing_frac": 0.5,
       "seed": 100,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9973243197009221,
-      "mean_entropy_bits": 0.009738117619809614,
-      "accuracy": 0.6875312170486708,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9712107020919473,
+      "mean_entropy_bits": 0.10477841676357438,
+      "accuracy": 0.9696585183802948,
       "empirical_mask_rate": 0.5010856595815528,
       "fitted_outgroup_divergence": [
-        0.005415157838759227,
-        0.01674145645545152,
-        0.02368555866937681
+        0.005409415100593987,
+        0.016723757356448626,
+        0.02366039607232253
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.9768378650553877,
-          "mean_max_prob": 0.9902064523332351
+          "accuracy": 0.9891742195367573,
+          "mean_max_prob": 0.9902064573848145
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.967833491012299,
-          "mean_max_prob": 0.9825666586551453
+          "accuracy": 0.9858088930936613,
+          "mean_max_prob": 0.9825666666537324
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9598406903418519,
-          "mean_max_prob": 0.9774130712639613
+          "accuracy": 0.9754397610355128,
+          "mean_max_prob": 0.9774130786467213
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9523809523809523,
-          "mean_max_prob": 0.9680874124019734
+          "accuracy": 0.9688311688311688,
+          "mean_max_prob": 0.9680874181492389
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9443593670239918,
-          "mean_max_prob": 0.9658784419665889
+          "accuracy": 0.958141909137315,
+          "mean_max_prob": 0.9658784449338665
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9483146067415731,
-          "mean_max_prob": 0.9571294362941316
+          "accuracy": 0.9595505617977528,
+          "mean_max_prob": 0.9571294371970002
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9343981745579008,
-          "mean_max_prob": 0.951355076812132
+          "accuracy": 0.9418140330861381,
+          "mean_max_prob": 0.9513550687808412
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9240025332488917,
-          "mean_max_prob": 0.9373656504101892
+          "accuracy": 0.9322355921469284,
+          "mean_max_prob": 0.9373656497521292
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9207723035952063,
-          "mean_max_prob": 0.9386790028573379
+          "accuracy": 0.933422103861518,
+          "mean_max_prob": 0.9386790028502419
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9147180192572214,
-          "mean_max_prob": 0.9192618049474804
+          "accuracy": 0.9202200825309491,
+          "mean_max_prob": 0.919261796341318
         }
       },
       "n_outgroup_observed_dist": {
-        "2": 107980,
-        "3": 35771,
-        "1": 108244,
-        "0": 36309
+        "3": 3385,
+        "2": 10022,
+        "1": 10026,
+        "0": 3362
       }
     },
     "f0.5_seed101": {
       "missing_frac": 0.5,
       "seed": 101,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9973664926123882,
-      "mean_entropy_bits": 0.0096735399899648,
-      "accuracy": 0.6874445030245852,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9716644854577482,
+      "mean_entropy_bits": 0.1040834520535729,
+      "accuracy": 0.968538906512409,
       "empirical_mask_rate": 0.49954099376583977,
       "fitted_outgroup_divergence": [
-        0.005474346010958048,
-        0.016784201855190466,
-        0.023730075629137065
+        0.005468481926813625,
+        0.016766322794244826,
+        0.02370486046462756
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.974320241691843,
-          "mean_max_prob": 0.989932611026455
+          "accuracy": 0.9880412890231621,
+          "mean_max_prob": 0.9899326362672262
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.9638126773888364,
-          "mean_max_prob": 0.983410030794974
+          "accuracy": 0.97918637653737,
+          "mean_max_prob": 0.9834100542196045
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9558579488881513,
-          "mean_max_prob": 0.9755171897336298
+          "accuracy": 0.9684699634915367,
+          "mean_max_prob": 0.9755172115922528
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9493506493506494,
-          "mean_max_prob": 0.9718697797579762
+          "accuracy": 0.9666666666666667,
+          "mean_max_prob": 0.9718698007138818
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9453802960694232,
-          "mean_max_prob": 0.9598757544502008
+          "accuracy": 0.9576314446145993,
+          "mean_max_prob": 0.9598757743206263
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9376404494382022,
-          "mean_max_prob": 0.9554410341443563
+          "accuracy": 0.9516853932584269,
+          "mean_max_prob": 0.9554410526247664
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.9458071876782659,
-          "mean_max_prob": 0.9535093736525626
+          "accuracy": 0.9515116942384484,
+          "mean_max_prob": 0.9535093972094203
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9366687777074097,
-          "mean_max_prob": 0.9463761302388377
+          "accuracy": 0.9442685243825206,
+          "mean_max_prob": 0.9463761505772073
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9254327563249002,
-          "mean_max_prob": 0.934890306198871
+          "accuracy": 0.9360852197070573,
+          "mean_max_prob": 0.9348903272135604
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.9160935350756534,
-          "mean_max_prob": 0.9332844631419306
+          "accuracy": 0.9312242090784044,
+          "mean_max_prob": 0.9332844784130231
         }
       },
       "n_outgroup_observed_dist": {
-        "2": 108566,
-        "1": 107916,
-        "0": 35887,
-        "3": 35935
+        "2": 10139,
+        "3": 3279,
+        "0": 3328,
+        "1": 10049
       }
     },
     "f0.5_seed102": {
       "missing_frac": 0.5,
       "seed": 102,
       "n_sites": 288304,
-      "n_sites_with_truth": 288304,
-      "mean_max_prob": 0.9973801589037775,
-      "mean_entropy_bits": 0.00969143630522904,
-      "accuracy": 0.6874549087074754,
+      "n_sites_scored": 26795,
+      "mean_max_prob": 0.9718115210364218,
+      "mean_entropy_bits": 0.10427607497163986,
+      "accuracy": 0.9694345960067177,
       "empirical_mask_rate": 0.5006879312577465,
       "fitted_outgroup_divergence": [
-        0.005502080553758502,
-        0.016739027123360027,
-        0.023654719856588204
+        0.00549614891431091,
+        0.016721311094009938,
+        0.02362966616635243
       ],
       "per_bin": {
         "1": {
           "n_sites": 7944,
-          "accuracy": 0.975453172205438,
-          "mean_max_prob": 0.9901287871143357
+          "accuracy": 0.9885448136958711,
+          "mean_max_prob": 0.9901287963446048
         },
         "2": {
           "n_sites": 4228,
-          "accuracy": 0.9671239356669821,
-          "mean_max_prob": 0.9823697550936525
+          "accuracy": 0.9858088930936613,
+          "mean_max_prob": 0.9823697665135881
         },
         "3": {
           "n_sites": 3013,
-          "accuracy": 0.9595087952207103,
-          "mean_max_prob": 0.9760368374763396
+          "accuracy": 0.9747759707932293,
+          "mean_max_prob": 0.9760368499272469
         },
         "4": {
           "n_sites": 2310,
-          "accuracy": 0.9458874458874459,
-          "mean_max_prob": 0.9704297543769776
+          "accuracy": 0.9606060606060606,
+          "mean_max_prob": 0.9704297732857924
         },
         "5": {
           "n_sites": 1959,
-          "accuracy": 0.9428279734558448,
-          "mean_max_prob": 0.9608953724342466
+          "accuracy": 0.956610515569168,
+          "mean_max_prob": 0.9608953921528925
         },
         "6": {
           "n_sites": 1780,
-          "accuracy": 0.9393258426966292,
-          "mean_max_prob": 0.9577321400373608
+          "accuracy": 0.9561797752808989,
+          "mean_max_prob": 0.9577321579673334
         },
         "7": {
           "n_sites": 1753,
-          "accuracy": 0.930405019965773,
-          "mean_max_prob": 0.9490736748496581
+          "accuracy": 0.9372504278379921,
+          "mean_max_prob": 0.9490736975627933
         },
         "8": {
           "n_sites": 1579,
-          "accuracy": 0.9373020899303357,
-          "mean_max_prob": 0.9461299534315963
+          "accuracy": 0.9461684610512983,
+          "mean_max_prob": 0.9461299708617381
         },
         "9": {
           "n_sites": 1502,
-          "accuracy": 0.9254327563249002,
-          "mean_max_prob": 0.94137974672349
+          "accuracy": 0.936750998668442,
+          "mean_max_prob": 0.9413797675445954
         },
         "10": {
           "n_sites": 727,
-          "accuracy": 0.922971114167813,
-          "mean_max_prob": 0.9344982494790798
+          "accuracy": 0.9339752407152683,
+          "mean_max_prob": 0.9344982517051091
         }
       },
       "n_outgroup_observed_dist": {
-        "2": 107642,
-        "1": 108571,
-        "3": 36002,
-        "0": 36089
+        "3": 3313,
+        "1": 10137,
+        "2": 9978,
+        "0": 3367
       }
     }
   },
@@ -1537,5 +1542,5 @@
     ]
   },
   "tolerance": 0.01,
-  "inflection_missing_frac": 0.5
+  "inflection_missing_frac": 0.25
 }
