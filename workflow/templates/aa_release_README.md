@@ -119,13 +119,13 @@ counts from the truth:
 | highest derived class | {sim_highest_normal} | {sim_highest_hypermutable} |
 | divergence sites | {sim_div_normal} | {sim_div_hypermutable} |
 
-The highest derived class in CpG context is therefore the least certain, and
-there counts of MAP bases, at {sim_highest_hypermutable_map}, overestimate the truth
-less. In the other three classes, spectrum counts summed from the posteriors
-are closer to the truth than counts of MAP bases, so the posteriors should be
-used wherever the downstream analysis allows. Outside the strict mask
-the estimates carry no information on human variation, and most
-population-genetic analyses exclude these regions.
+The highest derived class at CpG sites is the least reliable. In the
+simulation, counts of MAP bases come closer to the truth there
+({sim_highest_hypermutable_map}), while the posterior-weighted counts do better
+in the other three classes, so the posteriors are preferable wherever the
+downstream analysis allows.
+Outside the strict mask the estimates say nothing about human variation, and
+most population-genetic analyses exclude these regions.
 
 ## Citation and licence
 
