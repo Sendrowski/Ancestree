@@ -17,6 +17,7 @@ import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import tskit
 
@@ -29,6 +30,7 @@ SLIM_BIN = shutil.which("slim")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SLIM_SCRIPT = REPO_ROOT / "workflow" / "scripts" / "simulate_slim_outgroup_bias.slim"
+SLIM_N_SCRIPT = REPO_ROOT / "workflow" / "scripts" / "simulate_slim_outgroup_bias_n.slim"
 RECAP_SCRIPT = REPO_ROOT / "workflow" / "scripts" / "recap_and_mutate_slim_outgroup_bias.py"
 
 #: The tree sequence :data:`SLIM_GLOBALS` produces, committed so the recap step
@@ -57,6 +59,21 @@ EXPECTED_SAMPLES_PER_POPULATION = {0: 200, 1: 10, 2: 10, 3: 10}
 
 #: ``SEQ_LEN``, as the tree sequence reports it.
 EXPECTED_SEQUENCE_LENGTH = 10_000.0
+
+#: Globals for the N-outgroup script: every site selected, a mutation rate high
+#: enough that the two outgroups fix tens of m1 mutations within their 200 and
+#: 400 generations.
+SLIM_N_GLOBALS = [
+    "SEED=1",
+    "F_DEL=1.0",
+    "SEQ_LEN=100000",
+    "MU_SLIM=1e-6",
+    "RHO_SLIM=1e-7",
+    "N_E_SLIM=100",
+    "N_E_OUT=5",
+    "N_OUT=2",
+    "SPLITS_SLIM=c(200,400)",
+]
 
 SKIP_REASON = (
     "needs the ``slim`` binary on PATH; the ``slim-ancestree`` mamba env "
@@ -93,6 +110,41 @@ def test_the_slim_script_runs(tmp_path: Path) -> None:
         f"SLiM failed: stdout={result.stdout!r}, stderr={result.stderr!r}")
     assert out_trees.exists(), "SLiM did not write its tree sequence"
     _assert_demography(out_trees)
+
+
+@pytest.mark.skipif(SLIM_BIN is None, reason=SKIP_REASON)
+def test_outgroups_purge_what_the_ingroup_would(tmp_path: Path) -> None:
+    """An outgroup fixes none of its own m1 mutations with 2 N |s| > 1.
+
+    N is the ingroup's ``N_E_SLIM``. Neutral drift in the outgroups of five
+    diploids fixed such mutations, so outgroup branches substituted at the
+    neutral rate while the ingroup trunk ran at about half of it, which biased
+    the root placement. Mutations below the threshold still fix.
+    """
+    out_trees = tmp_path / "n_slim.trees"
+    result = subprocess.run(
+        [SLIM_BIN,
+         *[arg for global_ in SLIM_N_GLOBALS for arg in ("-d", global_)],
+         "-d", f"OUT_TREES='{out_trees}'",
+         str(SLIM_N_SCRIPT)],
+        capture_output=True, text=True, timeout=180, encoding="utf-8",
+    )
+    assert result.returncode == 0, (
+        f"SLiM failed: stdout={result.stdout!r}, stderr={result.stderr!r}")
+    ts = tskit.load(str(out_trees))
+    fixed = collections.Counter()
+    for pop in (1, 2):
+        in_pop = np.array([ts.node(u).population == pop for u in ts.samples()])
+        for variant in ts.variants():
+            for mut in variant.site.mutations:
+                md = mut.metadata["mutation_list"][0]
+                if md["subpopulation"] != pop or md["mutation_type"] != 1:
+                    continue
+                allele = variant.alleles.index(mut.derived_state)
+                if np.all(variant.genotypes[in_pop] == allele):
+                    fixed[2 * 100 * abs(md["selection_coeff"]) > 1] += 1
+    assert fixed[True] == 0
+    assert fixed[False] > 0
 
 
 def test_the_fixture_is_what_the_slim_script_emits() -> None:
