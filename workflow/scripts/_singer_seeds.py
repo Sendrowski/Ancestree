@@ -36,12 +36,11 @@ UNINFERABLE_COLUMN_CHUNKS = {
     ("slim", 0, 14), ("slim", 0, 17), ("slim", 0, 18), ("slim", 0, 20),
     ("slim", 0, 24), ("slim", 0, 25), ("slim", 0, 29), ("slim", 0, 31),
     ("slim", 0, 33), ("slim", 0, 37), ("slim", 0, 38), ("slim", 0, 44),
-    ("slim", 0, 46), ("slim", 0, 48), ("slim", 0, 51), ("slim", 0, 54),
-    ("slim", 0, 55), ("slim", 0, 56), ("slim", 0, 64), ("slim", 0, 68),
-    ("slim", 0, 70), ("slim", 0, 73), ("slim", 0, 74), ("slim", 0, 75),
-    ("slim", 0, 76), ("slim", 0, 81), ("slim", 0, 82), ("slim", 0, 84),
-    ("slim", 0, 86), ("slim", 0, 88), ("slim", 0, 90), ("slim", 0, 93),
-    ("slim", 0, 94), ("slim", 1, 14), ("slim", 1, 44), ("slim", 1, 59),
+    ("slim", 0, 46), ("slim", 0, 48), ("slim", 0, 54), ("slim", 0, 55),
+    ("slim", 0, 56), ("slim", 0, 64), ("slim", 0, 68), ("slim", 0, 70),
+    ("slim", 0, 74), ("slim", 0, 75), ("slim", 0, 76), ("slim", 0, 81),
+    ("slim", 0, 82), ("slim", 0, 84), ("slim", 0, 86), ("slim", 0, 88),
+    ("slim", 0, 90), ("slim", 0, 93), ("slim", 0, 94),
 }
 
 #: Chunks per scenario, mirroring ``_robustness_common._n_chunks``.
