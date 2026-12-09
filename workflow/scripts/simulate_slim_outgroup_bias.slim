@@ -25,10 +25,12 @@
 //   gen T3_SLIM    late()     : treeSeqOutput; downstream recap+mutate
 //                               picks 1 haploid sample per outgroup pop.
 //
-// Outgroup populations are kept small (N_E_OUT diploids) and selection
-// is silenced inside them via a mutationEffect callback: only p0 sees the
-// gamma DFE, so the three outgroup branches drift neutrally — exactly
-// the OutgroupLadderTree's assumption.
+// The gamma DFE on m1 acts in p0 at its own population size. The outgroup
+// populations are too small (N_E_OUT) for selection to act on their own, so a
+// ``mutationEffect(m1)`` callback gives each m1 mutation there the fate p0's
+// size implies: purged (fitness W_PURGED) if 2 * N_E_SLIM * |s| > 1, neutral
+// otherwise. Every branch then substitutes m1 at close to p0's rate, keeping the
+// tree clock-like.
 //
 // Parameters injected from snakemake via -d on the SLiM command line:
 //   SEED       — random seed (integer)
@@ -49,6 +51,11 @@ initialize() {
     defineConstant("T_END",       asInteger(T3_SLIM));
     defineConstant("TICK_SPLIT2", asInteger(T3_SLIM) - asInteger(T2_SLIM));
     defineConstant("TICK_SPLIT1", asInteger(T3_SLIM) - asInteger(T1_SLIM));
+    // Outgroup fitness of an m1 mutation p0 would purge. A carrier leaves
+    // about 1% of a non-carrier's offspring, so a population of N_E_OUT
+    // removes it within a few generations. Nonzero, because the founders of a
+    // split carry p0's segregating load and a zero would leave no parents.
+    defineConstant("W_PURGED", 0.01);
     initializeMutationRate(MU_SLIM);
     // m1: deleterious, semi-dominant, gamma DFE. mean s = -0.01, shape 0.2.
     initializeMutationType("m1", 0.5, "g", -0.01, 0.2);
@@ -93,12 +100,14 @@ initialize() {
         sim.addSubpopSplit("p1", asInteger(N_E_OUT), p0);
 }
 
-// ---- Neutral evolution in all three outgroup lineages. Selection only
-// applies to p0 (the ingroup): m1 is neutralised in every other subpop.
+// ---- In the outgroups (id != 0), m1 mutations that selection would purge in
+// p0 (2 * N_E_SLIM * |s| > 1) get fitness W_PURGED, the others are neutral.
 mutationEffect(m1) {
-    if (subpop.id != 0)
-        return 1.0;
-    return effect;
+    if (subpop.id == 0)
+        return effect;
+    if (2 * N_E_SLIM * abs(mut.selectionCoeff) > 1)
+        return W_PURGED;
+    return 1.0;
 }
 
 // ---- Sample at the end of the run (gen T_END). All living individuals
