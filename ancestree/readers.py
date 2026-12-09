@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any, cast
 import numpy as np
 
 from ancestree import STATES
+from ancestree._tskit_io import load_tree_sequence
 from ancestree.sites import Site, SiteSource, _path_format
 from ancestree.writers import (
     ZARR_ALLELE_FIELD,
@@ -249,9 +250,8 @@ class Reader(ReprMixin):
             if record is not None:
                 return Provenance(record)
         elif self.format == "trees":
-            import tskit
-
-            for prov in reversed(list(tskit.load(self._path).provenances())):
+            for prov in reversed(list(
+                    load_tree_sequence(self._path).provenances())):
                 record = json.loads(prov.record)
                 software = record.get("software")
                 # tskit's schema makes software an object. The run record is
@@ -536,9 +536,7 @@ class Reader(ReprMixin):
         The contig label comes from the run's provenance record, and the full
         posterior is present only with ``store_posterior=True``.
         """
-        import tskit
-
-        ts = tskit.load(self._path)
+        ts = load_tree_sequence(self._path)
         try:
             chrom = (self.provenance().get("parameters") or {}).get("chrom")
         except ValueError:

@@ -36,6 +36,7 @@ from tqdm import tqdm  # not tqdm.auto: avoids ipywidgets dep and per-line outpu
 from ancestree import DEFAULT_MU, STATE_INDEX, STATES
 from ancestree._maps import _ZERO_RATE_FLOOR, site_rates
 from ancestree._repr import ReprMixin
+from ancestree._tskit_io import load_tree_sequence
 from ancestree.sites import (
     _NEITHER, _SIBLING, _as_tips, _by_individual, _individual_of, _named,
     _PanelSites, _refuse_duplicates, _refuse_overlap, _resolve_panel,
@@ -1247,7 +1248,8 @@ class Inference(ReprMixin, ABC):
         posteriors: "Iterable[tuple[Site, Posterior]] | None" = None,
         restrict_samples: bool = False,
     ) -> int:
-        """Write an annotated ``.trees`` file with ``site.ancestral_state`` populated.
+        """Write an annotated ``.trees`` file, tszip-compressed for a ``.tsz``
+        path, with ``site.ancestral_state`` populated.
 
         Feeds the posteriors to
         :class:`~ancestree.writers.TskitWriter`. The MAP allele is
@@ -1258,7 +1260,7 @@ class Inference(ReprMixin, ABC):
         source ARG for :class:`~ancestree.inference.ARGBasedInference`, the inferred local-tree
         sequence for :class:`~ancestree.local_tree_inference.LocalTreeInference`).
 
-        :param output_path: Destination ``.trees`` file path.
+        :param output_path: Destination ``.trees`` or ``.tsz`` file path.
         :param info: Optional run-level constants stored once under
             ``site.metadata['ancestree']['inference']`` per annotated site.
         :param provenance: Structured provenance appended to the tskit
@@ -1465,7 +1467,8 @@ class ARGBasedInference(Inference):
         inf = anc.ARGBasedInference("snps.trees", anc.JC69(), mu=1e-8)
         inf.to_arg("snps.annotated.trees")
 
-    :param source: Source tree sequence, a path to a ``.trees`` file, or an
+    :param source: Source tree sequence, a path to a ``.trees`` or ``.tsz``
+        file, or an
         iterable of either (a posterior sample of ARGs). Branch lengths are
         read from the tree and scaled by ``mu`` via
         :attr:`Tree.time_scale <ancestree.trees.Tree.time_scale>`.
@@ -1577,7 +1580,7 @@ class ARGBasedInference(Inference):
                     "least one tree sequence to score")
             ts, draws_rest = first, it
         if isinstance(ts, (str, os.PathLike)):
-            ts = tskit.load(ts)
+            ts = load_tree_sequence(ts)
         if mu is None:
             mu = DEFAULT_MU
             self._log.warning(
@@ -1747,12 +1750,11 @@ class ARGBasedInference(Inference):
 
         A second pass over a one-shot generator raises.
         """
-        import tskit
-
         def resolve(d):
             """Load a draw given as a path, restricted to the panel, and
             check its time units where they differ from the first draw's."""
-            ts = tskit.load(d) if isinstance(d, (str, os.PathLike)) else d
+            ts = (load_tree_sequence(d) if isinstance(d, (str, os.PathLike))
+                  else d)
             if ts.time_units != self._input_ts.time_units:
                 self._check_time_units(ts, self._mu_matches_time_units)
             return TskitLocalTree.restrict(ts, self._panel_map)[0]
@@ -2400,7 +2402,8 @@ class FixedTreeInference(Inference):
     given: every leaf is a tip, nothing is fitted, and the sample names only
     set the node the posterior is reported at.
 
-    :param source: The site data: a VCF / BCF / VCZ path, a ``.trees`` path,
+    :param source: The site data: a VCF / BCF / VCZ path, a ``.trees`` or
+        ``.tsz`` path,
         a :class:`~ancestree.sites.SiteSource`, a :class:`tskit.TreeSequence`,
         or a ``list[Site]``. Ingroup alleles enter through the ingroup weight,
         outgroup alleles through the Felsenstein kernel.

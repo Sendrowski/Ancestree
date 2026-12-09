@@ -21,7 +21,7 @@ actually used need be installed. Select the matching extra:
 .. code-block:: bash
 
    pip install "ancestree-popgen[vcf]"       # + cyvcf2 (VCF / BCF I/O)
-   pip install "ancestree-popgen[zarr]"      # + zarr (VCF Zarr I/O)
+   pip install "ancestree-popgen[zarr]"      # + zarr, tszip (VCF Zarr, .tsz I/O)
    pip install "ancestree-popgen[newick]"    # + newick (Newick species trees)
    pip install "ancestree-popgen[maps]"      # + msprime (rate maps)
    pip install "ancestree-popgen[plotting]"  # + matplotlib (plotting)
@@ -56,6 +56,7 @@ Or use an environment file for reproducibility:
      - ancestree
      - cyvcf2          # [vcf]: CyVCF2Source and VCFWriter
      - zarr            # [zarr]: VcfZarrSource and ZarrWriter
+     - tszip           # [zarr]: .tsz tree sequences
      - newick          # [newick]: Newick species trees
      - msprime         # [maps]: recombination and mutation maps
      - matplotlib      # [plotting]: ancestree.plotting

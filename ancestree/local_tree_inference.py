@@ -54,6 +54,7 @@ from ancestree.settings import Settings, _ForkPool
 from ancestree.sites import (BaseComposition, Site, SiteSource,
                              SiteTable, _PanelSites)
 from ancestree._repr import ReprMixin
+from ancestree._tskit_io import dump_tree_sequence
 
 #: Deepest time grid the sampled-path storage can address. Bin indices are
 #: ``int8`` (see ``SegmentEnsemble``).
@@ -1162,11 +1163,12 @@ class LocalTreeBuilder(ReprMixin):
                               self.block_tmrcas[:, keep])
 
     def write(self, path: "str | os.PathLike") -> None:
-        """Dump the inferred local-tree sequence to a ``.trees`` file.
+        """Dump the inferred local-tree sequence to a ``.trees`` file, or a
+        tszip-compressed one when ``path`` ends in ``.tsz``.
 
         :param path: Output path.
         """
-        self.to_tree_sequence().dump(str(path))
+        dump_tree_sequence(self.to_tree_sequence(), path)
 
 
 class LocalTreeInference(Inference):
@@ -1189,8 +1191,8 @@ class LocalTreeInference(Inference):
 
     :param source: Genotype data the trees are inferred from: a VCF / BCF /
         VCZ path, a :class:`~ancestree.sites.SiteSource`, or polymorphic
-        :class:`~ancestree.sites.Site` records. A ``.trees`` path or
-        :class:`tskit.TreeSequence` is read for its genotypes alone, with a
+        :class:`~ancestree.sites.Site` records. A ``.trees`` or ``.tsz`` path
+        or :class:`tskit.TreeSequence` is read for its genotypes alone, with a
         warning that :meth:`Inference.from_arg() <ancestree.inference.Inference.from_arg>`
         scores its genealogy. When building from sites,
         they must be in sorted genomic order (ascending position within each

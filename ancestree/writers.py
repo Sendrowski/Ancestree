@@ -49,6 +49,7 @@ from ancestree import STATE_INDEX, STATES
 from ancestree.sites import (Site, SiteSource, _by_individual,
                              _individual_of, _named, _replaceable_store)
 from ancestree._repr import ReprMixin
+from ancestree._tskit_io import dump_tree_sequence, load_tree_sequence
 from ancestree._cyvcf2 import import_cyvcf2
 
 
@@ -1055,8 +1056,9 @@ class TskitWriter(Writer):
     ``ancestral_state``, with any ``ancestree`` metadata block removed.
 
     :param input_ts: Source :class:`tskit.TreeSequence` (or a path to a
-        ``.trees`` file, loaded eagerly).
-    :param output_path: Where to write the annotated ``.trees`` file.
+        ``.trees`` or ``.tsz`` file, loaded eagerly).
+    :param output_path: Where to write the annotated ``.trees`` file, or a
+        tszip-compressed one for a ``.tsz`` path.
     :param min_confidence: Optional minimum
         :attr:`Posterior.max_prob <ancestree.posterior.Posterior.max_prob>`
         required to commit to a MAP allele. A site below it keeps its input
@@ -1199,9 +1201,8 @@ class TskitWriter(Writer):
     ) -> None:
         """Resolve ``input_ts`` to a loaded :class:`tskit.TreeSequence`. Defer
         all output I/O to :meth:`write`."""
-        import tskit
         if isinstance(input_ts, (str, os.PathLike)):
-            self._ts = tskit.load(str(input_ts))
+            self._ts = load_tree_sequence(input_ts)
         else:
             self._ts = input_ts
         super().__init__(output_path, min_confidence)
@@ -1376,7 +1377,7 @@ class TskitWriter(Writer):
                 "Check that the positions of the posteriors and of the tree "
                 "sequence agree.")
         with self._staged(self._output) as staged:
-            new_ts.dump(staged)
+            dump_tree_sequence(new_ts, staged)
         self._log.info("Wrote %s annotated sites to %s",
                        f"{n_annotated:,}", self._output)
         return n_annotated

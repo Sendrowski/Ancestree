@@ -6,7 +6,7 @@ One subcommand per inference mode:
   on a VCF / VCZ or FASTA alignments, fitting branch rates on the
   outgroup-ladder tree or scoring a given Newick tree.
 - ``ancestree arg``: :class:`~ancestree.inference.ARGBasedInference` on a
-  tskit ``.trees`` file.
+  tskit ``.trees`` or tszip ``.tsz`` file.
 - ``ancestree local-tree``:
   :class:`~ancestree.local_tree_inference.LocalTreeInference` on a VCF / VCZ
   or FASTA alignments, inferring the local trees from the genotypes.
@@ -15,7 +15,8 @@ The output format follows each ``--out`` extension: ``.vcf``, ``.vcf.gz``,
 ``.vcf.bgz`` and ``.bcf`` go to
 :meth:`Inference.to_vcf() <ancestree.inference.Inference.to_vcf>`, ``.vcz``
 to :meth:`Inference.to_zarr() <ancestree.inference.Inference.to_zarr>`,
-``.trees`` (``arg`` and ``local-tree`` only) to the mode's ``to_arg`` writer,
+``.trees`` and ``.tsz`` (``arg`` and ``local-tree`` only) to the mode's
+``to_arg`` writer,
 a FASTA suffix to :meth:`Inference.to_fasta()
 <ancestree.inference.Inference.to_fasta>` and ``.tsv`` to
 :meth:`Inference.to_tsv() <ancestree.inference.Inference.to_tsv>`, each
@@ -43,6 +44,7 @@ from ancestree.settings import Settings
 from ancestree.focal import FocalNode
 from ancestree.sites import _is_zarr_store, _path_format, _replaceable_store
 from ancestree._cyvcf2 import import_cyvcf2
+from ancestree._tskit_io import dump_tree_sequence
 
 if TYPE_CHECKING:
     from ancestree.sources import AlignmentSource
@@ -400,7 +402,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output path(s), each written from the same run. The format is "
              "inferred from the extension: '.vcf', '.vcf.gz', '.vcf.bgz' and "
              "'.bcf' write an annotated VCF, '.vcz' or '.zarr' an annotated "
-             "VCF Zarr store, '.trees' an annotated tskit tree sequence, "
+             "VCF Zarr store, '.trees' an annotated tskit tree sequence "
+             "('.tsz' tszip-compressed), "
              "'.fa', '.fasta', '.fas' or '.fna' the ancestral sequence of "
              "each contig and '.tsv' one row per site with its posterior, "
              "the last two optionally '.gz'-compressed.",
@@ -602,7 +605,8 @@ def _add_fixed_tree_parser(
     )
     _add_input_args(
         p, vcf_help="Input VCF / VCF.GZ / BCF / VCZ store with the polymorphic "
-                    "sites, or a .trees file whose genotypes are read.")
+                    "sites, or a .trees / .tsz file whose genotypes are "
+                    "read.")
     p.add_argument(
         "--tree", default=None,
         help="Newick used as given for every site, with branch lengths "
@@ -717,7 +721,8 @@ def _add_arg_parser(
     p = sub.add_parser(
         "arg",
         parents=parents or [],
-        help="PolarBEAR-style: per-site ARG-local-tree inference on a .trees file.",
+        help="PolarBEAR-style: per-site ARG-local-tree inference on a .trees "
+             "or .tsz file.",
         description=(
             "Walk a tskit tree sequence and write per-site posteriors at the "
             "focal node, the ingroup MRCA by default. Outgroups are optional, "
@@ -726,10 +731,10 @@ def _add_arg_parser(
     )
     p.add_argument(
         "--trees", required=True, nargs="+", metavar="TREES",
-        help="Input tskit .trees file(s). Passing several marginalises the "
-             "per-site posterior over them, which is how a posterior sample "
-             "of genealogies (an MCMC chain) is consumed; the draw count is "
-             "recorded in the output provenance.",
+        help="Input tskit .trees or tszip .tsz file(s). Passing several "
+             "marginalises the per-site posterior over them, which is how a "
+             "posterior sample of genealogies (an MCMC chain) is consumed; "
+             "the draw count is recorded in the output provenance.",
     )
     p.add_argument(
         "--mu-matches-time-units", action="store_true",
@@ -776,9 +781,9 @@ def _add_local_tree_parser(
     )
     _add_input_args(
         p, vcf_help="Input VCF / VCF.GZ / BCF / VCZ store of the panel "
-                    "genotypes, or a .trees file whose genotypes are read and "
-                    "whose genealogy is ignored (the `arg` subcommand scores "
-                    "it).")
+                    "genotypes, or a .trees / .tsz file whose genotypes are "
+                    "read and whose genealogy is ignored (the `arg` "
+                    "subcommand scores it).")
     p.add_argument(
         "--ploidy", type=int, default=None,
         help=("Haplotypes per sample. Read from the first called genotype "
@@ -921,7 +926,7 @@ def _add_local_tree_parser(
     p.add_argument(
         "--out-trees", default=None,
         help="Optional path to also dump the inferred (pre-annotation) "
-             "local-tree sequence.",
+             "local-tree sequence, tszip-compressed for a '.tsz' path.",
     )
     _add_focal_args(p)
     p.set_defaults(handler=_run_local_tree)
@@ -943,7 +948,7 @@ def _out_formats(args, command: str,
         names a ``.bcf`` file without ``--no-posterior``.
     """
     suffixes = {"vcf": ".vcf, .vcf.gz, .vcf.bgz, .bcf", "vcz": ".vcz, .zarr",
-                "trees": ".trees",
+                "trees": ".trees, .tsz",
                 "fasta": ".fa, .fasta, .fas, .fna (each optionally .gz)",
                 "tsv": ".tsv, .tsv.gz"}
     outputs = []
@@ -953,8 +958,8 @@ def _out_formats(args, command: str,
             parts = [suffixes[f] for f in allowed]
             named = ", ".join(parts[:-1]) + f" or {parts[-1]}"
             hint = ("" if out_format != "trees" else
-                    " The .trees format is only valid under the `arg` and "
-                    "`local-tree` subcommands.")
+                    " The .trees and .tsz formats are only valid under the "
+                    "`arg` and `local-tree` subcommands.")
             raise SystemExit(
                 f"{command} --out must end with {named} (got {out!r}).{hint}")
         if out_format == "vcz" and not _replaceable_store(out):
@@ -1280,8 +1285,8 @@ def _run_local_tree(args: argparse.Namespace) -> int:
     :param args: Parsed argparse namespace from :func:`build_parser`.
     :return: Process exit code (0 on success).
     :raises SystemExit: If ``--out`` has an unsupported extension, or if a
-        ``.trees`` output, ``--out-trees`` or ``--chrom`` meets an input whose
-        index or store lists records on several contigs.
+        tree-sequence output, ``--out-trees`` or ``--chrom`` meets an input
+        whose index or store lists records on several contigs.
     """
     chunked = getattr(args, "chunk_size", None) is not None
     no_ens = bool(getattr(args, "no_ensemble", False))
@@ -1295,7 +1300,7 @@ def _run_local_tree(args: argparse.Namespace) -> int:
         args, "local-tree", ("vcf", "vcz", "trees", "fasta", "tsv"))
     source, sample_filter = _input_source(args)
     single = [flag for flag, given in (
-        ("a .trees --out", any(f == "trees" for _, f in outputs)),
+        ("a .trees or .tsz --out", any(f == "trees" for _, f in outputs)),
         ("--out-trees", bool(getattr(args, "out_trees", None))),
         ("--chrom", getattr(args, "chrom", None) is not None)) if given]
     contigs = None
@@ -1356,7 +1361,7 @@ def _run_local_tree(args: argparse.Namespace) -> int:
                 "run does not score: the annotations marginalise over %d "
                 "drawn trees. Pass --no-ensemble to annotate from the tree "
                 "this writes.", inference.n_ensemble)
-        inference.point_tree_sequence().dump(args.out_trees)
+        dump_tree_sequence(inference.point_tree_sequence(), args.out_trees)
         _log.info("Wrote the reconstructed local trees to %s",
                   args.out_trees)
     return _write_output(inference, args, outputs)

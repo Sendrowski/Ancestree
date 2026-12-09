@@ -14,6 +14,7 @@ dependencies:
   - numpy>=1.24
   - scipy>=1.10
   - tskit>=1.0
+  - tszip>=0.2.5
   - tqdm>=4.60
   - numba>=0.60
   - llvmlite>=0.43

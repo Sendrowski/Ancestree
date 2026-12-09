@@ -23,6 +23,7 @@ import numpy as np
 
 from ancestree import MISSING_ALLELES, STATE_INDEX, STATES, TRANSITION_PAIRS
 from ancestree._repr import ReprMixin
+from ancestree._tskit_io import TSZ_SUFFIX, load_tree_sequence
 
 #: The empty ``Site.unphased`` or ``Site.padded`` set.
 _NONE: "frozenset[str]" = frozenset()
@@ -247,8 +248,8 @@ def _path_format(path: "str | os.PathLike") -> "str | None":
     A URL's query and fragment are ignored.
 
     :param path: A file path or URL.
-    :return: ``"trees"``, ``"vcz"``, ``"vcf"``, ``"fasta"`` or ``"tsv"``, or
-        ``None`` for any other suffix.
+    :return: ``"trees"`` (``.trees`` or ``.tsz``), ``"vcz"``, ``"vcf"``,
+        ``"fasta"`` or ``"tsv"``, or ``None`` for any other suffix.
     """
     from urllib.parse import urlsplit
 
@@ -258,7 +259,7 @@ def _path_format(path: "str | os.PathLike") -> "str | None":
     elif os.path.isdir(text):
         return "vcz"
     text = text.rstrip("/").lower()
-    if text.endswith(".trees"):
+    if text.endswith((".trees", TSZ_SUFFIX)):
         return "trees"
     if text.endswith((".vcz", ".zarr")):
         return "vcz"
@@ -1494,7 +1495,7 @@ class SiteSource(ReprMixin, ABC, Iterable[Site]):
         - :class:`~ancestree.sites.SiteSource` or any other iterable of
           :class:`~ancestree.sites.Site` → returned as-is, a one-shot iterator
           materialised as a list.
-        - ``str`` / ``os.PathLike`` ending in ``.trees`` →
+        - ``str`` / ``os.PathLike`` ending in ``.trees`` or ``.tsz`` →
           :class:`~ancestree.sources.TskitSource`, ``.vcz`` →
           :class:`~ancestree.sources.VcfZarrSource`, a FASTA suffix
           (``.fa``, ``.fasta``, ``.fas``, ``.fna``, optionally ``.gz``) →
@@ -1505,8 +1506,8 @@ class SiteSource(ReprMixin, ABC, Iterable[Site]):
           :class:`~ancestree.sources.TskitSource`.
 
         :param source: A :class:`~ancestree.sites.SiteSource`, a path
-            (VCF / BCF / VCZ / ``.trees`` / FASTA), a list of FASTA paths, a
-            :class:`tskit.TreeSequence`, or an iterable of
+            (VCF / BCF / VCZ / ``.trees`` / ``.tsz`` / FASTA), a list of FASTA
+            paths, a :class:`tskit.TreeSequence`, or an iterable of
             :class:`~ancestree.sites.Site`.
         :param sample_filter: Forwarded to the VCF / VCZ / FASTA source.
         :param chrom_filter: Forwarded to the VCF / VCZ / FASTA source.
@@ -1545,7 +1546,8 @@ class SiteSource(ReprMixin, ABC, Iterable[Site]):
                                    chrom_filter=chrom_filter)
         if fmt == "trees" or isinstance(source, tskit.TreeSequence):
             cls._refuse_unsupported_filters("a tree sequence", **filters)
-            return TskitSource(tskit.load(source) if is_path else source)
+            return TskitSource(
+                load_tree_sequence(source) if is_path else source)
         if is_path and fmt != "vcz":
             return CyVCF2Source(source, **filters)
         if is_path:

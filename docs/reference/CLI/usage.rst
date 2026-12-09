@@ -4,9 +4,10 @@ CLI Usage
 =========
 
 ``ancestree`` provides a command-line interface that wraps the three
-inference modes, for annotating a VCF, a FASTA alignment or a ``.trees`` file
-without writing any Python. It is registered as the ``ancestree`` console
-script when the package is installed. The ``fixed-tree`` and ``local-tree``
+inference modes, for annotating a VCF, a FASTA alignment or a tree sequence
+(a tskit ``.trees`` or tszip-compressed ``.tsz`` file) without writing any
+Python. It is registered as the ``ancestree`` console script when the package
+is installed. The ``fixed-tree`` and ``local-tree``
 subcommands read aligned FASTA files with ``--alignment`` in place of
 ``--vcf``, every column a site and every sequence a haploid sample (see
 :doc:`../Python/sequence_alignments`).
@@ -67,9 +68,9 @@ single reconstructed tree: ``--ensemble-size`` sets the number drawn (64 by
 default), ``--ensemble-seed`` fixes the draw, and ``--no-ensemble`` scores the
 single posterior-mean tree instead. No outgroups and no input ARG are
 required, only the panel genotypes and rough mutation / recombination rates.
-As with ``arg``, an annotated ``.trees`` file is written instead when
-``--out`` ends in ``.trees``, and ``--out-trees`` additionally dumps the
-inferred (pre-annotation) local-tree sequence.
+As with ``arg``, an annotated tree sequence is written instead when
+``--out`` ends in ``.trees`` or ``.tsz``, and ``--out-trees`` additionally
+dumps the inferred (pre-annotation) local-tree sequence.
 
 .. note::
 
@@ -144,14 +145,15 @@ Output and logging
 
 The output format follows each ``--out`` extension: ``.vcf``, ``.vcf.gz``,
 ``.vcf.bgz`` or ``.bcf`` writes an annotated VCF, ``.vcz`` a VCF Zarr store,
-``.trees`` a tree sequence, ``.fa`` or ``.fasta`` the MAP ancestral sequence
-as FASTA and ``.tsv`` one row per site with the full posterior, a ``.gz``
-suffix compressing the last two (see :doc:`../Python/io`). Several ``--out``
-paths write one run to each. ``fixed-tree`` does not write ``.trees``. A VCF
-or VCF Zarr output annotates the input when the input is a VCF or a local VCF
-Zarr store of its format. Otherwise each site is written as
+``.trees`` a tree sequence (``.tsz`` a tszip-compressed one), ``.fa`` or
+``.fasta`` the MAP ancestral sequence as FASTA and ``.tsv`` one row per site
+with the full posterior, a ``.gz`` suffix compressing the last two (see
+:doc:`../Python/io`). Several ``--out`` paths write one run to each.
+``fixed-tree`` does not write tree sequences. A VCF or VCF Zarr output
+annotates the input when the input is a VCF or a local VCF Zarr store of its
+format. Otherwise each site is written as
 one record, holding the panel. VCF input and output need the ``[vcf]`` extra, VCF
-Zarr the ``[zarr]`` extra, ``--tree`` the ``[newick]`` extra, and
+Zarr and ``.tsz`` the ``[zarr]`` extra, ``--tree`` the ``[newick]`` extra, and
 ``--recombination-map`` and ``--mutation-map`` the ``[maps]`` extra (see
 :doc:`../Python/installation`).
 
