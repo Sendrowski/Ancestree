@@ -3,30 +3,30 @@
     "n_ingroup": 5,
     "n_outgroup": 3,
     "n_sites": 1009042,
-    "local_tree_s": 21.09812455700012
+    "local_tree_s": 17.540443625999615
   },
   {
     "n_ingroup": 10,
     "n_outgroup": 3,
     "n_sites": 1102229,
-    "local_tree_s": 32.13989752798807
+    "local_tree_s": 28.088466727000196
   },
   {
     "n_ingroup": 20,
     "n_outgroup": 3,
     "n_sites": 1195923,
-    "local_tree_s": 70.48476220702287
+    "local_tree_s": 57.13905260199681
   },
   {
     "n_ingroup": 40,
     "n_outgroup": 3,
     "n_sites": 1294448,
-    "local_tree_s": 160.25132666202262
+    "local_tree_s": 135.01564928598236
   },
   {
     "n_ingroup": 80,
     "n_outgroup": 3,
     "n_sites": 1398138,
-    "local_tree_s": 734.0264974729507
+    "local_tree_s": 494.5643661840004
   }
 ]
