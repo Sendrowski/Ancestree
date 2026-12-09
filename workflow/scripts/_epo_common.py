@@ -32,17 +32,18 @@ SPECIES = [
 #: The sister clade of human. Its common ancestor with human is the node EPO
 #: reports for human.
 PAN = ["pan_troglodytes", "pan_paniscus"]
-#: Outgroup subsets a run may be restricted to, by size.
-OUTGROUP_SUBSETS = {
-    9: SPECIES,
-    3: ["pan_troglodytes", "gorilla_gorilla", "pongo_abelii"],
-    1: ["pan_troglodytes"],
-}
 #: One outgroup per nested lineage, nearest first, for the fitted outgroup ladder.
 LADDER = [
     "pan_troglodytes", "gorilla_gorilla", "pongo_abelii", "nomascus_leucogenys",
     "macaca_mulatta", "microcebus_murinus",
 ]
+#: Outgroup subsets a run may be restricted to, by size.
+OUTGROUP_SUBSETS = {
+    9: SPECIES,
+    6: LADDER,
+    3: ["pan_troglodytes", "gorilla_gorilla", "pongo_abelii"],
+    1: ["pan_troglodytes"],
+}
 #: Name of the human reference tip.
 REFERENCE = "homo_sapiens"
 

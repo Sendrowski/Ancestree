@@ -1993,6 +1993,7 @@ EPO_SIMULATION_RUNS = [
     "sample_mrca_one_rate_out9", "sample_node_one_rate_out9",
     "sample_mrca_class_rate_out3", "sample_node_class_rate_out3",
     "sample_mrca_class_rate_out1", "sample_node_class_rate_out1",
+    "sample_mrca_class_rate_out6", "sample_node_class_rate_out6",
 ]
 # The comparison covers every chr1 chunk, and the matched simulation runs one
 # seed per chunk, taking that chunk's gaps and panel. The chunks spanning the
