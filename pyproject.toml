@@ -36,6 +36,7 @@ dependencies = [
 # the tskit path do not pay for them:
 #   pip install ancestree-popgen[vcf]       # CyVCF2Source + VCFWriter, not on Windows (no cyvcf2 build)
 #   pip install ancestree-popgen[zarr]      # VcfZarrSource + ZarrWriter + tszip .tsz tree sequences
+#   pip install ancestree-popgen[newick]    # Newick species trees for FixedTree and --tree
 #   pip install ancestree-popgen[maps]      # local-tree --recombination-map / --mutation-map
 #   pip install ancestree-popgen[plotting]  # ancestree.plotting, which draws the focal node
 #   pip install ancestree-popgen[all]       # everything
