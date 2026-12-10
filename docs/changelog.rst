@@ -1,7 +1,7 @@
 Changelog
 =========
 
-[0.4.0] - 2026-12-05
+[0.4.0] - 2026-12-10
 ^^^^^^^^^^^^^^^^^^^^
 - Added support for aligned FASTA input through :class:`~ancestree.sources.AlignmentSource` and ``--alignment`` on ``fixed-tree`` and ``local-tree`` in place of ``--vcf``, every sequence a haploid sample and every column a site.
 - Added :class:`~ancestree.writers.FastaWriter` and :class:`~ancestree.writers.TsvWriter`, with :meth:`Inference.to_fasta() <ancestree.inference.Inference.to_fasta>` and :meth:`Inference.to_tsv() <ancestree.inference.Inference.to_tsv>`. ``--out`` takes several paths and writes one run to each.
