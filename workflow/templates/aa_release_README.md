@@ -106,7 +106,9 @@ highest derived class: {epo_highest_noncpg} outside CpG context and
 in the class in which every haplotype carries the derived base, the divergence
 sites. The accompanying manuscript traces these differences to the focal node,
 the CpG mutation rate and the posterior weighting, and, at divergence sites,
-partly to the alignment.
+partly to the alignment. Along chr1, the windows in which the chimpanzee bases
+of EPO and T2T-apes differ at more than {chimp_threshold} of positions hold
+{chimp_excess_share} of the excess EPO divergence.
 
 ## Known limitations
 
@@ -132,4 +134,4 @@ most population-genetic analyses exclude these regions.
 Please cite the Ancestree manuscript (in preparation) and the data sources
 above. The data are released under CC BY 4.0.
 
-Built from Ancestree commit {commit}.
+Built with Ancestree {version}, commit {commit}.

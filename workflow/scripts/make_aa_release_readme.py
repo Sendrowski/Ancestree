@@ -7,6 +7,7 @@ recipe is inserted verbatim.
 """
 import json
 import tarfile
+import tomllib
 from pathlib import Path
 
 try:
@@ -16,6 +17,7 @@ try:
     in_recipe = snakemake.input.recipe  # type: ignore[name-defined]
     in_simulation = snakemake.input.simulation  # type: ignore[name-defined]
     in_provenance = snakemake.input.provenance  # type: ignore[name-defined]
+    in_chimp = snakemake.input.chimp  # type: ignore[name-defined]
     out_md = snakemake.output.md  # type: ignore[name-defined]
     params = dict(snakemake.params.fields)  # type: ignore[name-defined]
 except NameError:
@@ -25,6 +27,7 @@ except NameError:
     in_recipe = "workflow/scripts/aa_annotate_vcf.sh"
     in_simulation = "results/reports/aa_simulation.json"
     in_provenance = "results/aa_release/t2t/provenance.tar.gz"
+    in_chimp = "results/reports/aa_chimp_alignment.json"
     out_md = "results/aa_release/t2t/README.md"
     params = dict(min_confidence=0.9, min_sample_bp=5000, n_haplotypes=20, cpg_rate_ratio=4.15,
                   n_ensemble=64)
@@ -40,6 +43,8 @@ pct = lambda a, b: f"{100 * a / b:.1f}%"  # noqa: E731
 with tarfile.open(in_provenance) as tar:
     commit = tar.extractfile("COMMIT").read().decode().strip()
     dirty = bool(tar.extractfile("uncommitted.diff").read().strip())
+    version = tomllib.load(tar.extractfile("pyproject.toml"))["project"]["version"]
+windows = json.load(open(in_chimp, encoding="utf-8"))["windows"]
 
 fields = dict(
     params,
@@ -59,6 +64,9 @@ fields = dict(
     check_ref_mismatch=check["n_ref_mismatch"],
     check_diff=f"{100 * check['max_relative_difference']:.2f}%",
     commit=commit + (" (with uncommitted changes)" if dirty else ""),
+    version=version,
+    chimp_threshold=f"{100 * windows['threshold']:g}%",
+    chimp_excess_share=f"{100 * windows['excess_share_flagged']:.1f}%",
     recipe=Path(in_recipe).read_text(encoding="utf-8").rstrip(),
 )
 spec = val["spectra"]["autosomes"]

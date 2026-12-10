@@ -631,8 +631,9 @@ rule check_aa_release_recipe:
 
 
 rule aa_release_readme:
-    """The release README, filled from the validation, the recipe check and the
-    commit recorded in the provenance."""
+    """The release README, filled from the validation, the recipe check, the
+    chimpanzee alignment comparison and the version and commit recorded in the
+    provenance."""
     input:
         complete = f"{AA_RELEASE_DIR}/{{aln}}/.complete",
         template = "workflow/templates/aa_release_README.md",
@@ -641,6 +642,7 @@ rule aa_release_readme:
         recipe = AA_RECIPE,
         simulation = f"{REPORTS}/aa_simulation.json",
         provenance = f"{AA_RELEASE_DIR}/{{aln}}/provenance.tar.gz",
+        chimp = rules.report_aa_chimp_alignment.output.json,
     output:
         md = f"{AA_RELEASE_DIR}/{{aln}}/README.md",
     params:
