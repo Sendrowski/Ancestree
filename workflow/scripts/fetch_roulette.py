@@ -7,6 +7,8 @@ Positions the model leaves out are NaN. Coordinates are those of the panel:
 index ``r`` holds position ``start + r``.
 """
 import json
+import tempfile
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -27,11 +29,15 @@ with open(in_meta, encoding="utf-8") as f:
 start, size = int(meta["start"]), int(meta["sequence_length"])
 rate = np.zeros(size, np.float64)
 seen = np.zeros(size, bool)
-for record in VCF(url)(f"1:{start + 1}-{start + size - 1}"):
-    r = record.POS - start
-    if 0 < r < size:
-        rate[r] += record.INFO.get("MR")
-        seen[r] = True
+with tempfile.TemporaryDirectory() as tmp:
+    # htslib saves a remote index into the working directory, so it is fetched here
+    index = f"{tmp}/index.csi"
+    urllib.request.urlretrieve(f"{url}.csi", index)
+    for record in VCF(f"{url}##idx##{index}")(f"1:{start + 1}-{start + size - 1}"):
+        r = record.POS - start
+        if 0 < r < size:
+            rate[r] += record.INFO.get("MR")
+            seen[r] = True
 rate[~seen] = np.nan
 Path(out_npz).parent.mkdir(parents=True, exist_ok=True)
 np.savez_compressed(out_npz, rate=rate.astype(np.float32))
