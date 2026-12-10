@@ -14,6 +14,7 @@ score carries nothing from an earlier run.
 """
 import glob
 import os
+import sys
 import shutil
 
 import numpy as np
@@ -812,6 +813,8 @@ class TestAnUnwritableOutputIsRefusedBeforeTheFit:
         if request.param == "missing":
             yield d, "does not exist"
             return
+        if sys.platform == "win32":
+            pytest.skip("Windows does not enforce directory permission bits")
         if os.geteuid() == 0:
             pytest.skip("root writes into a read-only directory")
         d.mkdir()
