@@ -767,6 +767,28 @@ class TestAnOutputOverAnInputIsRefused:
             files["vcf"], mu=1e-8, n_ensemble=None, progress=False)
         self._refused(lambda: local.to_arg(files["vcf"]), files["vcf"])
 
+    @pytest.mark.parametrize("suffix", [".trees", ".tsz"])
+    def test_api_tree_sequence_inputs(self, files, unfittable, suffix):
+        """A tree-sequence path given to the local-tree or fixed-tree mode,
+        and a list of ARG draw paths, went unchecked, so ``to_arg`` or
+        ``to_tsv`` replaced the input."""
+        from ancestree._tskit_io import dump_tree_sequence, load_tree_sequence
+
+        ts = load_tree_sequence(files["trees"])
+        draws = [files["trees"].replace(".trees", f"_{i}{suffix}")
+                 for i in range(2)]
+        for draw in draws:
+            dump_tree_sequence(ts, draw)
+        local = anc.LocalTreeInference(
+            draws[0], mu=1e-8, n_ensemble=None, progress=False)
+        self._refused(lambda: local.to_arg(draws[0]), draws[0])
+        fixed = anc.FixedTreeInference(
+            draws[0], outgroup_samples=["o0"], n_target_sites=50000,
+            progress=False)
+        self._refused(lambda: fixed.to_tsv(draws[0]), draws[0])
+        arg = anc.ARGBasedInference(draws, mu=1e-8, progress=False)
+        self._refused(lambda: arg.to_arg(draws[1]), draws[1])
+
 
 class TestAnUnwritableOutputIsRefusedBeforeTheFit:
     """An output in a missing or read-only directory failed only once the fit

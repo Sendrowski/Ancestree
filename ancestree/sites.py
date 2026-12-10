@@ -23,7 +23,7 @@ import numpy as np
 
 from ancestree import MISSING_ALLELES, STATE_INDEX, STATES, TRANSITION_PAIRS
 from ancestree._repr import ReprMixin
-from ancestree._tskit_io import TSZ_SUFFIX, load_tree_sequence
+from ancestree._tskit_io import TSZ_SUFFIX
 
 #: The empty ``Site.unphased`` or ``Site.padded`` set.
 _NONE: "frozenset[str]" = frozenset()
@@ -1546,8 +1546,7 @@ class SiteSource(ReprMixin, ABC, Iterable[Site]):
                                    chrom_filter=chrom_filter)
         if fmt == "trees" or isinstance(source, tskit.TreeSequence):
             cls._refuse_unsupported_filters("a tree sequence", **filters)
-            return TskitSource(
-                load_tree_sequence(source) if is_path else source)
+            return TskitSource(source)
         if is_path and fmt != "vcz":
             return CyVCF2Source(source, **filters)
         if is_path:

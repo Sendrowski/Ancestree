@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from ancestree import STATE_INDEX, STATES
+from ancestree._tskit_io import load_tree_sequence
 from ancestree.sites import FASTA_SUFFIXES, Site, SiteSource
 from ancestree.writers import (
     ZARR_ALLELE_FIELD,
@@ -86,7 +87,8 @@ class TskitSource(SiteSource):
     rounds it to the nearest integer, ties to even, on the tree sequence's
     axis.
 
-    :param ts: The source tree sequence.
+    :param ts: The source tree sequence, or the ``.trees`` or ``.tsz`` file
+        holding it.
     :param chrom: Contig name to embed in every emitted :class:`~ancestree.sites.Site`.
         tskit has no contig concept, so this is purely for downstream
         identification (e.g. when writing back a VCF). Defaults to ``"1"``.
@@ -108,11 +110,14 @@ class TskitSource(SiteSource):
 
     def __init__(
         self,
-        ts: "tskit.TreeSequence",
+        ts: "tskit.TreeSequence | str | os.PathLike",
         chrom: str = "1",
         sample_map: Mapping[str, int] | None = None,
     ) -> None:
         """Wrap a :class:`tskit.TreeSequence` with caller-facing sample naming."""
+        if isinstance(ts, (str, os.PathLike)):
+            self._path = os.fspath(ts)
+            ts = load_tree_sequence(ts)
         self._ts = ts
         self._chrom = chrom
 

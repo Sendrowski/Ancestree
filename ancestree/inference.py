@@ -1566,7 +1566,6 @@ class ARGBasedInference(Inference):
         # first draw sets up the geometry and the rest stay lazy.
         draws_rest = None
         draws_source = None
-        self._input_files = self._files(source)
         ts = source
         if not isinstance(ts, (tskit.TreeSequence, str, os.PathLike)) \
                 and hasattr(ts, "__iter__"):
@@ -1579,6 +1578,7 @@ class ARGBasedInference(Inference):
                     "source is an empty iterable; ARGBasedInference needs at "
                     "least one tree sequence to score")
             ts, draws_rest = first, it
+        self._input_files = self._files(*(draws_source or (ts,)))
         if isinstance(ts, (str, os.PathLike)):
             ts = load_tree_sequence(ts)
         if mu is None:
