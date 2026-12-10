@@ -631,7 +631,8 @@ rule check_aa_release_recipe:
 
 
 rule aa_release_readme:
-    """The release README, filled from the validation and the recipe check."""
+    """The release README, filled from the validation, the recipe check and the
+    commit recorded in the provenance."""
     input:
         complete = f"{AA_RELEASE_DIR}/{{aln}}/.complete",
         template = "workflow/templates/aa_release_README.md",
@@ -639,6 +640,7 @@ rule aa_release_readme:
         check = f"{DATA}/aa_recipe_check_{{aln}}.json",
         recipe = AA_RECIPE,
         simulation = f"{REPORTS}/aa_simulation.json",
+        provenance = f"{AA_RELEASE_DIR}/{{aln}}/provenance.tar.gz",
     output:
         md = f"{AA_RELEASE_DIR}/{{aln}}/README.md",
     params:

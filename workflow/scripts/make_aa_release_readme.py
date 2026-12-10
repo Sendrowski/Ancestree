@@ -6,7 +6,7 @@ Template fields are ``{name}`` placeholders, filled by ``str.format``; the
 recipe is inserted verbatim.
 """
 import json
-import subprocess
+import tarfile
 from pathlib import Path
 
 try:
@@ -15,6 +15,7 @@ try:
     in_check = snakemake.input.check  # type: ignore[name-defined]
     in_recipe = snakemake.input.recipe  # type: ignore[name-defined]
     in_simulation = snakemake.input.simulation  # type: ignore[name-defined]
+    in_provenance = snakemake.input.provenance  # type: ignore[name-defined]
     out_md = snakemake.output.md  # type: ignore[name-defined]
     params = dict(snakemake.params.fields)  # type: ignore[name-defined]
 except NameError:
@@ -23,6 +24,7 @@ except NameError:
     in_check = "results/data/aa_recipe_check_t2t.json"
     in_recipe = "workflow/scripts/aa_annotate_vcf.sh"
     in_simulation = "results/reports/aa_simulation.json"
+    in_provenance = "results/aa_release/t2t/provenance.tar.gz"
     out_md = "results/aa_release/t2t/README.md"
     params = dict(min_confidence=0.9, min_sample_bp=5000, n_haplotypes=20, cpg_rate_ratio=4.15,
                   n_ensemble=64)
@@ -35,10 +37,9 @@ n_sample = sum(t["n_sample_run"] for t in tot.values())
 n_confident = sum(t["n_confident"] for t in tot.values())
 auto = val["agreement"]["autosomes"]
 pct = lambda a, b: f"{100 * a / b:.1f}%"  # noqa: E731
-commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
-                        check=True).stdout.strip()
-dirty = bool(subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
-                            capture_output=True, text=True, check=True).stdout.strip())
+with tarfile.open(in_provenance) as tar:
+    commit = tar.extractfile("COMMIT").read().decode().strip()
+    dirty = bool(tar.extractfile("uncommitted.diff").read().strip())
 
 fields = dict(
     params,
