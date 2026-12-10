@@ -63,23 +63,27 @@ homoplasy or reflecting model misspecification.
 
 ## Fitted vs truth outgroup divergences (subs/site)
 
-Truth is the ingroup-to-outgroup genetic divergence, the sum of the
-two branches from their split: ``2 * mu * T_k * rho`` subs/site,
-where ``rho`` is the expected number of substitutions per mutation
+Truth is the expected path length from the ingroup MRCA to outgroup
+``k``, ``(2 T_k + 4 N - 4 N_in (1 - 1/n)) * mu * rho`` subs/site:
+the split time ``T_k`` plus the ancestral coalescence wait ``2 N``,
+counted on both sides of the join, less the ingroup MRCA age
+``4 N_in (1 - 1/n)`` for ``n`` ingroup haplotypes. ``rho`` is the
+expected number of substitutions per mutation
 event under the simulating model. ``msprime`` scales its transition
 matrix by the largest row sum, so a mutation event leaves the state
 unchanged with probability ``P_ii`` and ``rho <= 1``. For our sim
 ``(T_1, T_2, T_3) = (3e+05, 9e+05, 1.5e+06)`` gen,
+``N = 3e+04``, ``N_in = 3e+04``, ``n = 20``,
 ``μ = 1.25e-08`` per gen and ``rho = 0.8588`` → divergences
-``[0.0064, 0.0193, 0.0322]`` subs/site.
+``[0.0065, 0.0194, 0.0323]`` subs/site.
 
-| model | mode | div₁ (truth=0.0064) | div₂ (truth=0.0193) | div₃ (truth=0.0322) |
+| model | mode | div₁ (truth=0.0065) | div₂ (truth=0.0194) | div₃ (truth=0.0323) |
 |:---|:---|---:|---:|---:|
-| jc69 | vcf | 0.0067 (1.03×) | 0.0195 (1.01×) | 0.0323 (1.00×) |
-| k2 | vcf | 0.0067 (1.04×) | 0.0196 (1.01×) | 0.0324 (1.01×) |
-| f81 | vcf | 0.0067 (1.03×) | 0.0195 (1.01×) | 0.0323 (1.00×) |
-| hky | vcf | 0.0067 (1.04×) | 0.0196 (1.01×) | 0.0324 (1.01×) |
-| gtr | vcf | 0.0067 (1.04×) | 0.0196 (1.01×) | 0.0324 (1.01×) |
+| jc69 | vcf | 0.0067 (1.02×) | 0.0195 (1.01×) | 0.0323 (1.00×) |
+| k2 | vcf | 0.0067 (1.03×) | 0.0196 (1.01×) | 0.0324 (1.00×) |
+| f81 | vcf | 0.0067 (1.02×) | 0.0195 (1.01×) | 0.0323 (1.00×) |
+| hky | vcf | 0.0067 (1.03×) | 0.0196 (1.01×) | 0.0324 (1.00×) |
+| gtr | vcf | 0.0067 (1.03×) | 0.0196 (1.01×) | 0.0324 (1.00×) |
 
 ## Per-minor-allele-count breakdown (ingroup-polymorphic)
 
