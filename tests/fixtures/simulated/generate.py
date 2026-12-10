@@ -23,6 +23,12 @@ them.
   pairwise TMRCA in generations, averaged over the contig.
 - ``chunk_geometry_panel.trees``: 5 diploids over 200 kb, drawn on x86-64
   Linux, read by ``tests/test_chunk_geometry.py``.
+- ``far_outgroup_pair.npz``: 4 haploids and one outgroup split 2e6
+  generations back over 200 kb, read by ``tests/test_saturation.py``:
+  ``position`` and the ``(n_sites, 5)`` bases ``tips`` of the polymorphic
+  sites, and ``tmrca``, the
+  true TMRCA of the first haplotype and the outgroup at the midpoint of each
+  2 kb block.
 
 Run from the repository root::
 
@@ -99,8 +105,32 @@ def chunk_geometry_panel():
     ts.dump(OUT / "chunk_geometry_panel.trees")
 
 
+def far_outgroup_pair():
+    """Write ``far_outgroup_pair.npz``."""
+    dem = msprime.Demography()
+    for name in "ABC":
+        dem.add_population(name=name, initial_size=1e3)
+    dem.add_population_split(time=2e6, derived=["A", "B"], ancestral="C")
+    ts = msprime.sim_ancestry(samples={"A": 4, "B": 1}, ploidy=1,
+                              demography=dem, sequence_length=2e5,
+                              recombination_rate=1e-8, random_seed=11)
+    ts = msprime.sim_mutations(ts, rate=1e-7, model=msprime.JC69(),
+                               random_seed=11)
+    position, tips = [], []
+    for variant in ts.variants():
+        if len(set(variant.genotypes)) > 1:
+            position.append(int(variant.site.position))
+            tips.append([variant.alleles[i] for i in variant.genotypes])
+    mids = (np.arange(100) + 0.5) * 2000
+    np.savez_compressed(
+        OUT / "far_outgroup_pair.npz", position=np.asarray(position, np.int64),
+        tips=np.asarray(tips, dtype="S1"),
+        tmrca=np.array([ts.at(x).tmrca(0, 4) for x in mids]))
+
+
 if __name__ == "__main__":
     geometry_rows()
     continuous_genome()
     short_contigs()
     chunk_geometry_panel()
+    far_outgroup_pair()

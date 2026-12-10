@@ -1,4 +1,6 @@
 """The multiple-hit factor of the pairwise HMM's emission (``SaturationCurve``)."""
+import pathlib
+
 import msprime
 import numpy as np
 import pytest
@@ -7,6 +9,10 @@ from ancestree import GTR, HKY, JC69, LocalTreeBuilder, SaturationCurve
 from ancestree.sites import Site
 
 PI = np.array([0.3, 0.2, 0.2, 0.3])
+#: The msprime draw of the far-outgroup test, committed since seeded draws
+#: differ between platforms.
+FAR_OUTGROUP = (pathlib.Path(__file__).parent / "fixtures" / "simulated"
+                / "far_outgroup_pair.npz")
 
 
 def _map(rates, fractions, length=1000.0):
@@ -56,30 +62,20 @@ def test_far_outgroup_pair_is_dated_at_its_truth():
     about 0.4 sites per site under multiple hits. The linear emission mean
     ``2 mu t B`` dated it at 0.76 of its true TMRCA, the saturated one at
     its truth."""
-    dem = msprime.Demography()
-    for name in "ABC":
-        dem.add_population(name=name, initial_size=1e3)
-    dem.add_population_split(time=2e6, derived=["A", "B"], ancestral="C")
-    ts = msprime.sim_ancestry(samples={"A": 4, "B": 1}, ploidy=1,
-                              demography=dem, sequence_length=2e5,
-                              recombination_rate=1e-8, random_seed=11)
-    ts = msprime.sim_mutations(ts, rate=1e-7, model=msprime.JC69(),
-                               random_seed=11)
+    draw = np.load(FAR_OUTGROUP)
     names = [f"h{i}" for i in range(4)] + ["out"]
     sites = []
-    for v in ts.variants():
-        g = [v.alleles[i] for i in v.genotypes]
-        if len(set(g)) > 1:
-            sites.append(Site(chrom="1", pos=int(v.site.position),
-                              alleles=tuple(sorted(set(g))),
-                              tip_alleles=dict(zip(names, g))))
+    for pos, tips in zip(draw["position"], draw["tips"].astype(str)):
+        sites.append(Site(chrom="1", pos=int(pos),
+                          alleles=tuple(sorted(set(tips))),
+                          tip_alleles=dict(zip(names, tips))))
     builder = LocalTreeBuilder(
         sites, mu=1e-7, rec_rate=1e-8, sample_names=names,
-        sequence_length=ts.sequence_length, block_size=2000, window="10kb",
+        sequence_length=2e5, block_size=2000, window="10kb",
         time_grid=np.geomspace(1e2, 1e7, 101))
     estimate = builder.block_tmrcas[3]  # the (h0, out) pair
-    mids = (np.arange(estimate.size) + 0.5) * 2000
-    truth = np.mean([ts.at(x).tmrca(0, 4) for x in mids])
+    assert estimate.size == draw["tmrca"].size
+    truth = draw["tmrca"].mean()
     assert truth == pytest.approx(2001761.451398918, rel=1e-9)
     assert estimate.mean() == pytest.approx(1999107.7434923935, rel=1e-6)
     assert estimate.mean() / truth == pytest.approx(1.0, abs=0.01)
