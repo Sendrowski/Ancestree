@@ -37,7 +37,7 @@ try:
     out_pdf = str(snakemake.output.pdf)  # type: ignore[name-defined]
 except NameError:
     which = "accuracy"
-    n_outs = [0, 1, 3]
+    n_outs = [1, 3]
     window_jsons = [f"results/reports/local_tree_window_og{n}.json" for n in n_outs]
     gen_jsons = [f"results/reports/local_tree_genealogy_og{n}.json" for n in n_outs]
     out_pdf = f"reports/manuscripts/latex/figures/bench_local_tree_{which}_outgroups.pdf"

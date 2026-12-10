@@ -256,12 +256,11 @@ rule plot_local_tree_appendix_figs:
 
 # =========================================================================
 # Appendix outgroup comparison. The same local-tree benchmarks, run on one
-# shared 3-outgroup ladder sim subset to n_out in {0, 1, 3} outgroups per cell
-# (demography as in simulate_baseline), so the outgroup effect is measured
-# within one simulation. The Brier is scored over the ingroup-polymorphic
+# shared 3-outgroup ladder sim subset to n_out in {1, 3} outgroups per cell
+# (demography as in simulate_baseline). The Brier is scored over the ingroup-polymorphic
 # sites for every n_out. Data generation (per-n_out aggregation JSONs) is kept
 # separate from the side-by-side comparison plots.
-LT_OG_NOUTS = ["0", "1", "3"]
+LT_OG_NOUTS = ["1", "3"]
 LT_OG_SPLIT_TIMES = [3e5, 9e5, 1.5e6]
 # Pinned to 20 Mb: the appendix outgroup benchmark stays smaller than the
 # 100 Mb main-text sim, since a deeper sim would be dominated by
