@@ -152,19 +152,26 @@ def _base_composition(value: str):
         FASTA path, plain or gzip-compressed.
     :return: The :class:`~ancestree.sites.BaseComposition`.
     :raises argparse.ArgumentTypeError: If counts miss a base or are
-        negative, or the path cannot be read.
+        negative, a value holding ``=`` is neither counts nor an existing
+        file, or the path cannot be read.
     """
     from ancestree.sites import BaseComposition
 
-    tokens = [re.fullmatch(r"\s*([ACGT])\s*=\s*([+-]?\d+)\s*", token, re.I)
-              for token in value.split(",")]
+    tokens = value.split(",")
+    matches = [re.fullmatch(r"\s*([ACGT])\s*=\s*([+-]?\d+)\s*", token, re.I)
+               for token in tokens]
     try:
-        if all(tokens):
-            counts = {m[1].upper(): int(m[2]) for m in tokens}
+        if all(matches):
+            counts = {m[1].upper(): int(m[2]) for m in matches}
             missing = [b for b in STATES if b not in counts]
             if missing:
                 raise ValueError(f"counts must name every base; missing {missing}")
             return BaseComposition.from_counts(**counts)
+        if "=" in value and not os.path.exists(value):
+            bad = [t for t, m in zip(tokens, matches) if not m]
+            raise ValueError(
+                f"unknown token(s) {bad}, expected A=n, C=n, G=n and T=n, "
+                "or a FASTA path")
         return BaseComposition.from_fasta(value)
     except (OSError, ValueError) as exc:
         raise argparse.ArgumentTypeError(

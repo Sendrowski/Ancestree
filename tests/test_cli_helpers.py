@@ -429,6 +429,15 @@ class TestBaseCompositionFlag:
         bc = _base_composition(str(fa))
         np.testing.assert_allclose(bc.pi, [0.4, 0.1, 0.1, 0.4])
 
+    @pytest.mark.parametrize("value", ["A=1,C=2,G=3,T=4,N=2", "A=1;C=2;G=3;T=4"])
+    def test_a_bad_counts_token_is_named(self, value):
+        """A malformed counts token fell through to the FASTA branch and was
+        reported as a missing file."""
+        from ancestree.cli import _base_composition
+
+        with pytest.raises(argparse.ArgumentTypeError, match="unknown token"):
+            _base_composition(value)
+
     def test_negative_counts_are_refused(self):
         from ancestree.cli import _base_composition
 
