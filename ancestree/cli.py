@@ -18,7 +18,7 @@ to :meth:`Inference.to_zarr() <ancestree.inference.Inference.to_zarr>`,
 ``.trees`` and ``.tsz`` (``arg`` and ``local-tree`` only) to the mode's
 ``to_arg`` writer,
 a FASTA suffix to :meth:`Inference.to_fasta()
-<ancestree.inference.Inference.to_fasta>` and ``.tsv`` to
+<ancestree.inference.Inference.to_fasta>` and ``.tsv`` or ``.state`` to
 :meth:`Inference.to_tsv() <ancestree.inference.Inference.to_tsv>`, each
 optionally gzip-compressed. Several ``--out`` paths write one run to each. An
 output annotates the input when the input is a VCF or a local VCF Zarr store
@@ -414,7 +414,8 @@ def build_parser() -> argparse.ArgumentParser:
              "VCF Zarr store, '.trees' an annotated tskit tree sequence "
              "('.tsz' tszip-compressed), "
              "'.fa', '.fasta', '.fas' or '.fna' the ancestral sequence of "
-             "each contig and '.tsv' one row per site with its posterior, "
+             "each contig and '.tsv' or '.state' one row per site with its "
+             "posterior, "
              "the last two optionally '.gz'-compressed.",
     )
 
