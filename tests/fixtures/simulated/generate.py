@@ -21,6 +21,8 @@ them.
   ``r`` holds the sites ``start[r]:start[r + 1]`` of ``position`` and the
   ``(n_sites, 20)`` 0/1 ``genotypes``, and ``tmrca[r]`` is its true mean
   pairwise TMRCA in generations, averaged over the contig.
+- ``chunk_geometry_panel.trees``: 5 diploids over 200 kb, drawn on x86-64
+  Linux, read by ``tests/test_chunk_geometry.py``.
 
 Run from the repository root::
 
@@ -88,7 +90,17 @@ def short_contigs():
         start=np.asarray(start, np.int64), tmrca=np.asarray(tmrca))
 
 
+def chunk_geometry_panel():
+    """Write ``chunk_geometry_panel.trees``."""
+    ts = msprime.sim_ancestry(
+        5, ploidy=2, sequence_length=200_000, recombination_rate=1e-8,
+        population_size=1e4, random_seed=7)
+    ts = msprime.sim_mutations(ts, rate=1.25e-8, random_seed=7)
+    ts.dump(OUT / "chunk_geometry_panel.trees")
+
+
 if __name__ == "__main__":
     geometry_rows()
     continuous_genome()
     short_contigs()
+    chunk_geometry_panel()

@@ -5,9 +5,12 @@ block size and a chunk size that is a multiple of the window, which is the one
 configuration in which several geometry defects are invisible. Everything here
 is deliberately misaligned.
 """
+import pathlib
+
 import msprime
 import numpy as np
 import pytest
+import tskit
 
 from ancestree import JC69, LocalTreeInference
 from ancestree._geometry import ContigGeometry
@@ -18,6 +21,10 @@ from tests._helpers import toy_chunked_inference, toy_sites, ts_sites, write_vcz
 WINDOW_BP = 2500
 BLOCK_BP = 1000
 SEQUENCE_LENGTH = 200_000
+#: The panel of :func:`_sites` committed as drawn on x86-64 Linux, for the
+#: test whose bound depends on the draw: seeded draws differ between platforms.
+PANEL = (pathlib.Path(__file__).parent / "fixtures" / "simulated"
+         / "chunk_geometry_panel.trees")
 
 
 def _sites(sequence_length=SEQUENCE_LENGTH, seed=7, drop=None, rate=1.25e-8):
@@ -108,7 +115,8 @@ def test_narrow_windows_agree_on_the_call_across_chunk_sizes():
     so a genuinely multi-segment run carries a small chunk dependence that the
     window grid does not account for.
     """
-    sites, names = _sites()
+    names = [f"i{i}_h{h}" for i in range(5) for h in (0, 1)]
+    sites = ts_sites(tskit.load(str(PANEL)), names)
     plain = _run(sites, names, chunk_size=None)
     for chunk_size in ("100kb", 50_000):
         chunked = _run(sites, names, chunk_size=chunk_size, halo=40_000)
