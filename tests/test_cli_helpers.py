@@ -438,6 +438,13 @@ class TestBaseCompositionFlag:
         with pytest.raises(argparse.ArgumentTypeError, match="unknown token"):
             _base_composition(value)
 
+    def test_all_zero_counts_are_refused(self):
+        """All-zero counts gave a uniform pi without notice."""
+        from ancestree.cli import _base_composition
+
+        with pytest.raises(argparse.ArgumentTypeError, match="sum to zero"):
+            _base_composition("A=0,C=0,G=0,T=0")
+
     def test_negative_counts_are_refused(self):
         from ancestree.cli import _base_composition
 

@@ -151,9 +151,9 @@ def _base_composition(value: str):
     :param value: Per-base counts as ``A=n,C=n,G=n,T=n``, or otherwise a
         FASTA path, plain or gzip-compressed.
     :return: The :class:`~ancestree.sites.BaseComposition`.
-    :raises argparse.ArgumentTypeError: If counts miss a base or are
-        negative, a value holding ``=`` is neither counts nor an existing
-        file, or the path cannot be read.
+    :raises argparse.ArgumentTypeError: If counts miss a base, are
+        negative or sum to zero, a value holding ``=`` is neither counts nor
+        an existing file, or the path cannot be read.
     """
     from ancestree.sites import BaseComposition
 
@@ -166,6 +166,8 @@ def _base_composition(value: str):
             missing = [b for b in STATES if b not in counts]
             if missing:
                 raise ValueError(f"counts must name every base; missing {missing}")
+            if not any(counts.values()):
+                raise ValueError("counts sum to zero")
             return BaseComposition.from_counts(**counts)
         if "=" in value and not os.path.exists(value):
             bad = [t for t, m in zip(tokens, matches) if not m]
